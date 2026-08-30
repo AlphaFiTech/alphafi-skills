@@ -144,7 +144,9 @@ export function registerSecret(secret) {
  */
 export function redact(text) {
   let out = text.replace(BECH32_KEY_RE, "[REDACTED]");
-  for (const s of registeredSecrets) out = out.split(s).join("[REDACTED]");
+  // Longest encodings first, so `0x<hex>` is replaced whole rather than as `0x[REDACTED]`.
+  const secrets = [...registeredSecrets].sort((a, b) => b.length - a.length);
+  for (const s of secrets) out = out.split(s).join("[REDACTED]");
   return out;
 }
 

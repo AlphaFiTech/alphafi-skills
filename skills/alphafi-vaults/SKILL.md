@@ -21,7 +21,7 @@ compatibility: >-
 license: MIT
 metadata:
   author: AlphaFi
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # AlphaFi Vaults

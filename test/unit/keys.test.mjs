@@ -105,3 +105,141 @@ test("key_never_surfaced: decoding registers the bech32 string and the secret's 
   assert.equal(redact(`h=${toHex(secretKey)}`), "h=[REDACTED]");
   assert.equal(redact(`h=0x${toHex(secretKey)}`), "h=[REDACTED]");
 });
+
+// ---------------------------------------------------------------------------
+// V003-1 key_never_surfaced — full path (T21; REQ-ASK-049, 051): a throwaway
+// Ed25519 key in the environment; on success and on every failure path the
+// concatenated stdout + stderr + emitted files + recorded error messages
+// contain neither the bech32 string nor the secret's base64/hex.
+// ---------------------------------------------------------------------------
+import { loadFixture } from "../helpers/index.mjs";
+import { SUI, makeJourney, makeTxStub, runSyntheticWrite, withChange } from "./write-harness.mjs";
+
+test("key_never_surfaced (full path): success, usage, simulation failure, guardrail refusal, confirmation refusal and execution failure — no key material anywhere, and key-bearing flags are rejected (REQ-ASK-051)", async () => {
+  const key = makeThrowawayEd25519();
+  const { secretKey } = decodeSuiPrivateKey(key.secretKey);
+  const needles = [key.secretKey, toBase64(secretKey), toHex(secretKey)];
+  const ok = withChange(await loadFixture("simulation-14657220.json"), SUI, "-24657220", {
+    address: key.address,
+  });
+  const failed = await loadFixture("simulation-failed.json");
+  const overflow = withChange(ok, SUI, "-99999999999", { address: key.address });
+  const execOk = {
+    $kind: "Transaction",
+    Transaction: {
+      digest: "OkDigest" + "1".repeat(36),
+      effects: { status: { success: true }, gasUsed: ok.gas.gasUsed },
+      balanceChanges: [],
+    },
+  };
+  const execFailed = {
+    $kind: "FailedTransaction",
+    FailedTransaction: {
+      digest: "FailDigest" + "1".repeat(34),
+      effects: {
+        status: { success: false, error: { message: "MoveAbort(x, 7)" } },
+        gasUsed: ok.gas.gasUsed,
+      },
+      balanceChanges: [],
+    },
+  };
+  /** @type {{ name: string, argv: string[], simulation?: unknown, execution?: unknown, exit: number, tty?: { isTTY: boolean, answers: string[] } }[]} */
+  const paths = [
+    {
+      name: "success (execute --yes)",
+      argv: ["--amount", "0.01", "--execute", "--yes"],
+      simulation: ok,
+      execution: execOk,
+      exit: 0,
+    },
+    {
+      name: "success (execute, prompt yes)",
+      argv: ["--amount", "0.01", "--execute"],
+      simulation: ok,
+      execution: execOk,
+      exit: 0,
+      tty: { isTTY: true, answers: ["yes"] },
+    },
+    { name: "success (dry-run)", argv: ["--amount", "0.01"], simulation: ok, exit: 0 },
+    { name: "success (emit-tx)", argv: ["--amount", "0.01", "--emit-tx"], simulation: ok, exit: 0 },
+    { name: "usage", argv: ["--amount", "0.01", "--execute", "--emit-tx"], exit: 2 },
+    {
+      name: "usage (bad amount)",
+      argv: ["--amount", "0.1234567891", "--execute", "--yes"],
+      exit: 2,
+    },
+    {
+      name: "simulation failure",
+      argv: ["--amount", "0.01", "--execute", "--yes"],
+      simulation: failed,
+      exit: 6,
+    },
+    {
+      name: "guardrail refusal",
+      argv: ["--amount", "0.01", "--execute", "--yes"],
+      simulation: overflow,
+      exit: 5,
+    },
+    {
+      name: "confirmation required",
+      argv: ["--amount", "0.01", "--execute"],
+      simulation: ok,
+      exit: 7,
+    },
+    {
+      name: "execution failure",
+      argv: ["--amount", "0.01", "--execute", "--yes"],
+      simulation: ok,
+      execution: execFailed,
+      exit: 8,
+    },
+  ];
+  for (const p of paths) {
+    for (const json of [["--json"], []]) {
+      const { tx } = makeTxStub();
+      const r = await runSyntheticWrite([...json, ...p.argv], {
+        journey: makeJourney(tx),
+        simulation: p.simulation,
+        execution: p.execution,
+        envVars: { SUI_PRIVATE_KEY: key.secretKey, SUI_ADDRESS: key.address },
+        tty: p.tty,
+      });
+      assert.equal(r.exitCode, p.exit, `${p.name} ${json.join("")}: ${r.stdout}`);
+      const everything = [
+        r.stdout,
+        r.stderr,
+        ...Object.values(r.fileContents),
+        JSON.stringify(r.envelope?.errors ?? []),
+      ].join("\n");
+      for (const n of needles) {
+        assert.equal(
+          everything.includes(n),
+          false,
+          `${p.name} ${json.join("")}: key material leaked`,
+        );
+      }
+      assert.ok(everything.length > 0);
+      // Only the derived address ever appears (a usage error may stop before the sender is resolved).
+      if (r.envelope?.sender !== undefined) assert.equal(r.envelope.sender, key.address);
+    }
+  }
+  // No script accepts key material as a flag (SPEC-ASK-003 §D2.2), whatever the spelling.
+  for (const flag of [
+    "--private-key",
+    "--key",
+    "--secret",
+    "--mnemonic",
+    "--keystore",
+    "--sui-private-key",
+  ]) {
+    const { tx } = makeTxStub();
+    const r = await runSyntheticWrite(["--json", flag, key.secretKey, "--execute", "--yes"], {
+      journey: makeJourney(tx),
+      envVars: { SUI_ADDRESS: key.address },
+    });
+    assert.equal(r.exitCode, 2, flag);
+    assert.match(r.envelope.errors[0].message, /never accept key material/);
+    assert.equal((r.stdout + r.stderr).includes(key.secretKey), false, `${flag}: value echoed`);
+    assert.equal(r.calls.length, 0);
+  }
+});

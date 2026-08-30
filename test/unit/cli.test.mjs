@@ -380,3 +380,31 @@ test("key_never_surfaced (runtime half): stdout+stderr under a throwaway key con
   assert.equal(redact(`k=${other.secretKey} ok`), "k=[REDACTED] ok");
   assert.equal(redact("nothing to see"), "nothing to see");
 });
+
+test("cli_contract (key half, T21): the --help and --json snapshots under a throwaway key in the environment contain no key material and never name the key value (REQ-ASK-049, 051)", async () => {
+  const key = makeThrowawayEd25519();
+  const { secretKey: bytes } = decodeSuiPrivateKey(key.secretKey);
+  const needles = [key.secretKey, toBase64(bytes), toHex(bytes)];
+  const help = await run(["--help"], async () => {}, { SUI_PRIVATE_KEY: key.secretKey });
+  assert.equal(help.result.exitCode, 0);
+  assert.match(help.stdout, /SUI_PRIVATE_KEY/);
+  assert.match(help.stdout, /bech32-encoded Sui private key/);
+  const json = await run(
+    ["--json"],
+    async (rt) => {
+      rt.envelope.sections = { probe: { status: "ok", hasKey: rt.env.hasKey } };
+    },
+    { SUI_PRIVATE_KEY: key.secretKey },
+  );
+  assert.equal(json.result.exitCode, 0);
+  assert.equal(JSON.parse(json.stdout).sections.probe.hasKey, true, "presence only");
+  for (const n of needles) {
+    assert.equal(help.stdout.includes(n), false);
+    assert.equal((json.stdout + json.stderr).includes(n), false);
+  }
+  assert.equal(
+    (help.stdout + json.stdout).includes("[REDACTED]"),
+    false,
+    "nothing needed redacting",
+  );
+});

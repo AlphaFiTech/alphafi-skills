@@ -156,7 +156,11 @@ terminal. Even when a key is present the default is `--dry-run`. A failed
 simulation (exit 6) or a guardrail refusal (exit 5) stops every mode before
 anything is signed, written or executed. The full sequence, the emitted
 file format and the confirmation gate are in
-`skills/alphafi-sui-setup/references/execution-modes.md`.
+`skills/alphafi-sui-setup/references/execution-modes.md`. Emitted bytes
+usually **pin one gas coin** (`gasPaymentPinned: true` — observed for every
+sender that owns `Coin<SUI>` objects; only address-balance-only senders get
+an unpinned payment), so any other transaction from the sender invalidates
+them: sign promptly or re-emit.
 
 ## Safety
 

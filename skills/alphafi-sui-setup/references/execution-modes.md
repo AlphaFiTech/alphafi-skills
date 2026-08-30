@@ -96,6 +96,16 @@ promptly. `gasPaymentPinned` = true means the bytes reference specific gas
 coin versions and become stale after any other transaction from this
 sender."_ The file name never contains the address.
 
+Observed on mainnet (2026-08-30, SPEC-ASK-007 §D6 item 3, read-only builds
+for three public senders): the build **pins one gas coin** —
+`gasPaymentPinned: true`, `gasData.payment` = one `{objectId, version,
+digest}` — whenever the sender owns `Coin<SUI>` objects, for a sender whose
+SUI sits only in Coin objects as much as for one holding both; only a
+sender whose SUI sits entirely in the address balance (no Coin objects) gets
+an unpinned payment (`[]`) and a build that draws gas from the address
+balance. Expect pinned bytes for most wallets: they are invalidated by any
+other transaction from the sender, so sign promptly or re-emit.
+
 ## `--execute`
 
 Order is normative: **simulate #1 → confirmation gate → simulate #2 →

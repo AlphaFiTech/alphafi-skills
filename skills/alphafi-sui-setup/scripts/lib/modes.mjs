@@ -615,7 +615,6 @@ async function emitTx(rt, deps) {
   const { flags, env, ctx, envelope } = rt;
   const tx = /** @type {TransactionLike} */ (rt.tx);
   const sim = /** @type {SimulationResult} */ (rt.simulation);
-  const summary = /** @type {DryRunSummary} */ (rt.summary);
   if (env.hasKey) {
     envelope.warnings.push(
       "W_KEY_IGNORED_IN_EMIT: SUI_PRIVATE_KEY is set but --emit-tx never reads it; the bytes are for an external signer",
@@ -623,14 +622,6 @@ async function emitTx(rt, deps) {
   }
   const builder = /** @type {bigint} */ (rt.gasBudgetBuilder);
   const gasBudget = marginedBudget(builder, simulatedGasMist(sim.gas.gasUsed), flags.gasMargin);
-  assertGasCap(gasBudget, flags.maxGas);
-  tx.setGasBudget(gasBudget);
-  progress(ctx, "building transaction bytes");
-  const client = rt.client.get();
-  const txBytes = await tx.build({ client });
-  const txKindBytes = await tx.build({ client, onlyTransactionKind: true });
-  const gasPaymentPinned = (tx.getData().gasData?.payment?.length ?? 0) > 0;
-  const createdAt = ctx.now().toISOString();
   const gas = buildGasReport({
     gasUsed: sim.gas.gasUsed,
     referenceGasPrice: sim.gas.referenceGasPrice,
@@ -639,6 +630,25 @@ async function emitTx(rt, deps) {
     gasMargin: flags.gasMargin,
     maxGasSui: flags.maxGas,
   });
+  // The cap is re-evaluated on the margined budget as the `gas_cap` guardrail
+  // row (replacing the builder-budget row), so a refusal here is listed in
+  // `summary.guardrails` like every other reason (SPEC-ASK-003 §D1;
+  // Q-IMPL-ASK-168) — never a bare throw with a passing row left behind.
+  const marginedCap = gasCapGuardrail(gas);
+  marginedCap.message = `--emit-tx margined budget: ${marginedCap.message}`;
+  rt.guardrails = rt.guardrails.map((g) => (g.name === "gas_cap" ? marginedCap : g));
+  sim.gas = gas; // the summary reports the margined budget, refused or not
+  rt.summary = (deps.summary ?? buildSummary)(rt);
+  envelope.summary = rt.summary;
+  if (recordAborts(rt)) return;
+  assertGasCap(gasBudget, flags.maxGas); // belt and braces: the row above already refused
+  tx.setGasBudget(gasBudget);
+  progress(ctx, "building transaction bytes");
+  const client = rt.client.get();
+  const txBytes = await tx.build({ client });
+  const txKindBytes = await tx.build({ client, onlyTransactionKind: true });
+  const gasPaymentPinned = (tx.getData().gasData?.payment?.length ?? 0) > 0;
+  const createdAt = ctx.now().toISOString();
   const notes = [
     `These bytes embed the current gas price, budget (already including the ${flags.gasMargin} % margin because they cannot be re-simulated before signing) and any oracle updates; sign promptly.`,
     "`gasPaymentPinned` = true means the bytes reference specific gas coin versions and become stale after any other transaction from this sender.",
@@ -669,7 +679,7 @@ async function emitTx(rt, deps) {
     : join(ctx.cwd, defaultEmitFileName(rt.journey.journey, createdAt));
   const write = deps.writeFile ?? writeEmitFile;
   await write(path, redact(JSON.stringify(file, null, 2) + "\n"));
-  sim.gas = gas;
+  const summary = /** @type {DryRunSummary} */ (rt.summary);
   summary.gas = gas;
   summary.nextStep.emitPath = path;
   summary.nextStep.recipe = [`${EMIT_RECIPE} (txBytes from ${path})`, ...notes].join("\n");

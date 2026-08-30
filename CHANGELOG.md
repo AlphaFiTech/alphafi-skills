@@ -27,6 +27,10 @@ propagation checks.
   (Q-IMPL-ASK-166). This is a behaviour change relative to the specified
   single-leg dispatch, folded into `1.0.0` without a further bump because
   `1.0.0` is unreleased (SPEC-ASK-001 §D8).
+- `--emit-tx`: a margined budget above `--max-gas` is now reported as the
+  failing `gas_cap` row of the summary (re-evaluated on the margined budget,
+  `summary.gas` carries it) instead of a bare error next to a passing row
+  (Q-IMPL-ASK-168).
 - `alphafi-stsui`: `SUI_GRAPHQL_URL` now reaches the SDK — 2.0.3 does not
   re-export `setGraphQLUrl`, so the scripts import its internal
   `common/graphql.js` by file URL (a missing function is a clear exit 4, never

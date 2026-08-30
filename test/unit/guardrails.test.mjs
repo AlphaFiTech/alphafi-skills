@@ -737,4 +737,9 @@ test("gas_cap (fixture half): budget 0.11 SUI aborts by default; --max-gas 0.2 a
     false,
     "never clamped",
   );
+  const emitCap = emit.envelope.summary.guardrails.find(
+    (/** @type {any} */ g) => g.name === "gas_cap",
+  );
+  assert.equal(emitCap.passed, false, "the summary lists the margined-budget refusal");
+  assert.equal(emitCap.observed, "0.10798 SUI");
 });

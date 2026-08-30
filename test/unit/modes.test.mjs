@@ -846,6 +846,21 @@ test("emit_file_contract: a margined budget above --max-gas ⇒ exit 5 naming th
     false,
     "never clamped, never set",
   );
+  // Review M3 (Q-IMPL-ASK-168): the refusal is a failing `gas_cap` row in the summary,
+  // re-evaluated on the margined budget — never a passing row next to a bare error.
+  const capRows = r.envelope.summary.guardrails.filter(
+    (/** @type {any} */ g) => g.name === "gas_cap",
+  );
+  assert.equal(capRows.length, 1, "one gas_cap row (replaced, not duplicated)");
+  assert.equal(capRows[0].passed, false);
+  assert.equal(capRows[0].observed, "0.10798 SUI");
+  assert.equal(capRows[0].limit, "0.1 SUI");
+  assert.match(capRows[0].message, /^--emit-tx margined budget: E_GUARD_GAS_CAP/);
+  assert.equal(
+    r.envelope.summary.gas.gasBudget,
+    "107980000",
+    "summary.gas carries the margined budget",
+  );
   // Raising the cap deliberately allows it.
   const ok = await runWriteScript(
     ["--json", "--address", SENDER, "--emit-tx", "--max-gas", "0.2"],
@@ -853,6 +868,9 @@ test("emit_file_contract: a margined budget above --max-gas ⇒ exit 5 naming th
   );
   assert.equal(ok.exitCode, 0);
   assert.equal(JSON.parse(ok.fileContents[ok.files[0]]).gasBudget, "107980000");
+  const okCap = ok.envelope.summary.guardrails.find((/** @type {any} */ g) => g.name === "gas_cap");
+  assert.equal(okCap.passed, true);
+  assert.equal(okCap.observed, "0.10798 SUI", "the passing row is the margined evaluation too");
 });
 
 test("emit-tx never reads a key: W_KEY_IGNORED_IN_EMIT when SUI_PRIVATE_KEY is set, and no key material in any output or file (REQ-ASK-046, 051)", async () => {

@@ -133,7 +133,9 @@ mint fee)` stSUI; W9 `amount × exchangeRate × (1 − redeem fee)` SUI; W6
 6. **gas cap** (`E_GUARD_GAS_CAP`) — the builder budget (or the margined
    budget in `--emit-tx`, or `max(budget₁, budget₂)` in `--execute`) above
    `--max-gas × 1e9` MIST refuses, naming the budget and the cap; never
-   clamps.
+   clamps. In `--emit-tx` the `gas_cap` row of the summary is re-evaluated
+   on the margined budget (its `observed` is the margined budget), so a
+   refusal there is listed as a failing row like every other reason.
 
 ## Health factor (AlphaLend)
 

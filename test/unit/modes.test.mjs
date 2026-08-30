@@ -927,3 +927,101 @@ test("chunk1_end_to_end: dry-run and emit-tx run end to end with a throwaway key
     }
   }
 });
+
+// ---------------------------------------------------------------------------
+// Confirmation gate (T16): SPEC-ASK-003 §D3, Q-SPEC-ASK-L; V003-3
+// confirmation_gate (gate half — the through-runWrite half follows the
+// execute path in T19) (REQ-ASK-053)
+// ---------------------------------------------------------------------------
+import { confirmExecute } from "../../skills/alphafi-sui-setup/scripts/lib/confirm.mjs";
+import { makeTty } from "../helpers/index.mjs";
+
+/** @param {{ isTTY?: boolean, answers?: string[], stdoutIsTTY?: boolean }} o */
+function gateContext(o) {
+  const tty = makeTty({ isTTY: o.isTTY ?? false, answers: o.answers ?? [] });
+  let stderr = "";
+  const ctx = {
+    stdout: { write: () => true },
+    stderr: {
+      write: (/** @type {string} */ c) => {
+        stderr += c;
+        return true;
+      },
+    },
+    quiet: false,
+    stdin: tty.stdin,
+    stdoutIsTTY: o.stdoutIsTTY ?? o.isTTY ?? false,
+    cwd: "/",
+    now: () => new Date("2026-08-30T10:11:12.000Z"),
+  };
+  return { ctx, stderr: () => stderr };
+}
+
+test("confirmation_gate (gate half): --yes ⇒ { method: flag, at, resimulated: false } with no prompt (REQ-ASK-053)", async () => {
+  const { ctx, stderr } = gateContext({ isTTY: true, answers: ["no"] });
+  const record = await confirmExecute({
+    yes: true,
+    ctx,
+    actionLine: "W8 stake",
+    executeCommand: "node x --execute",
+  });
+  assert.deepEqual(record, { method: "flag", at: "2026-08-30T10:11:12.000Z", resimulated: false });
+  assert.equal(stderr(), "", "no prompt printed");
+});
+
+test("confirmation_gate (gate half): no TTY and no --yes ⇒ exit 7 E_CONFIRM_REQUIRED naming the exact --execute --yes re-invocation (REQ-ASK-053)", async () => {
+  for (const o of [
+    { isTTY: false },
+    { isTTY: true, stdoutIsTTY: false },
+    { isTTY: false, stdoutIsTTY: true },
+  ]) {
+    const { ctx } = gateContext({ ...o, answers: ["yes"] });
+    await assert.rejects(
+      confirmExecute({
+        yes: false,
+        ctx,
+        actionLine: "a",
+        executeCommand: "node skills/alphafi-stsui/scripts/stake.mjs --address 0x1 --execute",
+      }),
+      (/** @type {any} */ e) => {
+        assert.equal(e.code, "E_CONFIRM_REQUIRED");
+        assert.equal(e.exitCode, 7);
+        assert.match(e.message, /confirmation required/);
+        assert.match(
+          e.message,
+          /node skills\/alphafi-stsui\/scripts\/stake\.mjs --address 0x1 --execute --yes/,
+        );
+        return true;
+      },
+    );
+  }
+});
+
+test("confirmation_gate (gate half): simulated TTY answering no ⇒ exit 7; yes ⇒ { method: prompt, waitedMs, resimulated: true }; the prompt goes to stderr (REQ-ASK-053)", async () => {
+  for (const answer of ["no", "y", "YES ", ""]) {
+    const { ctx } = gateContext({ isTTY: true, answers: [answer] });
+    await assert.rejects(
+      confirmExecute({ yes: false, ctx, actionLine: "a", executeCommand: "c" }),
+      (/** @type {any} */ e) => e.code === "E_CONFIRM_REQUIRED" && e.exitCode === 7,
+      `answer ${JSON.stringify(answer)}`,
+    );
+  }
+  // End of input without any line is a decline too.
+  const eof = gateContext({ isTTY: true, answers: [] });
+  await assert.rejects(
+    confirmExecute({ yes: false, ctx: eof.ctx, actionLine: "a", executeCommand: "c" }),
+    /no answer/,
+  );
+  const { ctx, stderr } = gateContext({ isTTY: true, answers: ["yes"] });
+  const record = await confirmExecute({
+    yes: false,
+    ctx,
+    actionLine: "W8 stake 0.01 SUI",
+    executeCommand: "c",
+  });
+  assert.equal(record.method, "prompt");
+  assert.equal(record.resimulated, true);
+  assert.equal(typeof record.waitedMs, "number");
+  assert.equal(record.at, "2026-08-30T10:11:12.000Z");
+  assert.match(stderr(), /W8 stake 0\.01 SUI\nType "yes" to sign and execute: /);
+});

@@ -182,7 +182,11 @@ jobs:
       - name: gitleaks (full history, redacted, rule/file/line only)
         run: |
           set +e
+          # --log-opts scopes the scan to the checked-out history (base + this
+          # branch); gitleaks' default is --all, which would also scan every
+          # other fetched branch and fail unrelated pull requests.
           "$RUNNER_TEMP/gitleaks/gitleaks" git --config .gitleaks.toml --redact --no-banner \
+            --log-opts="--full-history HEAD" \
             --exit-code 1 --report-format json --report-path "$RUNNER_TEMP/gitleaks-report.json" .
           status=$?
           set -e

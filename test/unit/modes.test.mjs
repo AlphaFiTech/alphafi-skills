@@ -1357,3 +1357,59 @@ test("execute: on-chain failure ⇒ exit 8 E_EXEC_FAILED with the digest and the
   assert.equal(ok.envelope.execution.balanceChanges[0].isSender, true);
   assert.equal(ok.envelope.execution.balanceChanges[0].amountHuman, "-0.02465722");
 });
+
+// ---------------------------------------------------------------------------
+// Chunk 2 close (T22): --help prints every SPEC-ASK-003 tolerance/threshold
+// default; a full --execute run against the client stub with a throwaway
+// key records the confirmation, the max-budget rule and byte-identical
+// signing (SPEC-ASK-002 AC1; SPEC-ASK-003 AC1, AC2; REQ-ASK-047, 051, 053, 069)
+// ---------------------------------------------------------------------------
+import { decodeSuiPrivateKey } from "@mysten/sui/cryptography";
+import { toBase64, toHex } from "@mysten/sui/utils";
+import { renderHelp as renderHelpText } from "../../skills/alphafi-sui-setup/scripts/lib/cli.mjs";
+
+test("chunk2_close: --help of the synthetic write script prints --min-hf 1.2, --max-gas 0.1, --gas-margin 20 and the per-journey --max-deviation-bps default (SPEC-ASK-003 AC2)", () => {
+  for (const [journey, bps] of [
+    ["W8", 10],
+    ["W9", 10],
+    ["W6", 100],
+    ["W7", 100],
+  ]) {
+    const text = renderHelpText({
+      ...W8_SPEC,
+      journey: String(journey),
+      defaults: { maxDeviationBps: Number(bps) },
+    });
+    assert.match(text, /--min-hf <n>.*\[default: 1\.2\]/);
+    assert.match(text, /--max-gas <sui>.*\[default: 0\.1\]/);
+    assert.match(text, /--gas-margin <pct>.*\[default: 20\]/);
+    assert.match(text, new RegExp(`--max-deviation-bps <n>.*\\[default: ${bps}\\]`));
+    assert.match(
+      text,
+      /SUI_PRIVATE_KEY.*read only by --execute, after the dry-run passed; never printed/,
+    );
+  }
+});
+
+test("chunk2_close: a full --execute run against the client stub with a throwaway key records the confirmation, applies max(budget₁, budget₂) and signs the final build byte-exact; no key material in any output (SPEC-ASK-002 AC1, SPEC-ASK-003 AC1)", async () => {
+  const r = await executeRun([], {
+    budgets: ["14757220", "14857220"],
+    tty: { isTTY: true, answers: ["yes"] },
+  });
+  assert.equal(r.exitCode, 0, r.stdout);
+  const ex = r.envelope.execution;
+  assert.deepEqual(Object.keys(ex), ["digest", "success", "gas", "balanceChanges", "confirmation"]);
+  assert.equal(ex.confirmation.method, "prompt");
+  assert.equal(ex.confirmation.resimulated, true);
+  assert.equal(ex.gas.gasBudget, "14857220");
+  assert.equal(ex.gas.gasBudgetBuilder, "14757220");
+  const { bytes, signatures } = signedBytesOf(r);
+  assert.match(new TextDecoder().decode(bytes), /\|budget=14857220$/);
+  assert.equal((await verifyTransactionSignature(bytes, signatures[0])).toSuiAddress(), r.sender);
+  const { secretKey } = decodeSuiPrivateKey(r.key.secretKey);
+  for (const n of [r.key.secretKey, toBase64(secretKey), toHex(secretKey)]) {
+    assert.equal((r.stdout + r.stderr).includes(n), false);
+  }
+  assert.deepEqual(r.envelope.errors, []);
+  assert.equal(r.envelope.ok, true);
+});

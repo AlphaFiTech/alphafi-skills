@@ -84,6 +84,9 @@ jobs:
           https_proxy: http://127.0.0.1:9
           no_proxy: ""
           NODE_USE_ENV_PROXY: "1"
+          # Node 22 flags EnvHttpProxyAgent as experimental on stderr; the
+          # real-script tests assert an empty stderr, so silence that one code.
+          NODE_OPTIONS: --disable-warning=UNDICI-EHPA
         run: |
           npm run test:coverage
           node test/checks/test-name-audit.mjs --lcov coverage/lcov.info

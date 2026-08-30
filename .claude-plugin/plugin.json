@@ -1,7 +1,9 @@
 {
   "name": "alphafi-skills",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "AlphaFi DeFi skills: AlphaLend, vaults, stSUI",
-  "author": { "name": "AlphaFi" },
+  "author": {
+    "name": "AlphaFi"
+  },
   "license": "MIT"
 }

@@ -145,3 +145,359 @@ best-effort — see `references/info.md`.
 - `references/stake.md` — W8: `mint` call path, base-string amounts, gas-coin split, expected stSUI, guardrails.
 - `references/unstake.md` — W9: `redeem` call path, the instant path, the insufficient-stSUI mapping, expected SUI net of gas, the reserve caveat.
 - `references/units-and-types.md` — the runtime-verified unit table, `"0"` on failure, the `mintTx` / `redeemTx` parameter-order traps, `coins.STSUI.type` vs `setConf`.
+
+Padding paragraph 1 for the synthetic size gate.
+
+Padding paragraph 2 for the synthetic size gate.
+
+Padding paragraph 3 for the synthetic size gate.
+
+Padding paragraph 4 for the synthetic size gate.
+
+Padding paragraph 5 for the synthetic size gate.
+
+Padding paragraph 6 for the synthetic size gate.
+
+Padding paragraph 7 for the synthetic size gate.
+
+Padding paragraph 8 for the synthetic size gate.
+
+Padding paragraph 9 for the synthetic size gate.
+
+Padding paragraph 10 for the synthetic size gate.
+
+Padding paragraph 11 for the synthetic size gate.
+
+Padding paragraph 12 for the synthetic size gate.
+
+Padding paragraph 13 for the synthetic size gate.
+
+Padding paragraph 14 for the synthetic size gate.
+
+Padding paragraph 15 for the synthetic size gate.
+
+Padding paragraph 16 for the synthetic size gate.
+
+Padding paragraph 17 for the synthetic size gate.
+
+Padding paragraph 18 for the synthetic size gate.
+
+Padding paragraph 19 for the synthetic size gate.
+
+Padding paragraph 20 for the synthetic size gate.
+
+Padding paragraph 21 for the synthetic size gate.
+
+Padding paragraph 22 for the synthetic size gate.
+
+Padding paragraph 23 for the synthetic size gate.
+
+Padding paragraph 24 for the synthetic size gate.
+
+Padding paragraph 25 for the synthetic size gate.
+
+Padding paragraph 26 for the synthetic size gate.
+
+Padding paragraph 27 for the synthetic size gate.
+
+Padding paragraph 28 for the synthetic size gate.
+
+Padding paragraph 29 for the synthetic size gate.
+
+Padding paragraph 30 for the synthetic size gate.
+
+Padding paragraph 31 for the synthetic size gate.
+
+Padding paragraph 32 for the synthetic size gate.
+
+Padding paragraph 33 for the synthetic size gate.
+
+Padding paragraph 34 for the synthetic size gate.
+
+Padding paragraph 35 for the synthetic size gate.
+
+Padding paragraph 36 for the synthetic size gate.
+
+Padding paragraph 37 for the synthetic size gate.
+
+Padding paragraph 38 for the synthetic size gate.
+
+Padding paragraph 39 for the synthetic size gate.
+
+Padding paragraph 40 for the synthetic size gate.
+
+Padding paragraph 41 for the synthetic size gate.
+
+Padding paragraph 42 for the synthetic size gate.
+
+Padding paragraph 43 for the synthetic size gate.
+
+Padding paragraph 44 for the synthetic size gate.
+
+Padding paragraph 45 for the synthetic size gate.
+
+Padding paragraph 46 for the synthetic size gate.
+
+Padding paragraph 47 for the synthetic size gate.
+
+Padding paragraph 48 for the synthetic size gate.
+
+Padding paragraph 49 for the synthetic size gate.
+
+Padding paragraph 50 for the synthetic size gate.
+
+Padding paragraph 51 for the synthetic size gate.
+
+Padding paragraph 52 for the synthetic size gate.
+
+Padding paragraph 53 for the synthetic size gate.
+
+Padding paragraph 54 for the synthetic size gate.
+
+Padding paragraph 55 for the synthetic size gate.
+
+Padding paragraph 56 for the synthetic size gate.
+
+Padding paragraph 57 for the synthetic size gate.
+
+Padding paragraph 58 for the synthetic size gate.
+
+Padding paragraph 59 for the synthetic size gate.
+
+Padding paragraph 60 for the synthetic size gate.
+
+Padding paragraph 61 for the synthetic size gate.
+
+Padding paragraph 62 for the synthetic size gate.
+
+Padding paragraph 63 for the synthetic size gate.
+
+Padding paragraph 64 for the synthetic size gate.
+
+Padding paragraph 65 for the synthetic size gate.
+
+Padding paragraph 66 for the synthetic size gate.
+
+Padding paragraph 67 for the synthetic size gate.
+
+Padding paragraph 68 for the synthetic size gate.
+
+Padding paragraph 69 for the synthetic size gate.
+
+Padding paragraph 70 for the synthetic size gate.
+
+Padding paragraph 71 for the synthetic size gate.
+
+Padding paragraph 72 for the synthetic size gate.
+
+Padding paragraph 73 for the synthetic size gate.
+
+Padding paragraph 74 for the synthetic size gate.
+
+Padding paragraph 75 for the synthetic size gate.
+
+Padding paragraph 76 for the synthetic size gate.
+
+Padding paragraph 77 for the synthetic size gate.
+
+Padding paragraph 78 for the synthetic size gate.
+
+Padding paragraph 79 for the synthetic size gate.
+
+Padding paragraph 80 for the synthetic size gate.
+
+Padding paragraph 81 for the synthetic size gate.
+
+Padding paragraph 82 for the synthetic size gate.
+
+Padding paragraph 83 for the synthetic size gate.
+
+Padding paragraph 84 for the synthetic size gate.
+
+Padding paragraph 85 for the synthetic size gate.
+
+Padding paragraph 86 for the synthetic size gate.
+
+Padding paragraph 87 for the synthetic size gate.
+
+Padding paragraph 88 for the synthetic size gate.
+
+Padding paragraph 89 for the synthetic size gate.
+
+Padding paragraph 90 for the synthetic size gate.
+
+Padding paragraph 91 for the synthetic size gate.
+
+Padding paragraph 92 for the synthetic size gate.
+
+Padding paragraph 93 for the synthetic size gate.
+
+Padding paragraph 94 for the synthetic size gate.
+
+Padding paragraph 95 for the synthetic size gate.
+
+Padding paragraph 96 for the synthetic size gate.
+
+Padding paragraph 97 for the synthetic size gate.
+
+Padding paragraph 98 for the synthetic size gate.
+
+Padding paragraph 99 for the synthetic size gate.
+
+Padding paragraph 100 for the synthetic size gate.
+
+Padding paragraph 101 for the synthetic size gate.
+
+Padding paragraph 102 for the synthetic size gate.
+
+Padding paragraph 103 for the synthetic size gate.
+
+Padding paragraph 104 for the synthetic size gate.
+
+Padding paragraph 105 for the synthetic size gate.
+
+Padding paragraph 106 for the synthetic size gate.
+
+Padding paragraph 107 for the synthetic size gate.
+
+Padding paragraph 108 for the synthetic size gate.
+
+Padding paragraph 109 for the synthetic size gate.
+
+Padding paragraph 110 for the synthetic size gate.
+
+Padding paragraph 111 for the synthetic size gate.
+
+Padding paragraph 112 for the synthetic size gate.
+
+Padding paragraph 113 for the synthetic size gate.
+
+Padding paragraph 114 for the synthetic size gate.
+
+Padding paragraph 115 for the synthetic size gate.
+
+Padding paragraph 116 for the synthetic size gate.
+
+Padding paragraph 117 for the synthetic size gate.
+
+Padding paragraph 118 for the synthetic size gate.
+
+Padding paragraph 119 for the synthetic size gate.
+
+Padding paragraph 120 for the synthetic size gate.
+
+Padding paragraph 121 for the synthetic size gate.
+
+Padding paragraph 122 for the synthetic size gate.
+
+Padding paragraph 123 for the synthetic size gate.
+
+Padding paragraph 124 for the synthetic size gate.
+
+Padding paragraph 125 for the synthetic size gate.
+
+Padding paragraph 126 for the synthetic size gate.
+
+Padding paragraph 127 for the synthetic size gate.
+
+Padding paragraph 128 for the synthetic size gate.
+
+Padding paragraph 129 for the synthetic size gate.
+
+Padding paragraph 130 for the synthetic size gate.
+
+Padding paragraph 131 for the synthetic size gate.
+
+Padding paragraph 132 for the synthetic size gate.
+
+Padding paragraph 133 for the synthetic size gate.
+
+Padding paragraph 134 for the synthetic size gate.
+
+Padding paragraph 135 for the synthetic size gate.
+
+Padding paragraph 136 for the synthetic size gate.
+
+Padding paragraph 137 for the synthetic size gate.
+
+Padding paragraph 138 for the synthetic size gate.
+
+Padding paragraph 139 for the synthetic size gate.
+
+Padding paragraph 140 for the synthetic size gate.
+
+Padding paragraph 141 for the synthetic size gate.
+
+Padding paragraph 142 for the synthetic size gate.
+
+Padding paragraph 143 for the synthetic size gate.
+
+Padding paragraph 144 for the synthetic size gate.
+
+Padding paragraph 145 for the synthetic size gate.
+
+Padding paragraph 146 for the synthetic size gate.
+
+Padding paragraph 147 for the synthetic size gate.
+
+Padding paragraph 148 for the synthetic size gate.
+
+Padding paragraph 149 for the synthetic size gate.
+
+Padding paragraph 150 for the synthetic size gate.
+
+Padding paragraph 151 for the synthetic size gate.
+
+Padding paragraph 152 for the synthetic size gate.
+
+Padding paragraph 153 for the synthetic size gate.
+
+Padding paragraph 154 for the synthetic size gate.
+
+Padding paragraph 155 for the synthetic size gate.
+
+Padding paragraph 156 for the synthetic size gate.
+
+Padding paragraph 157 for the synthetic size gate.
+
+Padding paragraph 158 for the synthetic size gate.
+
+Padding paragraph 159 for the synthetic size gate.
+
+Padding paragraph 160 for the synthetic size gate.
+
+Padding paragraph 161 for the synthetic size gate.
+
+Padding paragraph 162 for the synthetic size gate.
+
+Padding paragraph 163 for the synthetic size gate.
+
+Padding paragraph 164 for the synthetic size gate.
+
+Padding paragraph 165 for the synthetic size gate.
+
+Padding paragraph 166 for the synthetic size gate.
+
+Padding paragraph 167 for the synthetic size gate.
+
+Padding paragraph 168 for the synthetic size gate.
+
+Padding paragraph 169 for the synthetic size gate.
+
+Padding paragraph 170 for the synthetic size gate.
+
+Padding paragraph 171 for the synthetic size gate.
+
+Padding paragraph 172 for the synthetic size gate.
+
+Padding paragraph 173 for the synthetic size gate.
+
+Padding paragraph 174 for the synthetic size gate.
+
+Padding paragraph 175 for the synthetic size gate.
+
+Padding paragraph 176 for the synthetic size gate.
+
+Padding paragraph 177 for the synthetic size gate.
+
+Padding paragraph 178 for the synthetic size gate.

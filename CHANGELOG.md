@@ -5,6 +5,12 @@ single semver string held in lockstep across the four `metadata.version`
 fields under `skills/` and `.claude-plugin/plugin.json`; any change under
 `skills/` bumps it and adds an entry below in the same change set.
 
+## 0.1.1 — CI gate probe (synthetic, never released)
+
+### Changed
+
+- Synthetic pull request proving a CI gate; closed without merge.
+
 ## 0.1.0 — development (unreleased)
 
 Development version of the first cycle; bumped to `1.0.0` at the v1 release.

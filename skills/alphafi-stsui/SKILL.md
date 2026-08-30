@@ -16,6 +16,7 @@ compatibility: >-
   api.alphafi.xyz (USD TVL only — not called by the v1 scripts). No degraded
   mode when these hosts are blocked.
 license: MIT
+allowed-tools: Bash
 metadata:
   author: AlphaFi
   version: "0.1.0"

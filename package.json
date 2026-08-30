@@ -20,7 +20,10 @@
     "validate:plugin": "node test/checks/validate-plugin.mjs",
     "check:frontmatter": "node test/checks/frontmatter.mjs",
     "check:skill-size": "node test/checks/skill-size.mjs",
-    "check:sdk-map": "node test/checks/sdk-map.mjs"
+    "check:sdk-map": "node test/checks/sdk-map.mjs",
+    "test:coverage": "node -e \"require('node:fs').mkdirSync('coverage',{recursive:true})\" && node --test --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \"test/unit/**/*.test.mjs\"",
+    "check:test-names": "node test/checks/test-name-audit.mjs",
+    "check:versions": "node test/checks/version-gate.mjs"
   },
   "dependencies": {
     "@alphafi/alphafi-sdk": "2.2.0",

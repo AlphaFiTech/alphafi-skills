@@ -13,3 +13,6 @@ alphafi-tx-*.json
 
 # Editor / OS noise
 .DS_Store
+
+# Coverage output of `npm run test:coverage` (CI reads coverage/lcov.info)
+coverage/

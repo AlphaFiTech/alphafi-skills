@@ -10,6 +10,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import * as deposit from "../../skills/alphafi-vaults/scripts/deposit.mjs";
+import * as pools from "../../skills/alphafi-vaults/scripts/pools.mjs";
 import { loadFixture } from "../helpers/index.mjs";
 import {
   CETUS,
@@ -464,6 +465,40 @@ test("lp_side_flag + lp_legs (FungibleLp, Q-IMPL-ASK-166): BLUEFIN-FUNGIBLE-STSU
     isAmountA: false,
   });
   assert.equal(sideB.envelope.summary.expectedVsSimulated.symbol, "SUI");
+});
+
+test("coin_meta_missing (Q-IMPL-ASK-170): a pool coin absent from the api.alphalend.xyz coin-info map ⇒ exit 4 E_UPSTREAM naming the coin type, no estimate/build/simulation (decimals are never guessed); pools.mjs still lists the pool with the struct-name symbol (REQ-ASK-018, 019)", async () => {
+  const s = await vaultsSdk();
+  const coins = new Map(s.coins);
+  coins.delete(CETUS);
+  const r = await runVaultsScript(
+    deposit,
+    [
+      "--json",
+      "--address",
+      SENDER,
+      "--pool-name",
+      "CETUS-SUI",
+      "--amount",
+      "0.001",
+      "--is-amount-a",
+    ],
+    { sdk: s.sdk, context: s.context, coins, getBalance: balanceOf(RICH) },
+  );
+  assert.equal(r.exitCode, 4, r.stdout);
+  assert.equal(r.envelope.errors[0].code, "E_UPSTREAM");
+  assert.match(
+    r.envelope.errors[0].message,
+    /no coin metadata \(decimals\) for 0x06864a6f.*::cetus::CETUS/,
+  );
+  assert.match(r.envelope.errors[0].message, /api\.alphalend\.xyz/);
+  assertNoBuildOrEstimate(r, s);
+  const list = await runVaultsScript(pools, ["--json"], { sdk: s.sdk, context: s.context, coins });
+  assert.equal(list.exitCode, 0, list.stdout);
+  const row = list.envelope.sections.pools.items.find(
+    (/** @type {any} */ p) => p.poolName === "CETUS-SUI",
+  );
+  assert.match(row.tvl.alphafiHuman, /CETUS/);
 });
 
 test("deposit_warnings: TVL 9,999 ⇒ W_LOW_TVL, 10,000 ⇒ none; APY 0 and 1500 ⇒ W_APY_IMPLAUSIBLE; a Lending pool ⇒ NAVI_ORACLE_GAS and a gas line in SUI, deposit() without isAmountA; a Hermes failure during build ⇒ exit 4 naming hermes.pyth.network (REQ-ASK-057, 064)", async () => {

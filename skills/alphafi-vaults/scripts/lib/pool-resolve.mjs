@@ -133,8 +133,11 @@ function isoOrUndefined(v) {
 }
 
 /**
- * Coin metadata for a pool coin type: the api.alphalend.xyz map entry, else
- * the Move struct name with decimals 0 (rendered as base units).
+ * Coin metadata for a pool coin type — the api.alphalend.xyz map entry. A
+ * coin absent from the map has no decimals, and decimals feed every amount
+ * conversion, so this exits 4 naming the coin rather than guessing
+ * (`units-and-types.md` §Coin metadata; Q-IMPL-ASK-170). Symbol-only
+ * rendering uses `coinSymbolFor`.
  * @param {string} coinType
  * @param {Map<string, CoinInfo>} coins
  * @returns {CoinInfo}
@@ -142,7 +145,20 @@ function isoOrUndefined(v) {
 export function coinInfoFor(coinType, coins) {
   const known = coins.get(normalizeCoinType(coinType));
   if (known && Number.isFinite(known.decimals)) return { ...known, coinType };
-  return { coinType, symbol: coinType.split("::").pop() ?? coinType, decimals: 0 };
+  throw new ScriptError(
+    "E_UPSTREAM",
+    `E_UPSTREAM: no coin metadata (decimals) for ${coinType} in the api.alphalend.xyz coin info (coinInfoProvider.getAllCoins()); refusing to guess its decimals — retry later or report the coin`,
+  );
+}
+
+/**
+ * Display symbol for a coin type: the map entry's symbol, else the Move
+ * struct name (no decimals are guessed — amounts stay in base units).
+ * @param {string} coinType
+ * @param {Map<string, CoinInfo>} coins
+ */
+export function coinSymbolFor(coinType, coins) {
+  return coins.get(normalizeCoinType(coinType))?.symbol ?? coinType.split("::").pop() ?? coinType;
 }
 
 /**
@@ -166,9 +182,9 @@ export function toPoolRow(p, coins) {
   const human = (/** @type {any} */ t) => {
     if (!t) return undefined;
     if (single)
-      return `${decOrUndefined(t.tokenAmount) ?? "unknown"} ${coinInfoFor(p.coinType, coins).symbol}`;
-    const a = coinInfoFor(String(p.coinAType), coins).symbol;
-    const b = coinInfoFor(String(p.coinBType), coins).symbol;
+      return `${decOrUndefined(t.tokenAmount) ?? "unknown"} ${coinSymbolFor(p.coinType, coins)}`;
+    const a = coinSymbolFor(String(p.coinAType), coins);
+    const b = coinSymbolFor(String(p.coinBType), coins);
     return `${decOrUndefined(t.tokenAmountA) ?? "unknown"} ${a} + ${decOrUndefined(t.tokenAmountB) ?? "unknown"} ${b}`;
   };
   const alphafiUsd = decOrUndefined(alphafi.usdValue) ?? "unknown";

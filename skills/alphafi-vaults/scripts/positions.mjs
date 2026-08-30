@@ -21,7 +21,7 @@ import { pathToFileURL } from "node:url";
 const [
   { progress, readSections, runScript, usageError }, // from "../../alphafi-sui-setup/scripts/lib/output.mjs"
   { toHuman }, // from "../../alphafi-sui-setup/scripts/lib/units.mjs"
-  { coinInfoFor, loadPoolRows, toPoolRef }, // from "./lib/pool-resolve.mjs"
+  { coinSymbolFor, loadPoolRows, toPoolRef }, // from "./lib/pool-resolve.mjs"
   { isNonZero, positionTokens, usdValueOf, withdrawalTickets }, // from "./lib/receipts.mjs"
   {
     ALPHAFI_API_HOST,
@@ -119,7 +119,7 @@ export async function main({ env, envelope, ctx }, vaults) {
           const known = coins.get(normalizeCoinType(coinType));
           return {
             coinType,
-            symbol: known ? known.symbol : coinInfoFor(coinType, coins).symbol,
+            symbol: known ? known.symbol : coinSymbolFor(coinType, coins),
             amountHuman: known ? toHuman(String(base), known.decimals) : String(base),
             amountBase: String(base),
           };

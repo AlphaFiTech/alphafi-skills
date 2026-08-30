@@ -46,7 +46,10 @@ serves `client.core.getReferenceGasPrice()` (the probe),
 The SDK builders never receive it (`sdk-knobs.md`). Whatever the journey, a
 builder that throws **or returns `undefined`** is exit 4
 `E_UPSTREAM: the SDK failed to build the <journey> transaction — <cause>` —
-never a guardrail refusal.
+never a guardrail refusal, except where a journey's reference maps one named
+SDK throw to a pre-flight guardrail first (vaults `withdraw.mjs`: `No receipt
+found` ⇒ `E_GUARD_NO_POSITION`; stsui `unstake.mjs`: `Insufficient balance …
+STSUI` ⇒ `E_GUARD_BALANCE`), both exit 5 with nothing simulated.
 
 1. **Pre-flight reads** with cache bypass: fresh markets / portfolio / pool /
    LST reads; the journey's pre-flight guardrails run here (`safety-rules.md`).

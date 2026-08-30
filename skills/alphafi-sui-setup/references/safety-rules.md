@@ -94,7 +94,7 @@ interface GuardrailResult {
 | W4 repay    | `amount ≤ balance`; `--all` cap; HF projection shown, never aborts                                                                           | same                                                                                                                         |
 | W5 claim    | none beyond cap selection                                                                                                                    | same (expected debits `{}` — gas only)                                                                                       |
 | W6 deposit  | LP: both legs from `estimateLpAmounts` ≤ balances; TVL floor / APY plausibility **warn**; gas note                                           | status, outflow (named leg at 10 bps; derived LP leg at the W6 deviation tolerance), foreign, expected-vs-simulated, gas cap |
-| W7 withdraw | receipt exists; AlphaVault ticket listing                                                                                                    | status, outflow (expected debits `{}` — gas only), foreign, expected-vs-simulated, gas cap                                   |
+| W7 withdraw | receipt exists; `amount ≤` the withdrawn side's `PoolBalance` amount; AlphaVault ticket listing                                              | status, outflow (expected debits `{}` — gas only), foreign, expected-vs-simulated, gas cap                                   |
 | W8 stake    | `amount ≤ SUI balance − gasHeadroom`                                                                                                         | status, outflow, foreign, expected-vs-simulated, gas cap                                                                     |
 | W9 unstake  | `amount ≤ stSUI balance`                                                                                                                     | status, outflow (`{ stSUI: amount }`), foreign, expected-vs-simulated, gas cap                                               |
 
@@ -161,7 +161,11 @@ tolerance), are in the `alphafi-alphalend` skill's
 the repay `--all` overshoot does not fit), `E_GUARD_DEPOSIT_CAP` /
 `E_GUARD_SUPPLIED` / `E_GUARD_LIQUIDITY` (a protocol cap or the supplied
 amount or the market's available liquidity is exceeded — the message names
-the constraint and the limit), `E_GUARD_MAX_BORROW`, `E_GUARD_HF_AFTER`.
+the constraint and the limit), `E_GUARD_MAX_BORROW`, `E_GUARD_HF_AFTER`,
+`E_GUARD_NO_POSITION` (W2–W5: no `PositionCap`; W7: no receipt / zero
+position, also the SDK's `No receipt found` build throw), `E_GUARD_POSITION`
+(W7: amount above the withdrawn side's `PoolBalance` amount), `E_GUARD_DEBT`
+(W4 `--all` with nothing borrowed).
 Warnings: `W_POSITION_CAP` (W1 will create a `PositionCap`), `W_LOW_TVL`,
 `W_APY_IMPLAUSIBLE`, `W_KEY_IGNORED_IN_EMIT`, `W_COIN_META_UNKNOWN` (a coin
 the journey did not declare is shown in base units).

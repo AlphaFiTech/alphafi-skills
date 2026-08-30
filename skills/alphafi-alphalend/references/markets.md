@@ -9,7 +9,7 @@
 
 ## Ids and how to get them
 
-There is no symbol lookup in the SDK. The script intersects `fetchCoinMetadataMap()` with `getAllMarkets()` on the normalised coin type and resolves `--market-id` (exact `MarketData.marketId` string), `--coin-type` (short or long form) or `--symbol` (case-insensitive; more than one active market ⇒ exit 2 `E_AMBIGUOUS_SYMBOL` listing `marketId` + `coinType` of each candidate, e.g. `wBTC` and `WBTC`). Every write script takes the same market ref.
+There is no symbol lookup in the SDK. The script intersects `fetchCoinMetadataMap()` with `getAllMarkets()` on the normalised coin type and resolves `--market-id` (exact `MarketData.marketId` string), `--coin-type` (short or long form) or `--symbol` (case-insensitive; more than one listed market ⇒ exit 2 `E_AMBIGUOUS_SYMBOL` listing `marketId` + `coinType` of each candidate, e.g. `wBTC` and `WBTC`). Every write script takes the same market ref.
 
 ## Return shape
 

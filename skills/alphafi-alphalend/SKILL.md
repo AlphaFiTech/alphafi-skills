@@ -30,7 +30,7 @@ Resolve every `scripts/` and `references/` path in this file against the directo
 AlphaLend is AlphaFi's lending protocol on Sui. This skill wraps
 `@alphafi/alphalend-sdk` (pinned `4.1.0`) for eight journeys:
 
-- **R2 markets** — every active market with supply/borrow APR components,
+- **R2 markets** — every listed market with supply/borrow APR components,
   `supplyApy`, TVL, utilisation, price, LTV, liquidation threshold, borrow
   weight, liquidity and caps.
 - **R1 positions** — one address's supplied and borrowed amounts per
@@ -62,7 +62,7 @@ root before the first script.
 | `scripts/claim-rewards.mjs` | W5      | write | `--position-cap-id`, `--claim-and-deposit-alpha`, `--claim-and-deposit-all` |
 
 "Market ref" = exactly one of `--market-id <n>`, `--coin-type <type>`,
-`--symbol <SYM>`. `--symbol` is case-insensitive; when several active
+`--symbol <SYM>`. `--symbol` is case-insensitive; when several listed
 markets share a symbol (for example `wBTC` / `WBTC`) the script exits 2
 `E_AMBIGUOUS_SYMBOL` and lists every candidate's `marketId` and `coinType`
 — retry with `--market-id`. Amounts are human units (`--amount 0.5` = 0.5
@@ -151,9 +151,12 @@ reads go through the SDK to `api.alphalend.xyz` (its GraphQL API is
 hard-coded and not overridable) and Sui GraphQL (`graphql.mainnet.sui.io`,
 overridable with `SUI_GRAPHQL_URL`); withdraw and borrow builds also reach
 the Lazer proxy on `api.alphalend.xyz`; simulation, balances and execution
-use the gRPC fullnode from `SUI_RPC_URL`; `api.alphafi.xyz` is the AlphaFi
-API host the setup skill lists for this skill family. Nothing here works
-offline or with a partial host set.
+use the gRPC fullnode from `SUI_RPC_URL`; the markets read also asks
+`ws.stsui.com` for the stSUI market's staking APR (best-effort: unreachable
+⇒ `stakingApr` 0, never a failure, not probed by `check-env.mjs`);
+`api.alphafi.xyz` is the AlphaFi API host the setup skill lists for this
+skill family — no v1 alphalend script calls it directly. Nothing here works
+offline or with a partial host set (except the best-effort `ws.stsui.com`).
 
 ## References
 

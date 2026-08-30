@@ -109,7 +109,9 @@ An agent must never do any of the following autonomously:
 4. chaining dry-run → execute without the human step.
 
 Key custody: the private key is read from `SUI_PRIVATE_KEY` only, only in
-`--execute`, and only after the dry-run passed; no script accepts key
+`--execute`, and for signing only after the dry-run passed (the one earlier
+read — deriving the sender when no address was supplied — is spelled out in
+`references/safety-rules.md` §Key custody); no script accepts key
 material as a flag (any `--*key*`/`--*secret*` flag is rejected), and every
 output, file and error message is scanned so key material is never printed.
 Before signing, the key's address must equal the address the transaction was
@@ -134,12 +136,12 @@ README repeats this table. There is **no degraded mode**: when a host is
 blocked, the affected reads return `status: "unknown"` (exit 4) and the
 affected writes fail — nothing falls back to a cached or partial answer.
 
-| Skill               | Hosts                                                                                                                                           |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `alphafi-sui-setup` | Sui mainnet gRPC fullnode (`fullnode.mainnet.sui.io:443`)                                                                                       |
-| `alphafi-alphalend` | gRPC fullnode, Sui GraphQL (`graphql.mainnet.sui.io`), `api.alphalend.xyz` (reads + Lazer price updates for withdraw/borrow), `api.alphafi.xyz` |
-| `alphafi-vaults`    | gRPC fullnode, Sui GraphQL, `api.alphalend.xyz`, `api.alphafi.xyz`, `hermes.pyth.network` (only for `Lending`/Navi deposits)                    |
-| `alphafi-stsui`     | gRPC fullnode, Sui GraphQL, `api.alphafi.xyz` (USD TVL only)                                                                                    |
+| Skill               | Hosts                                                                                                                                                                                                                         |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `alphafi-sui-setup` | Sui mainnet gRPC fullnode (`fullnode.mainnet.sui.io:443`)                                                                                                                                                                     |
+| `alphafi-alphalend` | gRPC fullnode, Sui GraphQL (`graphql.mainnet.sui.io`), `api.alphalend.xyz` (reads + Lazer price updates for withdraw/borrow), `api.alphafi.xyz`, `ws.stsui.com` (best-effort stSUI staking APR; unreachable ⇒ `stakingApr` 0) |
+| `alphafi-vaults`    | gRPC fullnode, Sui GraphQL, `api.alphalend.xyz`, `api.alphafi.xyz`, `hermes.pyth.network` (only for `Lending`/Navi deposits)                                                                                                  |
+| `alphafi-stsui`     | gRPC fullnode, Sui GraphQL, `api.alphafi.xyz` (USD TVL only)                                                                                                                                                                  |
 
 Reads (and AlphaLend withdraw/borrow builds) need HTTPS access to
 `api.alphalend.xyz` and `api.alphafi.xyz` in addition to Sui gRPC/GraphQL;

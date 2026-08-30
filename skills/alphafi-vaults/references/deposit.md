@@ -18,6 +18,7 @@ No slippage or `minOut` exists on `deposit` (G-V4; only the out-of-scope `zapDep
 
 ## Dispatch by `strategyType`
 
+- Per-leg wallet balance: read through the script-side gRPC client (`client.core.getBalance({ owner, coinType })` — address balance + coin objects), never `getWalletBalances`; SUI is checked minus the `--max-gas` headroom.
 - `Lp` / `AutobalanceLp`: exactly one side flag is required. Missing or both ⇒ exit 2 **before any `estimateLpAmounts`, build or simulation** — the only SDK call before that check is the pool-resolution read (the pool type is only knowable from `api.alphafi.xyz/public/config`, so "before any network call" is not attainable at the 2.2.0 pin).
 - `Lending`, `FungibleLending`, `AlphaVault`, `FungibleLp`: single leg; a side flag ⇒ exit 2.
 

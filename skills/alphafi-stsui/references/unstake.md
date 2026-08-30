@@ -12,12 +12,12 @@ There is **one** unstake path in this SDK: `redeem` returns the SUI in the **sam
 
 ## Parameters and units
 
-| Parameter     | Runtime unit                                                                                           | Note                                                                           |
-| ------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
-| `lstInfo`     | object id (`getConf().LST_INFO`)                                                                       | supplied by the script                                                         |
-| `lstCoinType` | `getConf().STSUI_COIN_TYPE`                                                                            | supplied by the script                                                         |
-| `stSuiAmount` | **stSUI base units as a string** (9 decimals) — `"1000000000"` for 1 stSUI; `"1.5"` throws in `BigInt` | `--amount` is human stSUI; `--all` = the full stSUI balance from `getBalances` |
-| `address`     | the sender                                                                                             | set as the transaction sender by the SDK                                       |
+| Parameter     | Runtime unit                                                                                           | Note                                                                                                                                                    |
+| ------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lstInfo`     | object id (`getConf().LST_INFO`)                                                                       | supplied by the script                                                                                                                                  |
+| `lstCoinType` | `getConf().STSUI_COIN_TYPE`                                                                            | supplied by the script                                                                                                                                  |
+| `stSuiAmount` | **stSUI base units as a string** (9 decimals) — `"1000000000"` for 1 stSUI; `"1.5"` throws in `BigInt` | `--amount` is human stSUI; `--all` = the full stSUI balance (`getBalances`, gRPC-confirmed per §Pre-flight step 2 — at 2.0.3 it always comes from gRPC) |
+| `address`     | the sender                                                                                             | set as the transaction sender by the SDK                                                                                                                |
 
 ## Pre-flight (SPEC-ASK-003 §D8, §D9)
 

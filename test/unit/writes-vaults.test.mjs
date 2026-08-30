@@ -1035,3 +1035,68 @@ test("cache_clear + address_balance_text: withdraw.mjs --execute against the stu
     false,
   );
 });
+
+// ---------------------------------------------------------------------------
+// Unit-level cases for the write scaffolding (T37a/T38)
+// ---------------------------------------------------------------------------
+import { splitSubCommand } from "../../skills/alphafi-vaults/scripts/withdraw.mjs";
+import {
+  assertAmountFlags,
+  sideFromFlags,
+} from "../../skills/alphafi-vaults/scripts/lib/write-runner.mjs";
+import { toLpLegs } from "../../skills/alphafi-vaults/scripts/deposit.mjs";
+import { ScriptError } from "../../skills/alphafi-sui-setup/scripts/lib/output.mjs";
+
+test("write scaffolding: splitSubCommand takes the first positional initiate/claim that is not a flag value; sideFromFlags maps the pair and rejects both; assertAmountFlags enforces --amount xor --all; toLpLegs renders both legs (REQ-ASK-031, 032)", () => {
+  assert.deepEqual(splitSubCommand(["initiate", "--json", "--pool-name", "ALPHA"]), {
+    sub: "initiate",
+    argv: ["--json", "--pool-name", "ALPHA"],
+  });
+  assert.deepEqual(splitSubCommand(["--address", "0x1", "claim", "--ticket-id", "0x2"]), {
+    sub: "claim",
+    argv: ["--address", "0x1", "--ticket-id", "0x2"],
+  });
+  // A value that happens to spell a sub-command is left alone.
+  assert.deepEqual(splitSubCommand(["--pool-name", "claim", "--amount", "1"]), {
+    sub: undefined,
+    argv: ["--pool-name", "claim", "--amount", "1"],
+  });
+  assert.deepEqual(splitSubCommand(["--json"]), { sub: undefined, argv: ["--json"] });
+  assert.equal(sideFromFlags({ isAmountA: true }), true);
+  assert.equal(sideFromFlags({ isAmountB: true }), false);
+  assert.equal(sideFromFlags({}), undefined);
+  assert.throws(
+    () => sideFromFlags({ isAmountA: true, isAmountB: true }),
+    (e) => e instanceof ScriptError && e.exitCode === 2,
+  );
+  const flags = /** @type {any} */ ({
+    mode: "dry-run",
+    all: false,
+    yes: false,
+    json: false,
+    quiet: false,
+    minHf: "1.2",
+    maxGas: "0.1",
+    gasMargin: 20,
+    help: false,
+  });
+  assert.doesNotThrow(() => assertAmountFlags({ ...flags, amount: "1" }));
+  assert.doesNotThrow(() => assertAmountFlags({ ...flags, all: true }, { all: true }));
+  assert.throws(() => assertAmountFlags({ ...flags, all: true }), /not accepted/);
+  assert.throws(
+    () => assertAmountFlags({ ...flags, amount: "1", all: true }, { all: true }),
+    /not both/,
+  );
+  assert.throws(() => assertAmountFlags(flags, { all: true }), /--amount <human> or --all/);
+  const legs = toLpLegs(
+    ["1000000", "2500000"],
+    true,
+    { coinType: CETUS, symbol: "CETUS", decimals: 9 },
+    { coinType: SUI, symbol: "SUI", decimals: 9 },
+  );
+  assert.deepEqual(legs, {
+    isAmountA: true,
+    amountA: { coinType: CETUS, symbol: "CETUS", base: "1000000", human: "0.001" },
+    amountB: { coinType: SUI, symbol: "SUI", base: "2500000", human: "0.0025" },
+  });
+});

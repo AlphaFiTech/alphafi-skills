@@ -414,3 +414,216 @@ test("positions_sections: an AlphaVault position lists its tickets with ETA and 
   assert.equal(help.exitCode, 0);
   assert.equal(help.constructed, 0);
 });
+
+// ---------------------------------------------------------------------------
+// Unit-level cases for the lib modules (T35/T36; REQ-ASK-023, 044, 048)
+// ---------------------------------------------------------------------------
+import {
+  createVaultsHandle,
+  normalizeCoinType,
+} from "../../skills/alphafi-vaults/scripts/lib/sdk.mjs";
+import {
+  mergeRepeatedFlag,
+  toPoolRow,
+  typesFromFlags,
+} from "../../skills/alphafi-vaults/scripts/lib/pool-resolve.mjs";
+import { withdrawalTickets } from "../../skills/alphafi-vaults/scripts/lib/receipts.mjs";
+import { resolveEnv } from "../../skills/alphafi-sui-setup/scripts/lib/env.mjs";
+import { ScriptError } from "../../skills/alphafi-sui-setup/scripts/lib/output.mjs";
+
+test("sdk handle: one AlphaFiSDK({ network, graphqlUrl?, apiBaseUrl?, grpcUrl }) + one StrategyContext(network, graphqlUrl?, apiBaseUrl?) per process, constructed lazily on first use; coinInfos keyed by the normalised coin type (REQ-ASK-044, 048)", async () => {
+  /** @type {any[]} */
+  const constructed = [];
+  const coins = new Map([
+    ["0x2::sui::SUI", { coinType: "0x2::sui::SUI", symbol: "SUI", decimals: 9 }],
+  ]);
+  const mod = {
+    AlphaFiSDK: class {
+      constructor(/** @type {any} */ config) {
+        constructed.push(["AlphaFiSDK", config]);
+      }
+    },
+    StrategyContext: class {
+      coinInfoProvider = { getAllCoins: async () => coins };
+      constructor(/** @type {any[]} */ ...args) {
+        constructed.push(["StrategyContext", args]);
+      }
+    },
+  };
+  const env = resolveEnv({
+    SUI_NETWORK: "mainnet",
+    SUI_GRAPHQL_URL: "https://gql.example",
+    ALPHAFI_API_URL: "https://api.example",
+  });
+  const handle = createVaultsHandle(env, { load: async () => mod });
+  assert.equal(constructed.length, 0, "nothing constructed before first use");
+  const sdk = await handle.get();
+  const context = await handle.context();
+  assert.equal(await handle.get(), sdk);
+  assert.equal(await handle.context(), context);
+  assert.deepEqual(constructed, [
+    [
+      "AlphaFiSDK",
+      {
+        network: "mainnet",
+        grpcUrl: "https://fullnode.mainnet.sui.io:443",
+        graphqlUrl: "https://gql.example",
+        apiBaseUrl: "https://api.example",
+      },
+    ],
+    ["StrategyContext", ["mainnet", "https://gql.example", "https://api.example"]],
+  ]);
+  const infos = await handle.coinInfos();
+  assert.deepEqual(infos.get(normalizeCoinType("0x2::sui::SUI")), {
+    coinType: "0x2::sui::SUI",
+    symbol: "SUI",
+    decimals: 9,
+  });
+  assert.equal(await handle.coinInfos(), infos, "coin infos read once");
+  // Without overrides the optional knobs are absent (the SDK applies its defaults).
+  /** @type {any[]} */
+  const plain = [];
+  const h2 = createVaultsHandle(resolveEnv({}), {
+    load: async () => ({
+      AlphaFiSDK: class {
+        constructor(/** @type {any} */ c) {
+          plain.push(c);
+        }
+      },
+      StrategyContext: class {
+        constructor(/** @type {any[]} */ ...a) {
+          plain.push(a);
+        }
+      },
+    }),
+  });
+  await h2.get();
+  assert.deepEqual(plain, [
+    { network: "mainnet", grpcUrl: "https://fullnode.mainnet.sui.io:443" },
+    ["mainnet", undefined, undefined],
+  ]);
+});
+
+test("pool-resolve helpers: toPoolRow reads both the typed camelCase and the runtime snake_case apr keys, nulls ⇒ '0', non-parsable ⇒ 'unknown'; mergeRepeatedFlag joins repeats; typesFromFlags is case-insensitive and rejects non-v1 (REQ-ASK-023)", () => {
+  const coins = new Map([
+    ["0x2::sui::SUI", { coinType: "0x2::sui::SUI", symbol: "SUI", decimals: 9 }],
+  ]);
+  const typed = toPoolRow(
+    {
+      poolId: "0x1",
+      poolName: "X",
+      strategyType: "Lending",
+      coinType: "0x2::sui::SUI",
+      apr: {
+        baseApr: "1.5",
+        alphaMiningApr: "0.5",
+        apy: "2.1",
+        lastAutocompounded: new Date("2026-08-30T00:00:00Z"),
+      },
+      tvl: {
+        alphafi: { tokenAmount: "10", usdValue: "20000" },
+        parent: { tokenAmount: "100", usdValue: "200000" },
+      },
+    },
+    coins,
+  );
+  assert.deepEqual(typed.apr, {
+    baseApr: "1.5",
+    alphaMiningApr: "0.5",
+    apy: "2.1",
+    lastAutocompounded: "2026-08-30T00:00:00.000Z",
+  });
+  assert.deepEqual(typed.tvl, {
+    alphafiHuman: "10 SUI",
+    alphafiUsd: "20000",
+    parentHuman: "100 SUI",
+    parentUsd: "200000",
+  });
+  assert.deepEqual(typed.warnings, []);
+  assert.equal(typed.coinType, "0x2::sui::SUI");
+  const raw = toPoolRow(
+    {
+      poolId: "0x2",
+      poolName: "Y",
+      strategyType: "Lending",
+      coinType: "0x2::sui::SUI",
+      apr: {
+        base_apr: "3",
+        alpha_mining_apr: null,
+        staking_apr: null,
+        apy: "abc",
+        last_autocompounded: "not a date",
+      },
+      tvl: { alphafi: { tokenAmount: "1", usdValue: "9999" } },
+    },
+    coins,
+  );
+  assert.deepEqual(raw.apr, {
+    baseApr: "3",
+    alphaMiningApr: "0",
+    apy: "unknown",
+    lastAutocompounded: "unknown",
+  });
+  assert.equal(raw.tvl.parentUsd, undefined);
+  assert.ok(raw.warnings.some((w) => w.startsWith("W_LOW_TVL")));
+  assert.ok(raw.warnings.some((w) => w.startsWith("W_APY_IMPLAUSIBLE")));
+  assert.deepEqual(
+    mergeRepeatedFlag(["--json", "--type", "Lp", "--address", "0x1", "--type=Lending"], "type"),
+    ["--json", "--address", "0x1", "--type=Lp,Lending"],
+  );
+  assert.deepEqual(mergeRepeatedFlag(["--json"], "type"), ["--json"]);
+  assert.deepEqual(typesFromFlags({ type: "lending, alphavault,Lending" }), [
+    "Lending",
+    "AlphaVault",
+  ]);
+  assert.deepEqual(typesFromFlags({}), [...V1_TYPES]);
+  assert.throws(
+    () => typesFromFlags({ type: "Lyf" }),
+    (e) => e instanceof ScriptError && e.exitCode === 2 && /not a v1 pool type/.test(e.message),
+  );
+});
+
+test("receipts: withdrawalTickets prefers the SDK status flag (2 = claimable) and falls back to now ≥ ETA; ETA in ms ⇒ ISO; malformed ⇒ 'unknown' (REQ-ASK-032, 035)", () => {
+  const now = new Date("2026-08-30T10:11:12.000Z");
+  const tickets = withdrawalTickets(
+    {
+      withdrawals: [
+        {
+          ticketId: "0xa",
+          tokenAmount: "1",
+          status: 2,
+          withdrawalEtaTimestamp: Date.parse("2026-09-30T00:00:00Z"),
+        },
+        {
+          ticketId: "0xb",
+          tokenAmount: "2",
+          status: 0,
+          withdrawalEtaTimestamp: Date.parse("2026-08-01T00:00:00Z"),
+        },
+        {
+          ticketId: "0xc",
+          tokenAmount: "3",
+          withdrawalEtaTimestamp: Date.parse("2026-08-01T00:00:00Z"),
+        },
+        {
+          ticketId: "0xd",
+          tokenAmount: "4",
+          withdrawalEtaTimestamp: Date.parse("2026-09-01T00:00:00Z"),
+        },
+        { ticketId: "0xe", tokenAmount: "5", withdrawalEtaTimestamp: "soon" },
+      ],
+    },
+    now,
+  );
+  assert.deepEqual(
+    tickets.map((t) => [t.ticketId, t.claimable, t.withdrawalEtaTimestamp]),
+    [
+      ["0xa", true, "2026-09-30T00:00:00.000Z"],
+      ["0xb", false, "2026-08-01T00:00:00.000Z"],
+      ["0xc", true, "2026-08-01T00:00:00.000Z"],
+      ["0xd", false, "2026-09-01T00:00:00.000Z"],
+      ["0xe", false, "unknown"],
+    ],
+  );
+  assert.deepEqual(withdrawalTickets({ tokenAmount: "1" }, now), []);
+});

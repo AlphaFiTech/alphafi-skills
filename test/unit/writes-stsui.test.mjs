@@ -542,3 +542,100 @@ test("unstake_expected (gRPC cross-check, Q-IMPL-ASK-105): getBalances [] while 
   assert.equal(r0.exitCode, 5, r0.stdout);
   assert.equal(zero.built.length, 0);
 });
+
+// ---------------------------------------------------------------------------
+// Unit-level cases for the write scaffolding (T43)
+// ---------------------------------------------------------------------------
+import {
+  assertAmountFlags,
+  expectedStSuiBase,
+  expectedSuiBase,
+  guardTxBuild,
+  insufficientStSuiError,
+  isInsufficientBalanceError,
+  shortId,
+  stsuiBalanceGuardrail,
+} from "../../skills/alphafi-stsui/scripts/lib/write-runner.mjs";
+import { ScriptError } from "../../skills/alphafi-sui-setup/scripts/lib/output.mjs";
+
+test("write scaffolding: assertAmountFlags enforces --amount xor --all; the §D9 expectations are exact (0.01 SUI ⇒ 9642194.89… stSUI, 1 stSUI ⇒ 1036996290 MIST); the stSUI balance guard refuses 0 and over-balance with the W9 wording; guardTxBuild maps only the Insufficient-balance throw; shortId (REQ-ASK-033, 034)", async () => {
+  const flags = /** @type {any} */ ({});
+  assert.throws(
+    () => assertAmountFlags({ ...flags, amount: "1", all: true }, { all: true }),
+    /not both/,
+  );
+  assert.throws(
+    () => assertAmountFlags({ ...flags, all: false }, { all: true }),
+    /--amount <human> or --all/,
+  );
+  assert.throws(() => assertAmountFlags({ ...flags, all: true }), /--all is not accepted/);
+  assert.doesNotThrow(() => assertAmountFlags({ ...flags, amount: "1" }));
+  const rates = {
+    exchangeRate: "1.0371082632627794905",
+    fees: {
+      suiMintFeeBps: "0",
+      redeemFeeBps: "1",
+      spreadFeeBps: "1000",
+      redeemFeeDistributionComponentBps: "10000",
+    },
+  };
+  assert.match(expectedStSuiBase("10000000", rates), /^9642194\.89/);
+  assert.equal(
+    expectedStSuiBase("10000000", {
+      ...rates,
+      fees: { ...rates.fees, suiMintFeeBps: "100" },
+    }).slice(0, 7),
+    "9545772",
+  );
+  assert.equal(expectedSuiBase("1000000000", { ...rates, exchangeRate: "1.0371" }), "1036996290");
+  const short = stsuiBalanceGuardrail({ amountBase: "1000000000", balanceBase: "0" });
+  assert.equal(short.passed, false);
+  assert.equal(short.name, "balance");
+  assert.equal(
+    short.message,
+    "insufficient stSUI: have 0 stSUI (0 base units), need 1 stSUI (1000000000 base units)",
+  );
+  assert.equal(stsuiBalanceGuardrail({ amountBase: "0", balanceBase: "5" }).passed, false);
+  assert.equal(stsuiBalanceGuardrail({ amountBase: "5", balanceBase: "5" }).passed, true);
+  assert.equal(
+    isInsufficientBalanceError(
+      new Error("Insufficient balance of 0x…::stsui::STSUI for owner 0x…. Required: 5"),
+    ),
+    true,
+  );
+  assert.equal(isInsufficientBalanceError(new Error("fetch failed")), false);
+  const mapped = insufficientStSuiError(new Error("Insufficient balance of x"), {
+    haveBase: "2",
+    needBase: "5",
+  });
+  assert.ok(mapped instanceof ScriptError);
+  assert.equal(mapped.code, "E_GUARD_BALANCE");
+  const txs = makeTxStub();
+  const wrapped = guardTxBuild(
+    {
+      ...txs.tx,
+      async build() {
+        throw new Error("Insufficient balance of y");
+      },
+    },
+    (err) => (isInsufficientBalanceError(err) ? mapped : undefined),
+  );
+  await assert.rejects(
+    () => wrapped.build({}),
+    (e) => e === mapped,
+  );
+  const other = guardTxBuild(
+    {
+      ...txs.tx,
+      async build() {
+        throw new Error("boom");
+      },
+    },
+    (err) => (isInsufficientBalanceError(err) ? mapped : undefined),
+  );
+  await assert.rejects(() => other.build({}), /boom/);
+  wrapped.setSenderIfNotSet(SENDER);
+  assert.equal(wrapped.getData().sender, SENDER);
+  assert.equal(shortId(LST_INFO), "0x1adb…fd5f5");
+  assert.equal(shortId("0xabc"), "0xabc");
+});

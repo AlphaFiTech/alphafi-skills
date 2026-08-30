@@ -9,7 +9,7 @@ Our value is `HealthFactorReport.hf` from `node skills/alphafi-alphalend/scripts
 Probe (throwaway, read-only; queries the events by type + sender over Sui GraphQL, maps the PositionCap to its `position_id` over gRPC `getObject`, runs `health.mjs`, and prints both values with their timestamps):
 
 ```
-node hf-compare.mjs 0x13c0746ae1db07a561a1db560e9a256e2e2bdfb08fc2683d55385ac4c32673fe 0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474
+node docs/evidence/scripts/hf-compare.mjs 0x13c0746ae1db07a561a1db560e9a256e2e2bdfb08fc2683d55385ac4c32673fe 0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474
 ```
 
 ## Results

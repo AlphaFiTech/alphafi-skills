@@ -130,7 +130,7 @@ table; the full contract is `skills/alphafi-sui-setup/references/environment.md`
 | `ALPHAFI_API_URL` | Optional. Propagated to `AlphaFiSDK({apiBaseUrl})` only — the alphalend GraphQL URL is hard-coded in the SDK (G-A4) and `references/sdk-knobs.md` says so.                                                                                                                                                                                           |
 | `SUI_ADDRESS`     | Sender when `--address` is absent. In `--execute` mode the key-derived address wins and any explicit address must equal it (SPEC-ASK-003 §D3).                                                                                                                                                                                                       |
 | `SUI_PRIVATE_KEY` | bech32 `suiprivkey…`; read only inside `keys.mjs` in `--execute` mode; never copied into `RuntimeEnv` (SPEC-ASK-003 §D2).                                                                                                                                                                                                                            |
-| `SUI_RPC_TOKEN`   | Reserved for the HEAD-derived SDKs' `grpcToken`; ignored at the v1 pins and documented as such (REQ-ASK-044; SDK-release dependency per SPEC-ASK-007 §D3).                                                                                                                                                                                           |
+| `SUI_RPC_TOKEN`   | Passed through to the SDK constructors as `grpcToken` (the HEAD-derived SDKs' knob); accepted but inert at the v1 pins, never printed (REQ-ASK-044; SDK-release dependency per SPEC-ASK-007 §D3).                                                                                                                                                    |
 
 `SUI_RPC_URL` is a **gRPC** endpoint and governs the script client only
 (build, simulate, execute, balances, the endpoint probe); at the pinned SDK
@@ -193,13 +193,13 @@ Filled by the release-evidence procedure (`docs/evidence/2026-08-30-portability.
 Claude Code CLI 2.1.251); rows not exercised locally stay documented, not
 verified.
 
-| Harness / path                           | Status                  | Notes                                                                                                                                                                                                        |
-| ---------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Claude Code — symlinked `.claude/skills` | verified                | primary recipe; symlinks followed, the four skills list as `alphafi-<x>`                                                                                                                                     |
-| Claude Code — plugin marketplace         | verified                | versioned cache dir `…/alphafi-skills/<version>/`, skills list as `alphafi-skills:alphafi-<x>`; 2.1.251 installed `node_modules` itself — run `npm install` there anyway (idempotent; older versions do not) |
-| opencode — `.claude/skills` symlink      | documented-not-verified | also `.opencode/skills/`, `.agents/skills/`; CLI not installed on the evidence machine                                                                                                                       |
-| Kilo — `.claude/skills` symlink          | documented-not-verified | also `.kilo/skills/`, `.agents/skills/`; `npx skills add` copies; CLI not installed on the evidence machine                                                                                                  |
-| Mysten-partner deploy agent              | documented-not-verified | unknown harness; the primary recipe and host list are the stated default                                                                                                                                     |
+| Harness / path                           | Status                      | Notes                                                                                                                                                                                                        |
+| ---------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Claude Code — symlinked `.claude/skills` | verified                    | primary recipe; symlinks followed, the four skills list as `alphafi-<x>`                                                                                                                                     |
+| Claude Code — plugin marketplace         | verified                    | versioned cache dir `…/alphafi-skills/<version>/`, skills list as `alphafi-skills:alphafi-<x>`; 2.1.251 installed `node_modules` itself — run `npm install` there anyway (idempotent; older versions do not) |
+| opencode — `.claude/skills` symlink      | verified (opencode 1.18.25) | also `.opencode/skills/` (both verified: `opencode debug skill` lists the four `alphafi-*` skills from either directory), `.agents/skills/`                                                                  |
+| Kilo — `.claude/skills` symlink          | documented-not-verified     | also `.kilo/skills/`, `.agents/skills/`; `npx skills add` copies; CLI not installed on the evidence machine                                                                                                  |
+| Mysten-partner deploy agent              | documented-not-verified     | unknown harness; the primary recipe and host list are the stated default                                                                                                                                     |
 
 ## Known dependency issues
 
@@ -303,13 +303,17 @@ v1 deliberately does not include:
   key in the environment** (the suite aborts if one is set): read-only calls
   and `simulateTransaction` dry-runs against mainnet public endpoints for the
   fixed public address in `test/integration/config.json` and a funded public
-  sender selected at run time; about 1–2 minutes; per script > 60 s warns and
-  > 120 s fails; set `INTEGRATION_LOG=<file>` to save the run as JSON. If your
-  > environment routes egress through a proxy, set `NODE_USE_ENV_PROXY=1` so
-  > Node's `fetch` honours `https_proxy`; if egress is denied altogether,
-  > dispatch the `integration` workflow instead
-  > (`gh workflow run integration.yml`) and read the run log — it is the same
-  > suite on a GitHub-hosted runner. Runs are recorded under `docs/evidence/`.
+  sender selected at run time; about 1–2 minutes; a script over 60 s warns and
+  over 120 s fails; set `INTEGRATION_LOG=<file>` to save the run as JSON. If
+  your environment routes egress through a proxy, set `NODE_USE_ENV_PROXY=1`
+  so Node's `fetch` honours `https_proxy`; if egress is denied altogether,
+  dispatch the `integration` workflow instead (`gh workflow run
+integration.yml`) and read the run log — it is the same suite on a
+  GitHub-hosted runner. Runs are recorded under `docs/evidence/`.
+- `docs/evidence/scripts/` — the read-only probe scripts behind the recorded
+  evidence (`hf-compare.mjs` for the health-factor cross-check,
+  `gas-probe.mjs` for the `gasData.payment` test); they need no key and are
+  run from the repository root (`node docs/evidence/scripts/<name>.mjs …`).
 
 ## License
 

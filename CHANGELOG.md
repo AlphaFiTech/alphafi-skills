@@ -66,8 +66,9 @@ propagation checks.
   against the API-reported position amount; accrued fees/rewards can exceed
   the 100 bps default and refuse `E_GUARD_DEVIATION` — pass an explicit
   `--max-deviation-bps` after reading the refusal.
-- opencode and Kilo: documented, not verified (CLIs not installed on the
-  evidence machine).
+- Kilo: documented, not verified (CLI not installed on the evidence
+  machine). opencode 1.18.25 is verified (`.claude/skills/` and
+  `.opencode/skills/` symlinks both listed by `opencode debug skill`).
 - The `repay.mjs --all` positive simulation is evidenced only as the
   `E_GUARD_BALANCE` refusal (no public address whose wallet covers its whole
   debt was found); small repays simulated in both borrowed markets.

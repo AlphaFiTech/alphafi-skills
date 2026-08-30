@@ -33,10 +33,65 @@ claude plugin details alphafi-skills@alphafi-skills
 - Sandbox note: the two cache writes (`~/.claude/plugins/marketplaces`, `…/plugins/cache`) were denied by this session's sandbox ("Operation not permitted") and re-run once each with the sandbox disabled — a local install, not an outward-facing action.
 - Clean-up after the evidence: `claude plugin uninstall alphafi-skills@alphafi-skills --scope local` and `claude plugin marketplace remove alphafi-skills` (recorded below).
 
-## opencode and Kilo
+## opencode — verified (opencode 1.18.25; implement-review fix M2, 2026-08-30)
 
-`command -v opencode kilo` → neither CLI is installed on this machine, and installing either is outside the plan's local-only budget for this task. Per REQ-ASK-078 both rows stay **documented-not-verified**: the symlink recipe is the same `.claude/skills/` directory both tools read (plus `.opencode/skills/`, `.kilo/skills/`, `.agents/skills/`), and `npx skills add` was exercised in T46 (copies without `node_modules`, scripts exit 3 `E_DEPS_MISSING` naming the fix). **Unproven — tools not installed locally.**
+First pass (same day, earlier): `command -v opencode kilo` → neither CLI installed; both rows were recorded documented-not-verified. At the implement gate the operator asked for a local opencode install (not outward-facing) to close D6 item 4 for opencode; Kilo stays documented-only.
+
+Install — into a scratch prefix, never globally (`npm i -g` is not used; nothing is left behind outside `$TMPDIR`). The published `opencode-ai` postinstall resolves the platform binary from its optional dependency, which npm skips under `--prefix` without a `package.json`, so the platform package is named explicitly:
+
+```sh
+export npm_config_cache=$TMPDIR/npm-cache
+mkdir -p $TMPDIR/opencode-home && cd $TMPDIR/opencode-home && npm init -y >/dev/null
+npm install --ignore-scripts opencode-darwin-arm64@1.18.25 opencode-ai@1.18.25   # darwin/arm64 host
+node node_modules/opencode-ai/postinstall.mjs      # links bin/opencode.exe from the platform package
+# opencode writes ~/.local/share/opencode on first run (sandbox-denied here) — point the XDG dirs
+# and HOME at the scratch area instead of disabling the sandbox:
+export XDG_DATA_HOME=$TMPDIR/xdg/data XDG_CONFIG_HOME=$TMPDIR/xdg/config \
+       XDG_CACHE_HOME=$TMPDIR/xdg/cache XDG_STATE_HOME=$TMPDIR/xdg/state HOME=$TMPDIR/xdg/home
+OC=$TMPDIR/opencode-home/node_modules/opencode-ai/bin/opencode.exe
+$OC --version
+```
+
+```text
+1.18.25
+```
+
+Discovery — a scratch project with the four skill directories symlinked into `.opencode/skills/` (opencode's own project skills directory), listed with the CLI's skill inspector (`opencode debug skill`, `--pure` = no external plugins; no model, no provider credentials, no network):
+
+```sh
+PROJ=$TMPDIR/opencode-scratch; mkdir -p $PROJ/.opencode/skills && cd $PROJ && git init -q .
+for s in alphafi-sui-setup alphafi-alphalend alphafi-vaults alphafi-stsui; do
+  ln -s /Users/pankaj/work/sui/alphafi/alphafi-skills/skills/$s .opencode/skills/$s
+done
+$OC debug skill --pure > skills.json      # JSON array: { name, description, location, content }
+node -e 'const j=JSON.parse(require("fs").readFileSync("skills.json","utf8"));console.log("total",j.length);
+  for (const s of j.filter(s=>s.name.startsWith("alphafi-"))) console.log(JSON.stringify({name:s.name,location:s.location,descLen:s.description.length}))'
+```
+
+```text
+total 5
+{"name":"alphafi-vaults","location":"/private/tmp/claude-501/opencode-scratch/.opencode/skills/alphafi-vaults/SKILL.md","descLen":732}
+{"name":"alphafi-sui-setup","location":"/private/tmp/claude-501/opencode-scratch/.opencode/skills/alphafi-sui-setup/SKILL.md","descLen":745}
+{"name":"alphafi-alphalend","location":"/private/tmp/claude-501/opencode-scratch/.opencode/skills/alphafi-alphalend/SKILL.md","descLen":635}
+{"name":"alphafi-stsui","location":"/private/tmp/claude-501/opencode-scratch/.opencode/skills/alphafi-stsui/SKILL.md","descLen":581}
+```
+
+(The fifth entry is opencode's built-in `customize-opencode` skill.) The same listing from a second scratch project that symlinks the four directories into `.claude/skills/` (the README's primary recipe):
+
+```text
+total 5
+{"name":"alphafi-alphalend","location":"/private/tmp/claude-501/opencode-scratch2/.claude/skills/alphafi-alphalend/SKILL.md"}
+{"name":"alphafi-sui-setup","location":"/private/tmp/claude-501/opencode-scratch2/.claude/skills/alphafi-sui-setup/SKILL.md"}
+{"name":"alphafi-vaults","location":"/private/tmp/claude-501/opencode-scratch2/.claude/skills/alphafi-vaults/SKILL.md"}
+{"name":"alphafi-stsui","location":"/private/tmp/claude-501/opencode-scratch2/.claude/skills/alphafi-stsui/SKILL.md"}
+```
+
+Result: opencode 1.18.25 follows the symlinks in both directories, accepts the four `SKILL.md` frontmatters (the `name` and `description` it lists are ours; `descLen` = our description lengths) and loads the full body as the skill content. Nothing was written outside `$TMPDIR`; the scratch prefix is removed after the evidence (`rm -rf $TMPDIR/opencode-home $TMPDIR/opencode-scratch $TMPDIR/opencode-scratch2 $TMPDIR/xdg`). A prompt-driven run (`opencode run`) needs a model provider and was not part of the item (D6 item 4 asks for the loading, not a conversation).
+
+## Kilo
+
+`command -v kilo` → not installed; per REQ-ASK-078 the row stays **documented-not-verified**: the symlink recipe is the same `.claude/skills/` directory (plus `.kilo/skills/`, `.agents/skills/`), and `npx skills add` was exercised in T46 (copies without `node_modules`, scripts exit 3 `E_DEPS_MISSING` naming the fix). **Unproven — tool not installed locally.**
 
 ## README support matrix
 
-Updated in the same change set: Claude Code symlink and plugin rows → **verified** (this file); opencode, Kilo and the Mysten-partner deploy agent → documented-not-verified.
+Updated in the same change sets: Claude Code symlink and plugin rows → **verified** (this file); opencode → **verified (opencode 1.18.25)**; Kilo and the Mysten-partner deploy agent → documented-not-verified.

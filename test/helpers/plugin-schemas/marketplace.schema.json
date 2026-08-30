@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AlphaFiTech/alphafi-skills/test/helpers/plugin-schemas/marketplace.schema.json",
+  "title": ".claude-plugin/marketplace.json — SPEC-ASK-001 §D6 (Q-SPEC-ASK-N offline fallback)",
+  "description": "Fields SPEC-ASK-001 §D6 mandates for the marketplace manifest: name, owner.name, description, and exactly one plugins[] entry named alphafi-skills with source \"./\" and a description. Unknown keys are rejected.",
+  "type": "object",
+  "required": ["name", "owner", "description", "plugins"],
+  "additionalProperties": false,
+  "properties": {
+    "name": { "type": "string", "const": "alphafi-skills" },
+    "owner": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "const": "AlphaFi" },
+        "email": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "minLength": 1 }
+      }
+    },
+    "description": { "type": "string", "minLength": 1, "maxLength": 1024 },
+    "plugins": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "source", "description"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "const": "alphafi-skills" },
+          "source": { "type": "string", "const": "./" },
+          "description": { "type": "string", "minLength": 1, "maxLength": 1024 },
+          "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$" }
+        }
+      }
+    }
+  }
+}

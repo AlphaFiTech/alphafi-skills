@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AlphaFiTech/alphafi-skills/test/helpers/plugin-schemas/plugin.schema.json",
+  "title": ".claude-plugin/plugin.json — SPEC-ASK-001 §D6 (Q-SPEC-ASK-N offline fallback)",
+  "description": "Fields SPEC-ASK-001 §D6 mandates for the plugin manifest: name (the D2 root-marker value), version (semver, lockstep with the four metadata.version values — asserted separately), description, author.name, license MIT. Unknown top-level keys are rejected so the fallback cannot pass what `claude plugin validate --strict` would flag.",
+  "type": "object",
+  "required": ["name", "version", "description", "author", "license"],
+  "additionalProperties": false,
+  "properties": {
+    "name": { "type": "string", "const": "alphafi-skills" },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$" },
+    "description": { "type": "string", "minLength": 1, "maxLength": 1024 },
+    "author": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "const": "AlphaFi" },
+        "email": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "minLength": 1 }
+      }
+    },
+    "license": { "type": "string", "const": "MIT" },
+    "homepage": { "type": "string", "minLength": 1 },
+    "repository": { "type": "string", "minLength": 1 },
+    "keywords": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "skills": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^\\./skills/[a-z0-9]+(-[a-z0-9]+)*/?$" }
+    }
+  }
+}

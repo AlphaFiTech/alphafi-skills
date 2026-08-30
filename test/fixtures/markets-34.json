@@ -1,0 +1,1271 @@
+{
+  "recordedAt": "2026-08-30",
+  "source": "@alphafi/alphalend-sdk@4.1.0 getAllMarkets({ useCache: false }) + fetchCoinMetadataMap() on mainnet (read-only, Decimal fields stringified)",
+  "markets": [
+    {
+      "marketId": "1",
+      "price": "0.74439788",
+      "coinType": "0x2::sui::SUI",
+      "decimalDigit": 9,
+      "totalSupply": "15394145.316415404",
+      "totalBorrow": "12018848.036111061",
+      "utilizationRate": "0.78074149548886445368",
+      "supplyApr": {
+        "interestApr": "2.5693175741890220923",
+        "stakingApr": "0",
+        "rewards": [
+          {
+            "coinType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+            "rewardApr": "0.29638701160664904341"
+          }
+        ]
+      },
+      "borrowApr": {
+        "interestApr": "3.8716099699257630245",
+        "rewards": [
+          {
+            "coinType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+            "rewardApr": "2.1404701891940481986"
+          }
+        ]
+      },
+      "ltv": "85",
+      "availableLiquidity": "3375297.280304343",
+      "borrowFee": "0",
+      "liquidationThreshold": "90",
+      "allowedBorrowAmount": "296468.2170212622",
+      "allowedDepositAmount": "184605854.683584596",
+      "borrowWeight": "1",
+      "xtokenRatio": "1.052723839580700915"
+    },
+    {
+      "marketId": "2",
+      "price": "0.7721",
+      "coinType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+      "decimalDigit": 9,
+      "totalSupply": "8506388.02670427",
+      "totalBorrow": "1031707.260466603",
+      "utilizationRate": "0.12128617425254341273",
+      "supplyApr": {
+        "interestApr": "0.17505299917133806347",
+        "stakingApr": "1.2217683717880501283",
+        "rewards": [
+          {
+            "coinType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+            "rewardApr": "1.4187143024784288395"
+          }
+        ]
+      },
+      "borrowApr": {
+        "interestApr": "1.6980064395356077782",
+        "rewards": []
+      },
+      "ltv": "85",
+      "availableLiquidity": "7474680.766237667",
+      "borrowFee": "0",
+      "liquidationThreshold": "90",
+      "allowedBorrowAmount": "968292.739533397",
+      "allowedDepositAmount": "11493611.97329573",
+      "borrowWeight": "1",
+      "xtokenRatio": "1.00843291740686677"
+    },
+    {
+      "marketId": "3",
+      "price": "78242.44048031",
+      "coinType": "0xaafb102dd0902f5055cadecd687fb5b71ca82ef0e0285d90afde828ec58ca96b::btc::BTC",
+      "decimalDigit": 8,
+      "totalSupply": "2.28018904",
+      "totalBorrow": "1.91276612",
+      "utilizationRate": "0.83886295673099104099",
+      "supplyApr": {
+        "interestApr": "1.6929752843094316266",
+        "stakingApr": "0",
+        "rewards": []
+      },
+      "borrowApr": {
+        "interestApr": "2.5227232748881825941",
+        "rewards": []
+      },
+      "ltv": "60",
+      "availableLiquidity": "0.36742292",
+      "borrowFee": "0",
+      "liquidationThreshold": "85",
+      "allowedBorrowAmount": "0",
+      "allowedDepositAmount": "0",
+      "borrowWeight": "1",
+      "xtokenRatio": "1.017128663741085098"
+    },
+    {
+      "marketId": "4",
+      "price": "78242.44048031",
+      "coinType": "0x3e8e9423d80e1774a7ca128fccd8bf5f1f7753be658c5e645929037f7c819040::lbtc::LBTC",
+      "decimalDigit": 8,
+      "totalSupply": "0.32575325",
+      "totalBorrow": "0.03769854",
+      "utilizationRate": "0.11572728744839844269",
+      "supplyApr": {
+        "interestApr": "0.13392805060164239736",
+        "stakingApr": "0",
+        "rewards": []
+      },
+      "borrowApr": {
+        "interestApr": "1.4465910931049805336",
+        "rewards": []
+      },
+      "ltv": "0",
+      "availableLiquidity": "0.28805471",
+      "borrowFee": "0",
+      "liquidationThreshold": "75",
+      "allowedBorrowAmount": "0",
+      "allowedDepositAmount": "0",
+      "borrowWeight": "1",
+      "xtokenRatio": "1.014816579224047364"
+    },
+    {
+      "marketId": "5",
+      "price": "0.99993008",
+      "coinType": "0x375f70cf2ae4c00bf37117d0c85a2c71545e6ee05c4a5c7d282cd66a4504b068::usdt::USDT",
+      "decimalDigit": 6,
+      "totalSupply": "4972537.261342",
+      "totalBorrow": "3837932.98531",
+      "utilizationRate": "0.77182588759007301211",
+      "supplyApr": {
+        "interestApr": "6.7017960084847952396",
+        "stakingApr": "0",
+        "rewards": [
+          {
+            "coinType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+            "rewardApr": "0.55099985664857366264"
+          }
+        ]
+      },
+      "borrowApr": {
+        "interestApr": "11.577388313851095182",
+        "rewards": [
+          {
+            "coinType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+            "rewardApr": "1.6653958022805666109"
+          }
+        ]
+      },
+      "ltv": "85",
+      "availableLiquidity": "1134604.276032",
+      "borrowFee": "0",
+      "liquidationThreshold": "90",
+      "allowedBorrowAmount": "637350.5498978",
+      "allowedDepositAmount": "15027462.738658",
+      "borrowWeight": "1",
+      "xtokenRatio": "1.096059637951734759"
+    },
+    {
+      "marketId": "6",
+      "price": "0.99995004",
+      "coinType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+      "decimalDigit": 6,
+      "totalSupply": "28126207.929494",
+      "totalBorrow": "22927589.583321",
+      "utilizationRate": "0.8151681748494232616",
+      "supplyApr": {
+        "interestApr": "6.0587927835846648707",
+        "stakingApr": "0",
+        "rewards": [
+          {
+            "coinType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+            "rewardApr": "1.0242481350935819005"
+          }
+        ]
+      },
+      "borrowApr": {
+        "interestApr": "9.910090490965395696",
+        "rewards": [
+          {
+            "coinType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+            "rewardApr": "1.4567377040428937378"
+          }
+        ]
+      },
+      "ltv": "85",
+      "availableLiquidity": "5198618.346173",
+      "borrowFee": "0",
+      "liquidationThreshold": "90",
+      "allowedBorrowAmount": "2385997.5532236",
+      "allowedDepositAmount": "21873792.070506",
+      "borrowWeight": "1",
+      "xtokenRatio": "1.091535680035205"
+    },
+    {
+      "marketId": "7",
+      "price": "0.02365625",
+      "coinType": "0x356a26eb9e012a68958082340d4c4116e7f55615cf27affcff209cf0ae544f59::wal::WAL",
+      "decimalDigit": 9,
+      "totalSupply": "105976614.620340433",
+      "totalBorrow": "24982242.838334368",
+      "utilizationRate": "0.23573354298807206532",
+      "supplyApr": {
+        "interestApr": "0.83355454934563830593",
+        "stakingApr": "0",
+        "rewards": [
+          {
+            "coinType": "0x356a26eb9e012a68958082340d4c4116e7f55615cf27affcff209cf0ae544f59::wal::WAL",
+            "rewardApr": "9.0045060207819749838"
+          }
+        ]
+      },
+      "borrowApr": {
+        "interestApr": "4.7146708597614413064",
+        "rewards": []
+      },
+      "ltv": "80",
+      "availableLiquidity": "80994371.782006065",
+      "borrowFee": "0",
+      "liquidationThreshold": "85",
+      "allowedBorrowAmount": "0",
+      "allowedDepositAmount": "14023385.379659567",
+      "borrowWeight": "1",
+      "xtokenRatio": "1.111037534088565964"
+    },
+    {
+      "marketId": "9",
+      "price": "0.0091195",
+      "coinType": "0xe1b45a0e641b9955a20aa0ad1c1f4ad86aad8afb07296d4085e349a50e90bdca::blue::BLUE",
+      "decimalDigit": 9,
+      "totalSupply": "26456064.491237417",
+      "totalBorrow": "170962.64316101",
+      "utilizationRate": "0.0064621343517526950622",
+      "supplyApr": {
+        "interestApr": "0.000095449555154519370136",
+        "stakingApr": "0",
+        "rewards": [
+          {
+            "coinType": "0xe1b45a0e641b9955a20aa0ad1c1f4ad86aad8afb07296d4085e349a50e90bdca::blue::BLUE",
+            "rewardApr": "1.3796479972211843886"
+          }
+        ]
+      },
+      "borrowApr": {
+        "interestApr": "0.018463241005007700177",
+        "rewards": []
+      },
+      "ltv": "0",
+      "availableLiquidity": "26285101.848076407",
+      "borrowFee": "0",
+      "liquidationThreshold": "45",
+      "allowedBorrowAmount": "0",
+      "allowedDepositAmount": "13733634.508762583",
+      "borrowWeight": "2",
+      "xtokenRatio": "1.014088184736190559"
+    },
+    {
+      "marketId": "10",
+      "price": "2458.05918406",
+      "coinType": "0xd0e89b2af5e4910726fbcd8b8dd37bb79b29e5f83f7491bca830e94f7f226d29::eth::ETH",
+      "decimalDigit": 8,
+      "totalSupply": "45.87768478",
+      "totalBorrow": "15.21911555",
+      "utilizationRate": "0.33173242335530079903",
+      "supplyApr": {
+        "interestApr": "0.55023200352590259521",
+        "stakingApr": "0",
+        "rewards": []
+      },
+      "borrowApr": {
+        "interestApr": "2.073327645970629994",
+        "rewards": []
+      },
+      "ltv": "0",
+      "availableLiquidity": "30.65856923",
+      "borrowFee": "0",
+      "liquidationThreshold": "85",
+      "allowedBorrowAmount": "0",
+      "allowedDepositAmount": "34.12231522",
+      "borrowWeight": "1",
+      "xtokenRatio": "1.012736056198805657"
+    },
+    {
+      "marketId": "11",
+      "price": "0.01381933",
+      "coinType": "0xdeeb7a4662eec9f2f3def03fb937a663dddaa2e215b8078a284d026b7946c270::deep::DEEP",
+      "decimalDigit": 6,
+      "totalSupply": "211828159.831169",
+      "totalBorrow": "101719554.564769",
+      "utilizationRate": "0.48019845258459208138",
+      "supplyApr": {
+        "interestApr": "1.3835433231878203764",
+        "stakingApr": "0",
+        "rewards": [
+          {
+            "coinType": "0xdeeb7a4662eec9f2f3def03fb937a663dddaa2e215b8078a284d026b7946c270::deep::DEEP",
+            "rewardApr": "8.8950988249800729993"
+          }
+        ]
+      },
+      "borrowApr": {
+        "interestApr": "3.841587620676736651",
+        "rewards": []
+      },
+      "ltv": "80",
+      "availableLiquidity": "110108605.2664",
+      "borrowFee": "0",
+      "liquidationThreshold": "85",
+      "allowedBorrowAmount": "0",
+      "allowedDepositAmount": "88171840.168831",
+      "borrowWeight": "1",
+      "xtokenRatio": "1.066887199183263327"
+    },
+    {
+      "marketId": "12",
+      "price": "0.668565245094",
+      "coinType": "0xfe3afec26c59e874f3c1d60b8203cb3852d2bb2aa415df9548b8d688e6683f93::alpha::ALPHA",
+      "decimalDigit": 9,
+      "totalSupply": "9090373.702265627",
+      "totalBorrow": "0.01",
+      "utilizationRate": "1.1000647858412755374e-9",
+      "supplyApr": {
+        "interestApr": "1.3614103496790128386e-17",
+        "stakingApr": "0",
+        "rewards": []
+      },
+      "borrowApr": {
+        "interestApr": "1.3750809823015944218e-8",
+        "rewards": []
+      },
+      "ltv": "0",
+      "availableLiquidity": "9090373.692265627",
+      "borrowFee": "0",
+      "liquidationThreshold": "99",
+      "allowedBorrowAmount": "0",
+      "allowedDepositAmount": "0",
+      "borrowWeight": "1",
+      "xtokenRatio": "1"
+    },
+    {
+      "marketId": "13",
+      "price": "0.00028452",
+      "coinType": "0x4c981f3ff786cdb9e514da897ab8a953647dae2ace9679e8358eec1e3e8871ac::dmc::DMC",
+      "decimalDigit": 9,
+      "totalSupply": "23804163.566569403",
+      "totalBorrow": "1992.551673041",
+      "utilizationRate": "0.000083706015019966593349",
+      "supplyApr": {
+        "interestApr": "2.1020090851568618776e-7",
+        "stakingApr": "0",
+        "rewards": []
+      },
+      "borrowApr": {
+        "interestApr": "0.005022360901197995601",
+        "rewards": []
+      },
+      "ltv": "0",
+      "availableLiquidity": "23802171.014896362",
+      "borrowFee": "0",
+      "liquidationThreshold": "40",
+      "allowedBorrowAmount": "0",
+      "allowedDepositAmount": "0",
+      "borrowWeight": "1.5",
+      "xtokenRatio": "1.017131698473969148"
+    },
+    {
+      "marketId": "14",
+      "price": "78242.44048031",
+      "coinType": "0x77045f1b9f811a7a8fb9ebd085b5b0c55c5cb0d1520ff55f7037f89b5da9f5f1::TBTC::TBTC",
+      "decimalDigit": 8,
+      "totalSupply": "46.71484019",
+      "totalBorrow": "19.65427237",
+      "utilizationRate": "0.4207286654532382764",
+      "supplyApr": {
+        "interestApr": "0.23601681324541719349",
+        "stakingApr": "0",
+        "rewards": [
+          {
+            "coinType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+            "rewardApr": "0.8580468202292689941"
+          }
+        ]
+      },
+      "borrowApr": {
+        "interestApr": "0.701214442422063794",
+        "rewards": []
+      },
+      "ltv": "80",
+      "availableLiquidity": "27.06056782",
+      "borrowFee": "0",
+      "liquidationThreshold": "85",
+      "allowedBorrowAmount": "0",
+      "allowedDepositAmount": "3.28515981",
+      "borrowWeight": "1",
+      "xtokenRatio": "1.013823689223953209"
+    },
+    {
+      "marketId": "15",
+      "price": "0.001962",
+      "coinType": "0x7262fb2f7a3a14c888c438a3cd9b912469a58cf60f367352c46584262e8299aa::ika::IKA",
+      "decimalDigit": 9,
+      "totalSupply": "147706544.119182789",
+      "totalBorrow": "374889.994146331",
+      "utilizationRate": "0.0025380730175626909196",
+      "supplyApr": {
+        "interestApr": "0.00096627219637196753538",
+        "stakingApr": "0",
+        "rewards": [
+          {
+            "coinType": "0x7262fb2f7a3a14c888c438a3cd9b912469a58cf60f367352c46584262e8299aa::ika::IKA",
+            "rewardApr": "1.8654820426462624579"
+          }
+        ]
+      },
+      "borrowApr": {
+        "interestApr": "0.6345182543906727299",
+        "rewards": []
+      },
+      "ltv": "30",
+      "availableLiquidity": "147331654.125036458",
+      "borrowFee": "0",
+      "liquidationThreshold": "85",
+      "allowedBorrowAmount": "625110.005853669",
+      "allowedDepositAmount": "2293455.880817211",
+      "borrowWeight": "1.25",
+      "xtokenRatio": "1.048250799875684753"
+    },
+    {
+      "marketId": "16",
+      "price": "78242.44048031",
+      "coinType": "0x876a4b7bce8aeaef60464c11f4026903e9afacab79b9b142686158aa86560b50::xbtc::XBTC",
+      "decimalDigit": 8,
+      "totalSupply": "103.50601188",
+      "totalBorrow": "98.660558",
+      "utilizationRate": "0.95318673966863305254",
+      "supplyApr": {
+        "interestApr": "2.4486562253654266362",
+        "stakingApr": "0",
+        "rewards": [
+          {
+            "coinType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+            "rewardApr": "1.2015417170661325504"
+          }
+        ]
+      },
+      "borrowApr": {
+        "interestApr": "3.2111444214707082687",
+        "rewards": []
+      },
+      "ltv": "80",
+      "availableLiquidity": "4.84545388",
+      "borrowFee": "0",
+      "liquidationThreshold": "85",
+      "allowedBorrowAmount": "0",
+      "allowedDepositAmount": "16.49398812",
+      "borrowWeight": "1",
+      "xtokenRatio": "1.019951239306492633"
+    },
+    {
+      "marketId": "17",
+      "price": "0.000860631657",
+      "coinType": "0x1a8f4bc33f8ef7fbc851f156857aa65d397a6a6fd27a7ac2ca717b51f2fd9489::alkimi::ALKIMI",
+      "decimalDigit": 9,
+      "totalSupply": "14142.427776476",
+      "totalBorrow": "0.327707516",
+      "utilizationRate": "0.000023171941987577038457",
+      "supplyApr": {
+        "interestApr": "5.3693889547563571145e-7",
+        "stakingApr": "0",
+        "rewards": []
+      },
+      "borrowApr": {
+        "interestApr": "0.046343883975154076914",
+        "rewards": []
+      },
+      "ltv": "0",
+      "availableLiquidity": "14142.10006896",
+      "borrowFee": "0",
+      "liquidationThreshold": "69",
+      "allowedBorrowAmount": "0",
+      "allowedDepositAmount": "0",
+      "borrowWeight": "1.1",
+      "xtokenRatio": "1.054651735107279492"
+    },
+    {
+      "marketId": "18",
+      "price": "4476.293",
+      "coinType": "0x9d297676e7a4b771ab023291377b2adfaa4938fb9080b8d12430e4b108b836a9::xaum::XAUM",
+      "decimalDigit": 9,
+      "totalSupply": "319.100477799",
+      "totalBorrow": "129.711687444",
+      "utilizationRate": "0.40649167415444870159",
+      "supplyApr": {
+        "interestApr": "0.92531869447856439181",
+        "stakingApr": "0",
+        "rewards": [
+          {
+            "coinType": "0xdeeb7a4662eec9f2f3def03fb937a663dddaa2e215b8078a284d026b7946c270::deep::DEEP",
+            "rewardApr": "1.8387981385072498527"
+          }
+        ]
+      },
+      "borrowApr": {
+        "interestApr": "3.2519333932355896128",
+        "rewards": []
+      },
+      "ltv": "89",
+      "availableLiquidity": "189.388790355",
+      "borrowFee": "0",
+      "liquidationThreshold": "94",
+      "allowedBorrowAmount": "93.6586470153",
+      "allowedDepositAmount": "680.899522201",
+      "borrowWeight": "1",
+      "xtokenRatio": "1.018249228012051837"
+    },
+    {
+      "marketId": "19",
+      "price": "0.002021074849",
+      "coinType": "0x87dfe1248a1dc4ce473bd9cb2937d66cdc6c30fee63f3fe0dbb55c7a09d35dec::up::UP",
+      "decimalDigit": 6,
+      "totalSupply": "135668.392803",
+      "totalBorrow": "0",
+      "utilizationRate": "0",
+      "supplyApr": {
+        "interestApr": "0",
+        "stakingApr": "0",
+        "rewards": []
+      },
+      "borrowApr": {
+        "interestApr": "0",
+        "rewards": []
+      },
+      "ltv": "0",
+      "availableLiquidity": "135668.392803",
+      "borrowFee": "0",
+      "liquidationThreshold": "60",
+      "allowedBorrowAmount": "0",
+      "allowedDepositAmount": "0",
+      "borrowWeight": "1.5",
+      "xtokenRatio": "1.003966852421284872"
+    },
+    {
+      "marketId": "20",
+      "price": "78242.44048031",
+      "coinType": "0x244b98d29bd0bba401c7cfdd89f017c51759dad615e15a872ddfe45af079bb1d::ebtc::EBTC",
+      "decimalDigit": 8,
+      "totalSupply": "2.11599643",
+      "totalBorrow": "0.00077877",
+      "utilizationRate": "0.0003680393732989426641",
+      "supplyApr": {
+        "interestApr": "0.000010836238423862277633",
+        "stakingApr": "0",
+        "rewards": []
+      },
+      "borrowApr": {
+        "interestApr": "0.03680393732989426641",
+        "rewards": []
+      },
+      "ltv": "75",
+      "availableLiquidity": "2.11521766",
+      "borrowFee": "0",
+      "liquidationThreshold": "87",
+      "allowedBorrowAmount": "0",
+      "allowedDepositAmount": "0",
+      "borrowWeight": "2",
+      "xtokenRatio": "1.000054960580139478"
+    },
+    {
+      "marketId": "21",
+      "price": "0.77910849",
+      "coinType": "0x66629328922d609cf15af779719e248ae0e63fe0b9d9739623f763b33a9c97da::esui::ESUI",
+      "decimalDigit": 9,
+      "totalSupply": "5685417.697768052",
+      "totalBorrow": "0.172157304",
+      "utilizationRate": "3.0280502357387832151e-8",
+      "supplyApr": {
+        "interestApr": "7.3352705841261604816e-14",
+        "stakingApr": "0",
+        "rewards": [
+          {
+            "coinType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+            "rewardApr": "1.0839326121056495433"
+          }
+        ]
+      },
+      "borrowApr": {
+        "interestApr": "0.0000030280502357387832152",
+        "rewards": []
+      },
+      "ltv": "80",
+      "availableLiquidity": "5685417.525610748",
+      "borrowFee": "0",
+      "liquidationThreshold": "88",
+      "allowedBorrowAmount": "0",
+      "allowedDepositAmount": "14582.302231948",
+      "borrowWeight": "2",
+      "xtokenRatio": "1.000003854609228849"
+    },
+    {
+      "marketId": "22",
+      "price": "1.0793005",
+      "coinType": "0x68532559a19101b58757012207d82328e75fde7a696d20a59e8307c1a7f42ad7::egusdc::EGUSDC",
+      "decimalDigit": 6,
+      "totalSupply": "1258823.270768",
+      "totalBorrow": "11032.335996",
+      "utilizationRate": "0.0087640070311611276459",
+      "supplyApr": {
+        "interestApr": "0.0010533643781793145042",
+        "stakingApr": "0",
+        "rewards": [
+          {
+            "coinType": "0xe1b45a0e641b9955a20aa0ad1c1f4ad86aad8afb07296d4085e349a50e90bdca::blue::BLUE",
+            "rewardApr": "0.73345923637021895456"
+          }
+        ]
+      },
+      "borrowApr": {
+        "interestApr": "0.15024012053419075964",
+        "rewards": []
+      },
+      "ltv": "80",
+      "availableLiquidity": "1247790.934772",
+      "borrowFee": "0",
+      "liquidationThreshold": "89",
+      "allowedBorrowAmount": "0",
+      "allowedDepositAmount": "441176.729232",
+      "borrowWeight": "1",
+      "xtokenRatio": "1.000125675004021785"
+    },
+    {
+      "marketId": "23",
+      "price": "1.05545598",
+      "coinType": "0x89b0d4407f17cc1b1294464f28e176e29816a40612f7a553313ea0a797a5f803::ethird::ETHIRD",
+      "decimalDigit": 6,
+      "totalSupply": "57225.385458",
+      "totalBorrow": "0",
+      "utilizationRate": "0",
+      "supplyApr": {
+        "interestApr": "0",
+        "stakingApr": "0",
+        "rewards": [
+          {
+            "coinType": "0xe1b45a0e641b9955a20aa0ad1c1f4ad86aad8afb07296d4085e349a50e90bdca::blue::BLUE",
+            "rewardApr": "5.5453963558755887886"
+          }
+        ]
+      },
+      "borrowApr": {
+        "interestApr": "0",
+        "rewards": []
+      },
+      "ltv": "80",
+      "availableLiquidity": "57225.385458",
+      "borrowFee": "0",
+      "liquidationThreshold": "89",
+      "allowedBorrowAmount": "0",
+      "allowedDepositAmount": "6842774.614542",
+      "borrowWeight": "2",
+      "xtokenRatio": "1"
+    },
+    {
+      "marketId": "24",
+      "price": "78242.44048031",
+      "coinType": "0x56589f5381303a763a62e79ac118e5242f83652f4c5a9448af75162d8cb7140c::exbtc::EXBTC",
+      "decimalDigit": 8,
+      "totalSupply": "1.89763064",
+      "totalBorrow": "0",
+      "utilizationRate": "0",
+      "supplyApr": {
+        "interestApr": "0",
+        "stakingApr": "0",
+        "rewards": []
+      },
+      "borrowApr": {
+        "interestApr": "0",
+        "rewards": []
+      },
+      "ltv": "80",
+      "availableLiquidity": "1.89763064",
+      "borrowFee": "0",
+      "liquidationThreshold": "89",
+      "allowedBorrowAmount": "0",
+      "allowedDepositAmount": "5.10236936",
+      "borrowWeight": "2",
+      "xtokenRatio": "1"
+    },
+    {
+      "marketId": "26",
+      "price": "0.02365625",
+      "coinType": "0x8a398f65f8635be31c181632bf730aea25074505d70c77d9b287e7d4f063ef70::ewal::EWAL",
+      "decimalDigit": 9,
+      "totalSupply": "75533.02684563",
+      "totalBorrow": "0",
+      "utilizationRate": "0",
+      "supplyApr": {
+        "interestApr": "0",
+        "stakingApr": "0",
+        "rewards": []
+      },
+      "borrowApr": {
+        "interestApr": "0",
+        "rewards": []
+      },
+      "ltv": "0",
+      "availableLiquidity": "75533.02684563",
+      "borrowFee": "0",
+      "liquidationThreshold": "55",
+      "allowedBorrowAmount": "0",
+      "allowedDepositAmount": "0",
+      "borrowWeight": "2",
+      "xtokenRatio": "1"
+    },
+    {
+      "marketId": "27",
+      "price": "0.99995004",
+      "coinType": "0x4dea4916aa61f522aca69c4e7265b8e3bdd65d3947f4fb9aaa6d87e0dfac35fd::rcusdp::RCUSDP",
+      "decimalDigit": 6,
+      "totalSupply": "0",
+      "totalBorrow": "0",
+      "utilizationRate": "0",
+      "supplyApr": {
+        "interestApr": "0",
+        "stakingApr": "0",
+        "rewards": []
+      },
+      "borrowApr": {
+        "interestApr": "0",
+        "rewards": []
+      },
+      "ltv": "0",
+      "availableLiquidity": "0",
+      "borrowFee": "0",
+      "liquidationThreshold": "69",
+      "allowedBorrowAmount": "0",
+      "allowedDepositAmount": "10000000",
+      "borrowWeight": "1.5",
+      "xtokenRatio": "1"
+    },
+    {
+      "marketId": "28",
+      "price": "105.25045644",
+      "coinType": "0xb7844e289a8410e50fb3ca48d69eb9cf29e27d223ef90353fe1bd8e27ff8f3f8::coin::COIN",
+      "decimalDigit": 8,
+      "totalSupply": "76.90618381",
+      "totalBorrow": "5.8e-7",
+      "utilizationRate": "7.5416562266685170996e-9",
+      "supplyApr": {
+        "interestApr": "9.1002525825996824592e-16",
+        "stakingApr": "0",
+        "rewards": []
+      },
+      "borrowApr": {
+        "interestApr": "1.5083312453337034199e-7",
+        "rewards": []
+      },
+      "ltv": "0",
+      "availableLiquidity": "76.90618323",
+      "borrowFee": "0",
+      "liquidationThreshold": "70",
+      "allowedBorrowAmount": "0",
+      "allowedDepositAmount": "0",
+      "borrowWeight": "1",
+      "xtokenRatio": "1.004894440838352527"
+    },
+    {
+      "marketId": "29",
+      "price": "78242.44048031",
+      "coinType": "0x0041f9f9344cac094454cd574e333c4fdb132d7bcc9379bcd4aab485b2a63942::wbtc::WBTC",
+      "decimalDigit": 8,
+      "totalSupply": "81.20063355",
+      "totalBorrow": "8.9909384",
+      "utilizationRate": "0.1107249784506145642",
+      "supplyApr": {
+        "interestApr": "0.062526106349734204053",
+        "stakingApr": "0",
+        "rewards": [
+          {
+            "coinType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+            "rewardApr": "0.96065475215954999595"
+          }
+        ]
+      },
+      "borrowApr": {
+        "interestApr": "0.6643498707036873852",
+        "rewards": []
+      },
+      "ltv": "70",
+      "availableLiquidity": "72.20969515",
+      "borrowFee": "0",
+      "liquidationThreshold": "85",
+      "allowedBorrowAmount": "0",
+      "allowedDepositAmount": "18.79936645",
+      "borrowWeight": "1",
+      "xtokenRatio": "1.00261272738579017"
+    },
+    {
+      "marketId": "30",
+      "price": "78242.44048031",
+      "coinType": "0xd8fe9619ff2bcef53e0330b83b31ab380a04ee787dafecc19aac365a9824517f::btcvc::BTCVC",
+      "decimalDigit": 8,
+      "totalSupply": "54.84999779",
+      "totalBorrow": "0",
+      "utilizationRate": "0",
+      "supplyApr": {
+        "interestApr": "0",
+        "stakingApr": "0",
+        "rewards": []
+      },
+      "borrowApr": {
+        "interestApr": "20",
+        "rewards": []
+      },
+      "ltv": "20",
+      "availableLiquidity": "54.84999779",
+      "borrowFee": "0",
+      "liquidationThreshold": "30",
+      "allowedBorrowAmount": "0",
+      "allowedDepositAmount": "0",
+      "borrowWeight": "2",
+      "xtokenRatio": "1"
+    },
+    {
+      "marketId": "31",
+      "price": "0.99987172",
+      "coinType": "0x41d587e5336f1c86cad50d38a7136db99333bb9bda91cea4ba69115defeb1402::sui_usde::SUI_USDE",
+      "decimalDigit": 6,
+      "totalSupply": "4070.719409",
+      "totalBorrow": "2796.695037",
+      "utilizationRate": "0.68702721951720745585",
+      "supplyApr": {
+        "interestApr": "5.6503374831756371476",
+        "stakingApr": "0",
+        "rewards": []
+      },
+      "borrowApr": {
+        "interestApr": "9.6756804879301863963",
+        "rewards": []
+      },
+      "ltv": "0",
+      "availableLiquidity": "1274.024372",
+      "borrowFee": "0",
+      "liquidationThreshold": "85",
+      "allowedBorrowAmount": "0",
+      "allowedDepositAmount": "0",
+      "borrowWeight": "1",
+      "xtokenRatio": "1.036375632607186219"
+    },
+    {
+      "marketId": "32",
+      "price": "0.99995004",
+      "coinType": "0x66a09a4da70828bfa1ffb98998477403e4fc47ffa727adb916bb42d9bc8e1d66::alphalend_deepbook_pool::DEEPBOOK_STAKED<0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC>",
+      "decimalDigit": 6,
+      "totalSupply": "81.776459",
+      "totalBorrow": "81.766107",
+      "utilizationRate": "0.99987341100205867314",
+      "supplyApr": {
+        "interestApr": "0",
+        "stakingApr": "0",
+        "rewards": []
+      },
+      "borrowApr": {
+        "interestApr": "0",
+        "rewards": []
+      },
+      "ltv": "0",
+      "availableLiquidity": "0.010352",
+      "borrowFee": "0",
+      "liquidationThreshold": "90",
+      "allowedBorrowAmount": "0",
+      "allowedDepositAmount": "0",
+      "borrowWeight": "1",
+      "xtokenRatio": "572.68032017703577131"
+    },
+    {
+      "marketId": "33",
+      "price": "1.00085447",
+      "coinType": "0x44f838219cf67b058f3b37907b655f226153c18e33dfcd0da559a844fea9b1c1::usdsui::USDSUI",
+      "decimalDigit": 6,
+      "totalSupply": "13393171.535892",
+      "totalBorrow": "5882249.525653",
+      "utilizationRate": "0.43919765455772128227",
+      "supplyApr": {
+        "interestApr": "2.8934186965350521075",
+        "stakingApr": "0",
+        "rewards": [
+          {
+            "coinType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+            "rewardApr": "2.9190742530026276932"
+          },
+          {
+            "coinType": "0x2::sui::SUI",
+            "rewardApr": "3.3379909103161529757"
+          }
+        ]
+      },
+      "borrowApr": {
+        "interestApr": "8.7839530911544256454",
+        "rewards": [
+          {
+            "coinType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+            "rewardApr": "1.6615953877186503127"
+          }
+        ]
+      },
+      "ltv": "80",
+      "availableLiquidity": "7510922.010239",
+      "borrowFee": "0",
+      "liquidationThreshold": "85",
+      "allowedBorrowAmount": "2153653.3958822",
+      "allowedDepositAmount": "36606828.464108",
+      "borrowWeight": "1.5",
+      "xtokenRatio": "1.007152293376640651"
+    },
+    {
+      "marketId": "34",
+      "price": "1.03940574",
+      "coinType": "0x34469c8accdd673df02600265cbbad3688577f0e716866e257f88d448d463492::eearn::EEARN",
+      "decimalDigit": 6,
+      "totalSupply": "755258.906491",
+      "totalBorrow": "0",
+      "utilizationRate": "0",
+      "supplyApr": {
+        "interestApr": "0",
+        "stakingApr": "0",
+        "rewards": [
+          {
+            "coinType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+            "rewardApr": "1.1128786618844293757"
+          }
+        ]
+      },
+      "borrowApr": {
+        "interestApr": "0",
+        "rewards": []
+      },
+      "ltv": "60",
+      "availableLiquidity": "755258.906491",
+      "borrowFee": "0",
+      "liquidationThreshold": "70",
+      "allowedBorrowAmount": "0",
+      "allowedDepositAmount": "444741.093509",
+      "borrowWeight": "1",
+      "xtokenRatio": "1"
+    },
+    {
+      "marketId": "35",
+      "price": "0.99995004",
+      "coinType": "0x66a09a4da70828bfa1ffb98998477403e4fc47ffa727adb916bb42d9bc8e1d66::alphalend_deepbook_pool::DEEPBOOK_STAKED<0x44f838219cf67b058f3b37907b655f226153c18e33dfcd0da559a844fea9b1c1::usdsui::USDSUI>",
+      "decimalDigit": 6,
+      "totalSupply": "559.191479",
+      "totalBorrow": "11.312231",
+      "utilizationRate": "0.020229619772156792826",
+      "supplyApr": {
+        "interestApr": "0",
+        "stakingApr": "0",
+        "rewards": []
+      },
+      "borrowApr": {
+        "interestApr": "0",
+        "rewards": []
+      },
+      "ltv": "0",
+      "availableLiquidity": "547.879248",
+      "borrowFee": "0",
+      "liquidationThreshold": "90",
+      "allowedBorrowAmount": "0",
+      "allowedDepositAmount": "0",
+      "borrowWeight": "1",
+      "xtokenRatio": "1.086261412877847813"
+    },
+    {
+      "marketId": "36",
+      "price": "1002.32965059",
+      "coinType": "0x97b0ecdd2051cf7349864ee32aea7498923a3d5f8d102bcfd4939eb206c88059::high::HIGH",
+      "decimalDigit": 6,
+      "totalSupply": "0.030381",
+      "totalBorrow": "0",
+      "utilizationRate": "0",
+      "supplyApr": {
+        "interestApr": "0",
+        "stakingApr": "0",
+        "rewards": []
+      },
+      "borrowApr": {
+        "interestApr": "20",
+        "rewards": []
+      },
+      "ltv": "50",
+      "availableLiquidity": "0.030381",
+      "borrowFee": "0",
+      "liquidationThreshold": "65",
+      "allowedBorrowAmount": "0",
+      "allowedDepositAmount": "499.969619",
+      "borrowWeight": "2",
+      "xtokenRatio": "1"
+    }
+  ],
+  "coinMetadata": [
+    {
+      "coinType": "0x06864a6f921804860930db6ddbe2e16acdf8504495ea7481637a1c8b9a8fe54b::cetus::CETUS",
+      "symbol": "CETUS",
+      "decimals": 9
+    },
+    {
+      "coinType": "0x4c981f3ff786cdb9e514da897ab8a953647dae2ace9679e8358eec1e3e8871ac::dmc::DMC",
+      "symbol": "DMC",
+      "decimals": 9
+    },
+    {
+      "coinType": "0x7262fb2f7a3a14c888c438a3cd9b912469a58cf60f367352c46584262e8299aa::ika::IKA",
+      "symbol": "IKA",
+      "decimals": 9
+    },
+    {
+      "coinType": "0x356a26eb9e012a68958082340d4c4116e7f55615cf27affcff209cf0ae544f59::wal::WAL",
+      "symbol": "WAL",
+      "decimals": 9
+    },
+    {
+      "coinType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+      "symbol": "USDC",
+      "decimals": 6
+    },
+    {
+      "coinType": "0xaafb102dd0902f5055cadecd687fb5b71ca82ef0e0285d90afde828ec58ca96b::btc::BTC",
+      "symbol": "wBTC",
+      "decimals": 8
+    },
+    {
+      "coinType": "0x56589f5381303a763a62e79ac118e5242f83652f4c5a9448af75162d8cb7140c::exbtc::EXBTC",
+      "symbol": "exBTC",
+      "decimals": 8
+    },
+    {
+      "coinType": "0xe44df51c0b21a27ab915fa1fe2ca610cd3eaa6d9666fe5e62b988bf7f0bd8722::musd::MUSD",
+      "symbol": "mUSD",
+      "decimals": 9
+    },
+    {
+      "coinType": "0x0041f9f9344cac094454cd574e333c4fdb132d7bcc9379bcd4aab485b2a63942::wbtc::WBTC",
+      "symbol": "WBTC",
+      "decimals": 8
+    },
+    {
+      "coinType": "0x68532559a19101b58757012207d82328e75fde7a696d20a59e8307c1a7f42ad7::egusdc::EGUSDC",
+      "symbol": "egUSDC",
+      "decimals": 6
+    },
+    {
+      "coinType": "0x66a09a4da70828bfa1ffb98998477403e4fc47ffa727adb916bb42d9bc8e1d66::alphalend_deepbook_pool::DEEPBOOK_STAKED<0x44f838219cf67b058f3b37907b655f226153c18e33dfcd0da559a844fea9b1c1::usdsui::USDSUI>",
+      "symbol": "dbUSDSUI",
+      "decimals": 6
+    },
+    {
+      "coinType": "0x4dea4916aa61f522aca69c4e7265b8e3bdd65d3947f4fb9aaa6d87e0dfac35fd::rcusdp::RCUSDP",
+      "symbol": "rcUSDp",
+      "decimals": 6
+    },
+    {
+      "coinType": "0xce7ff77a83ea0cb6fd39bd8748e2ec89a3f41e8efdc3f4eb123e0ca37b184db2::buck::BUCK",
+      "symbol": "BUCK",
+      "decimals": 9
+    },
+    {
+      "coinType": "0xd0e89b2af5e4910726fbcd8b8dd37bb79b29e5f83f7491bca830e94f7f226d29::eth::ETH",
+      "symbol": "suiETH",
+      "decimals": 8
+    },
+    {
+      "coinType": "0x375f70cf2ae4c00bf37117d0c85a2c71545e6ee05c4a5c7d282cd66a4504b068::usdt::USDT",
+      "symbol": "suiUSDT",
+      "decimals": 6
+    },
+    {
+      "coinType": "0xe1b45a0e641b9955a20aa0ad1c1f4ad86aad8afb07296d4085e349a50e90bdca::blue::BLUE",
+      "symbol": "BLUE",
+      "decimals": 9
+    },
+    {
+      "coinType": "0x76cb819b01abed502bee8a702b4c2d547532c12f25001c9dea795a5e631c26f1::fud::FUD",
+      "symbol": "FUD",
+      "decimals": 5
+    },
+    {
+      "coinType": "0x2::sui::SUI",
+      "symbol": "SUI",
+      "decimals": 9
+    },
+    {
+      "coinType": "0x34469c8accdd673df02600265cbbad3688577f0e716866e257f88d448d463492::eearn::EEARN",
+      "symbol": "eEARN",
+      "decimals": 6
+    },
+    {
+      "coinType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+      "symbol": "stSUI",
+      "decimals": 9
+    },
+    {
+      "coinType": "0xb7844e289a8410e50fb3ca48d69eb9cf29e27d223ef90353fe1bd8e27ff8f3f8::coin::COIN",
+      "symbol": "SOL",
+      "decimals": 8
+    },
+    {
+      "coinType": "0x97b0ecdd2051cf7349864ee32aea7498923a3d5f8d102bcfd4939eb206c88059::high::HIGH",
+      "symbol": "HIGH",
+      "decimals": 6
+    },
+    {
+      "coinType": "0xf6b468748dced8435f4407d0ecb0457b921a2e89266a60862e36dbf243c71841::deusd::DEUSD",
+      "symbol": "deUSD",
+      "decimals": 6
+    },
+    {
+      "coinType": "0x3e8e9423d80e1774a7ca128fccd8bf5f1f7753be658c5e645929037f7c819040::lbtc::LBTC",
+      "symbol": "LBTC",
+      "decimals": 8
+    },
+    {
+      "coinType": "0xfe3afec26c59e874f3c1d60b8203cb3852d2bb2aa415df9548b8d688e6683f93::alpha::ALPHA",
+      "symbol": "ALPHA",
+      "decimals": 9
+    },
+    {
+      "coinType": "0x5145494a5f5100e645e4b0aa950fa6b68f614e8c59e17bc5ded3495123a79178::ns::NS",
+      "symbol": "NS",
+      "decimals": 6
+    },
+    {
+      "coinType": "0xd8fe9619ff2bcef53e0330b83b31ab380a04ee787dafecc19aac365a9824517f::btcvc::BTCVC",
+      "symbol": "BTCvc",
+      "decimals": 8
+    },
+    {
+      "coinType": "0x66a09a4da70828bfa1ffb98998477403e4fc47ffa727adb916bb42d9bc8e1d66::alphalend_deepbook_pool::DEEPBOOK_STAKED<0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC>",
+      "symbol": "dbUSDC",
+      "decimals": 6
+    },
+    {
+      "coinType": "0xa99b8952d4f7d947ea77fe0ecdcc9e5fc0bcab2841d6e2a5aa00c3044e5544b5::navx::NAVX",
+      "symbol": "NAVX",
+      "decimals": 9
+    },
+    {
+      "coinType": "0xdeeb7a4662eec9f2f3def03fb937a663dddaa2e215b8078a284d026b7946c270::deep::DEEP",
+      "symbol": "DEEP",
+      "decimals": 6
+    },
+    {
+      "coinType": "0x960b531667636f39e85867775f52f6b1f220a058c4de786905bdf761e06a56bb::usdy::USDY",
+      "symbol": "USDY",
+      "decimals": 6
+    },
+    {
+      "coinType": "0x89b0d4407f17cc1b1294464f28e176e29816a40612f7a553313ea0a797a5f803::ethird::ETHIRD",
+      "symbol": "eTHIRD",
+      "decimals": 6
+    },
+    {
+      "coinType": "0x5d4b302506645c37ff133b98c4b50a5ae14841659738d6d733d59d0d217a93bf::coin::COIN",
+      "symbol": "wUSDC",
+      "decimals": 6
+    },
+    {
+      "coinType": "0x549e8b69270defbfafd4f94e17ec44cdbdd99820b33bda2278dea3b9a32d3f55::cert::CERT",
+      "symbol": "vSUI",
+      "decimals": 9
+    },
+    {
+      "coinType": "0x8a398f65f8635be31c181632bf730aea25074505d70c77d9b287e7d4f063ef70::ewal::EWAL",
+      "symbol": "eWAL",
+      "decimals": 9
+    },
+    {
+      "coinType": "0x1a8f4bc33f8ef7fbc851f156857aa65d397a6a6fd27a7ac2ca717b51f2fd9489::alkimi::ALKIMI",
+      "symbol": "ALKIMI",
+      "decimals": 9
+    },
+    {
+      "coinType": "0xaf8cd5edc19c4512f4259f0bee101a40d41ebed738ade5874359610ef8eeced5::coin::COIN",
+      "symbol": "WETH",
+      "decimals": 8
+    },
+    {
+      "coinType": "0x41d587e5336f1c86cad50d38a7136db99333bb9bda91cea4ba69115defeb1402::sui_usde::SUI_USDE",
+      "symbol": "suiUSDe",
+      "decimals": 6
+    },
+    {
+      "coinType": "0xbde4ba4c2e274a60ce15c1cfff9e5c42e41654ac8b6d906a57efa4bd3c29f47d::hasui::HASUI",
+      "symbol": "haSUI",
+      "decimals": 9
+    },
+    {
+      "coinType": "0x027792d9fed7f9844eb4839566001bb6f6cb4804f66aa2da6fe1ee242d896881::coin::COIN",
+      "symbol": "WBTC",
+      "decimals": 8
+    },
+    {
+      "coinType": "0x87dfe1248a1dc4ce473bd9cb2937d66cdc6c30fee63f3fe0dbb55c7a09d35dec::up::UP",
+      "symbol": "UP",
+      "decimals": 6
+    },
+    {
+      "coinType": "0x9d297676e7a4b771ab023291377b2adfaa4938fb9080b8d12430e4b108b836a9::xaum::XAUM",
+      "symbol": "XAUm",
+      "decimals": 9
+    },
+    {
+      "coinType": "0x244b98d29bd0bba401c7cfdd89f017c51759dad615e15a872ddfe45af079bb1d::ebtc::EBTC",
+      "symbol": "eBTC",
+      "decimals": 8
+    },
+    {
+      "coinType": "0xf6b468748dced8435f4407d0ecb0457b921a2e89266a60862e36dbf243c71841::sdeusd::SDEUSD",
+      "symbol": "sdeUSD",
+      "decimals": 6
+    },
+    {
+      "coinType": "0x77045f1b9f811a7a8fb9ebd085b5b0c55c5cb0d1520ff55f7037f89b5da9f5f1::TBTC::TBTC",
+      "symbol": "tBTC",
+      "decimals": 8
+    },
+    {
+      "coinType": "0x44f838219cf67b058f3b37907b655f226153c18e33dfcd0da559a844fea9b1c1::usdsui::USDSUI",
+      "symbol": "USDSUI",
+      "decimals": 6
+    },
+    {
+      "coinType": "0x2053d08c1e2bd02791056171aab0fd12bd7cd7efad2ab8f6b9c8902f14df2ff2::ausd::AUSD",
+      "symbol": "AUSD",
+      "decimals": 6
+    },
+    {
+      "coinType": "0xb45fcfcc2cc07ce0702cc2d229621e046c906ef14d9b25e8e4d25f6e8763fef7::send::SEND",
+      "symbol": "SEND",
+      "decimals": 6
+    },
+    {
+      "coinType": "0x66629328922d609cf15af779719e248ae0e63fe0b9d9739623f763b33a9c97da::esui::ESUI",
+      "symbol": "eSUI",
+      "decimals": 9
+    },
+    {
+      "coinType": "0x7016aae72cfc67f2fadf55769c0a7dd54291a583b63051a5ed71081cce836ac6::sca::SCA",
+      "symbol": "SCA",
+      "decimals": 9
+    },
+    {
+      "coinType": "0xc060006111016b8a020ad5b33834984a437aaa7d3c74c18e09a95d48aceab08c::coin::COIN",
+      "symbol": "USDT",
+      "decimals": 6
+    },
+    {
+      "coinType": "0x876a4b7bce8aeaef60464c11f4026903e9afacab79b9b142686158aa86560b50::xbtc::XBTC",
+      "symbol": "xBTC",
+      "decimals": 8
+    },
+    {
+      "coinType": "0xf325ce1300e8dac124071d3152c5c5ee6174914f8bc2161e88329cf579246efc::afsui::AFSUI",
+      "symbol": "afSUI",
+      "decimals": 9
+    },
+    {
+      "coinType": "0x2::sui::SUI",
+      "symbol": "SUI",
+      "decimals": 9
+    }
+  ]
+}

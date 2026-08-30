@@ -1,0 +1,20 @@
+# Test fixtures
+
+JSON snapshots consumed by the offline unit suite through
+`loadFixture(name)` (`test/helpers/fixtures.mjs`). The set is fixed by
+SPEC-ASK-007 §D1; each file is authored by the chunk that owns the code it
+exercises.
+
+| File                | Shape                                                                                            | Authored by       |
+| ------------------- | ------------------------------------------------------------------------------------------------ | ----------------- |
+| `markets-34.json`   | `MarketData[]` snapshot (34 mainnet markets) from `@alphafi/alphalend-sdk` `getAllMarkets()`     | Chunk 4 (T28)     |
+| `portfolio-*.json`  | `UserPortfolio` snapshots per scenario (e.g. no position, supplied only, borrowed)               | Chunk 4 (T28/T29) |
+| `pools-77.json`     | vault pool snapshot (77 pools) from `@alphafi/alphafi-sdk`                                       | Chunk 5 (T35)     |
+| `lst-info.json`     | stSUI `LstInfo` / fee / rate snapshot from `@alphafi/stsui-sdk`                                  | Chunk 6 (T42)     |
+| `simulation-*.json` | `SimulationResult` per SPEC-ASK-002 §D6: `{ success, error?, gas: GasReport, balanceChanges[] }` | Chunk 1 (T13a)    |
+
+`GasReport` (SPEC-ASK-002 §D5.4): `{ referenceGasPrice, gasUsed: { computationCost, storageCost, storageRebate, nonRefundableStorageFee }, netGasMist, netGasSui, gasBudgetBuilder, gasBudget, gasMargin, maxGasSui, withinCap }`.
+`BalanceChange`: `{ address, coinType, symbol, decimals, amountBase, amountHuman, isSender }`.
+
+`keys/` is **never** committed (git-ignored): throwaway keypairs are generated
+in-test by `test/helpers/keys.mjs` and live only in memory.

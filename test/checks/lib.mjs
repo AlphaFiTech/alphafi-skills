@@ -221,6 +221,13 @@ export function parseFrontmatter(text) {
           findings.push(`unparsable nested frontmatter line ${i + 1}: ${JSON.stringify(sub)}`);
           continue;
         }
+        if (kv[2].trim() === "" && i + 1 < lines.length && /^\s+-\s/.test(lines[i + 1])) {
+          findings.push(
+            `frontmatter key "${key}.${kv[1]}" holds a list (only string values are allowed)`,
+          );
+          while (i + 1 < lines.length && /^\s{3,}\S/.test(lines[i + 1])) i++;
+          continue;
+        }
         if (kv[2].trim() === "") {
           findings.push(
             `frontmatter key "${key}.${kv[1]}" is a nested map (only string values are allowed)`,

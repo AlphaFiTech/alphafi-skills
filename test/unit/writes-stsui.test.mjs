@@ -522,3 +522,23 @@ test("--help on the two stsui write scripts exits 0 with the write flags rendere
     assert.equal(r.loaded, 0);
   }
 });
+
+test("unstake_expected (gRPC cross-check, Q-IMPL-ASK-105): getBalances [] while gRPC reports 2 stSUI ⇒ the pre-flight uses the gRPC total with W_SDK_BALANCE_ROW_MISSING, the redeem builds and simulates; gRPC 0 keeps the exit 5 refusal (REQ-ASK-034)", async () => {
+  const s = await stsuiSdk({ overrides: { stSuiExchangeRate: "1.0371", getBalances: [] } });
+  const r = await runStsuiScript(unstake, UNSTAKE_ARGV, {
+    sdk: s.sdk,
+    simulation: await unstakeSimulation(1036996290n),
+    getBalance: balanceOf({ [STSUI]: "2000000000" }),
+  });
+  assert.equal(r.exitCode, 0, r.stdout);
+  assert.deepEqual(s.built[0].args, [LST_INFO, STSUI, "1000000000", SENDER]);
+  assert.equal(r.envelope.params.stsuiBalance, "2 stSUI (2000000000 base units)");
+  assert.match(r.envelope.warnings.join("\n"), /W_SDK_BALANCE_ROW_MISSING: .*stSUI/);
+  const zero = await stsuiSdk({ overrides: { getBalances: [] } });
+  const r0 = await runStsuiScript(unstake, UNSTAKE_ARGV, {
+    sdk: zero.sdk,
+    getBalance: balanceOf("0"),
+  });
+  assert.equal(r0.exitCode, 5, r0.stdout);
+  assert.equal(zero.built.length, 0);
+});

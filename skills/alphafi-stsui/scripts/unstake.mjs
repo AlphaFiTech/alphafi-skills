@@ -27,7 +27,7 @@ const [{ runScript }, { sideEffect }, { formatAmount, toHuman }, sdk, runner] = 
   import("./lib/sdk.mjs"),
   import("./lib/write-runner.mjs"),
 ]);
-const { STSUI_DECIMALS, STSUI_SYMBOL, fetchBalances, handleFrom } = sdk;
+const { STSUI_DECIMALS, STSUI_SYMBOL, fetchBalances, grpcTotalBalance, handleFrom } = sdk;
 const {
   SUI_COIN,
   coinsFor,
@@ -83,7 +83,13 @@ export function unstakeJourney({ rt, stsui, conf }) {
     proceedsCoin: { ...SUI_COIN },
     async preflight(w) {
       rates = await preflightRates(stsui, rt.env);
-      balanceBase = (await fetchBalances(stsui, w.sender)).stsuiBase;
+      balanceBase = (
+        await fetchBalances(stsui, w.sender, {
+          grpcBalance: (coinType) => grpcTotalBalance(w.client, w.sender, coinType),
+          warnings: w.envelope.warnings,
+          only: ["STSUI"],
+        })
+      ).stsuiBase;
       const params = w.envelope.params ?? (w.envelope.params = {});
       params.exchangeRate = rates.exchangeRate;
       params.redeemFeeBps = rates.fees.redeemFeeBps;

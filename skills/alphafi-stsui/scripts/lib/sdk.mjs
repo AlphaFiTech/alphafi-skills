@@ -279,14 +279,25 @@ export async function fetchRateAndFees(stsui) {
 
 /**
  * R1 — `getBalances(address, ["STSUI", "SUI"])` rows to base strings; a
- * missing row is `"0"` (the SDK omits zero balances — empty, not unknown).
- * A throw propagates (the caller classifies it as unknown).
+ * missing row is `"0"` (the SDK omits zero balances — empty, not unknown)
+ * **once the gRPC total confirms it** (Q-IMPL-ASK-105): at 2.0.3 the
+ * SDK's balance query selects a field the current Sui GraphQL schema no
+ * longer has (`Balance.coinObjectCount`), the validation error is swallowed
+ * and every owner gets `[]`, so a missing row is ambiguous between "zero"
+ * and "query failed". For each missing row `options.grpcBalance(coinType)`
+ * (gRPC `core.getBalance`: address balance + coin objects, the §D7 total)
+ * decides: a non-zero total is used and reported with
+ * `W_SDK_BALANCE_ROW_MISSING`; zero confirms the empty row. A present SDK
+ * row is used as-is. A throw from either source propagates (unknown).
+ * `options.only` limits the cross-check to the named coins (W9 needs stSUI
+ * only); a skipped coin is reported as `"0"`.
  * @param {StsuiHandle} stsui
  * @param {string} address
+ * @param {{ grpcBalance?: (coinType: string) => Promise<string>, warnings?: string[], only?: ("STSUI" | "SUI")[] }} [options]
  * @returns {Promise<{ stsuiBase: string, suiBase: string }>}
  */
-export async function fetchBalances(stsui, address) {
-  const mod = await stsui.get();
+export async function fetchBalances(stsui, address, options = {}) {
+  const [mod, conf] = await Promise.all([stsui.get(), stsui.conf()]);
   /** @type {{ tokenName?: string, balance?: unknown }[] | undefined} */
   const rows = await mod.getBalances(address, ["STSUI", "SUI"]);
   if (!Array.isArray(rows)) {
@@ -294,11 +305,39 @@ export async function fetchBalances(stsui, address) {
       `getBalances returned ${JSON.stringify(rows === undefined ? "undefined" : rows)}`,
     );
   }
-  const pick = (/** @type {string} */ name) => {
+  const pick = async (
+    /** @type {"STSUI" | "SUI"} */ name,
+    /** @type {string} */ coinType,
+    /** @type {string} */ symbol,
+  ) => {
     const row = rows.find((r) => r?.tokenName === name);
-    return row === undefined ? "0" : String(row.balance ?? "0");
+    if (row !== undefined) return String(row.balance ?? "0");
+    if (!options.grpcBalance || (options.only && !options.only.includes(name))) return "0";
+    const total = await options.grpcBalance(coinType);
+    if (BigInt(total) > 0n) {
+      options.warnings?.push(
+        `W_SDK_BALANCE_ROW_MISSING: stsui-sdk getBalances returned no ${symbol} row but gRPC getBalance reports ${total} base units; the gRPC total is used (the SDK's balance query does not match the current Sui GraphQL schema)`,
+      );
+    }
+    return total;
   };
-  return { stsuiBase: pick("STSUI"), suiBase: pick("SUI") };
+  return {
+    stsuiBase: await pick("STSUI", conf.STSUI_COIN_TYPE, STSUI_SYMBOL),
+    suiBase: await pick("SUI", "0x2::sui::SUI", "SUI"),
+  };
+}
+
+/**
+ * `core.getBalance` total (address balance + coin objects) as a base string,
+ * for the cross-check above. The lazy client handle may still be a promise.
+ * @param {{ get: () => any }} client
+ * @param {string} owner
+ * @param {string} coinType
+ */
+export async function grpcTotalBalance(client, owner, coinType) {
+  const c = await client.get();
+  const result = await c.core.getBalance({ owner, coinType });
+  return String(result?.balance?.balance ?? result?.balance ?? "0");
 }
 
 /**

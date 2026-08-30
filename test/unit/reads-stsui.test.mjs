@@ -304,3 +304,135 @@ test("--help on the two stsui read scripts exits 0 with the flags rendered, no c
     assert.equal(r.loaded, 0);
   }
 });
+
+// ---------------------------------------------------------------------------
+// T45 — SPEC-ASK-001 V9 root_locate / SPEC-ASK-002 V13 root_and_deps
+// re-asserted on the REAL script `skills/alphafi-stsui/scripts/info.mjs
+// --help` (T8 proved them on a synthetic probe). Run as child processes:
+// (a) from `/` as cwd, (b) through a symlinked `.claude/skills/alphafi-stsui/`
+// path, (c) in a copy of the repo tree whose `node_modules` is absent —
+// the same state as a checkout with `node_modules` renamed away — where the
+// script must exit 3 with `E_DEPS_MISSING` and the `npm install` instruction
+// before any package import is attempted (Q-IMPL-ASK-104).
+// ---------------------------------------------------------------------------
+import { spawn } from "node:child_process";
+import { cp, mkdir, mkdtemp, realpath, rm, symlink, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const repoRoot = await realpath(join(dirname(fileURLToPath(import.meta.url)), "..", ".."));
+const INFO_REL = join("skills", "alphafi-stsui", "scripts", "info.mjs");
+
+/**
+ * @param {string[]} args
+ * @param {{ cwd?: string }} [opts]
+ * @returns {Promise<{ code: number | null, stdout: string, stderr: string }>}
+ */
+function runNode(args, { cwd = "/" } = {}) {
+  return new Promise((resolve) => {
+    const child = spawn(process.execPath, args, { cwd, env: { ...process.env } });
+    let stdout = "";
+    let stderr = "";
+    child.stdout.on("data", (d) => (stdout += d));
+    child.stderr.on("data", (d) => (stderr += d));
+    child.on("close", (code) => resolve({ code, stdout, stderr }));
+  });
+}
+
+test("root_locate (real script): info.mjs --help run from / exits 0 with the help text and no network (REQ-ASK-011)", async () => {
+  const { code, stdout, stderr } = await runNode([join(repoRoot, INFO_REL), "--help"], {
+    cwd: "/",
+  });
+  assert.equal(code, 0, stderr);
+  assert.match(stdout, /--days/);
+  assert.match(stdout, /SUI_RPC_URL/);
+  assert.equal(stderr, "");
+});
+
+test("root_locate (real script): info.mjs --help through a symlinked .claude/skills/alphafi-stsui/ path exits 0 (REQ-ASK-011)", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "alphafi-stsui-root-"));
+  try {
+    const skillsDir = join(dir, ".claude", "skills");
+    await mkdir(skillsDir, { recursive: true });
+    await symlink(join(repoRoot, "skills", "alphafi-stsui"), join(skillsDir, "alphafi-stsui"));
+    const viaSymlink = join(skillsDir, "alphafi-stsui", "scripts", "info.mjs");
+    const { code, stdout, stderr } = await runNode([viaSymlink, "--help"], { cwd: dir });
+    assert.equal(code, 0, stderr);
+    assert.match(stdout, /--days/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("root_and_deps (real script): a repo copy without node_modules ⇒ info.mjs --help exits 3 E_DEPS_MISSING naming npm install, before any package import (REQ-ASK-014)", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "alphafi-stsui-deps-"));
+  try {
+    await writeFile(join(dir, "package.json"), JSON.stringify({ name: "alphafi-skills" }));
+    for (const rel of ["skills/alphafi-sui-setup/scripts", "skills/alphafi-stsui/scripts"]) {
+      await mkdir(join(dir, rel), { recursive: true });
+      await cp(join(repoRoot, rel), join(dir, rel), { recursive: true });
+    }
+    const { code, stderr, stdout } = await runNode([join(dir, INFO_REL), "--help"], { cwd: dir });
+    assert.equal(code, 3, stderr);
+    assert.match(stderr, /E_DEPS_MISSING/);
+    assert.match(stderr, /npm install/);
+    assert.doesNotMatch(stderr, /ERR_MODULE_NOT_FOUND/);
+    assert.equal(stdout, "");
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("balances_zero_row (gRPC cross-check, Q-IMPL-ASK-105): getBalances [] while gRPC getBalance reports SUI 640.3 / stSUI 0 ⇒ the gRPC total is shown with W_SDK_BALANCE_ROW_MISSING naming the coin, status ok, exit 0 — never a silent zero; gRPC 0 confirms the empty row without a warning; a present SDK row is used as-is with no gRPC read for that coin (REQ-ASK-020, 025)", async () => {
+  const { balanceOf } = await import("./stsui-harness.mjs");
+  const SUI_LONG = "0x" + "0".repeat(63) + "2::sui::SUI";
+  const cross = await runStsuiScript(balances, ["--json", "--address", SENDER], {
+    sdk: (await lstInfoSdk({ getBalances: [] })).sdk,
+    getBalance: balanceOf({ "0x2::sui::SUI": "640297797220", [STSUI]: "0" }),
+  });
+  assert.equal(cross.exitCode, 0, cross.stdout);
+  const c = cross.envelope.sections.stsuiBalances;
+  assert.equal(c.status, "ok");
+  assert.deepEqual(c.items.sui, { amountHuman: "640.29779722", amountBase: "640297797220" });
+  assert.deepEqual(c.items.stsui, { amountHuman: "0", amountBase: "0", valueInSui: "0" });
+  assert.equal(cross.envelope.warnings.length, 1);
+  assert.match(cross.envelope.warnings[0], /^W_SDK_BALANCE_ROW_MISSING: .*SUI/);
+  assert.doesNotMatch(cross.envelope.warnings[0], /stSUI/);
+  const grpcCalls = cross.calls.filter((x) => x.method === "core.getBalance");
+  assert.deepEqual(
+    grpcCalls.map((x) => /** @type {any} */ (x.args[0]).coinType).sort(),
+    [STSUI, "0x2::sui::SUI"].sort(),
+  );
+  assert.equal(SUI_LONG.endsWith("::sui::SUI"), true);
+
+  const confirmed = await runStsuiScript(balances, ["--json", "--address", SENDER], {
+    sdk: (await lstInfoSdk({ getBalances: [] })).sdk,
+    getBalance: balanceOf("0"),
+  });
+  assert.equal(confirmed.exitCode, 0);
+  assert.equal(confirmed.envelope.sections.stsuiBalances.status, "empty");
+  assert.equal(confirmed.envelope.warnings.length, 0);
+
+  const rowPresent = await runStsuiScript(balances, ["--json", "--address", SENDER], {
+    sdk: (await lstInfoSdk({ getBalances: [{ tokenName: "STSUI", balance: "2500000000" }] })).sdk,
+    getBalance: balanceOf({ "0x2::sui::SUI": "5", [STSUI]: "999" }),
+  });
+  assert.equal(rowPresent.exitCode, 0);
+  assert.equal(rowPresent.envelope.sections.stsuiBalances.items.stsui.amountBase, "2500000000");
+  assert.equal(rowPresent.envelope.sections.stsuiBalances.items.sui.amountBase, "5");
+  assert.deepEqual(
+    rowPresent.calls
+      .filter((x) => x.method === "core.getBalance")
+      .map((x) => /** @type {any} */ (x.args[0]).coinType),
+    ["0x2::sui::SUI"],
+  );
+  // A gRPC failure during the cross-check is unknown (exit 4), not a zero.
+  const grpcDown = await runStsuiScript(balances, ["--json", "--address", SENDER], {
+    sdk: (await lstInfoSdk({ getBalances: [] })).sdk,
+    getBalance: new Error("UNAVAILABLE: connection refused"),
+  });
+  assert.equal(grpcDown.exitCode, 4, grpcDown.stdout);
+  assert.equal(grpcDown.envelope.sections.stsuiBalances.status, "unknown");
+  assert.match(grpcDown.envelope.sections.stsuiBalances.cause, /connection refused/);
+});

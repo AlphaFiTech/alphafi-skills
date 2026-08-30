@@ -2,7 +2,8 @@
 // `balances.mjs` — R1 stSUI and SUI balances of one address (SPEC-ASK-006
 // §D1, §D2.2; REQ-ASK-020, 025, 048). `getBalances(address, ["STSUI",
 // "SUI"])` from `@alphafi/stsui-sdk` (base strings; a zero balance has no
-// row ⇒ `0`, empty not unknown; a throw ⇒ unknown, exit 4) plus the stSUI
+// row ⇒ `0` once gRPC `getBalance` confirms it, Q-IMPL-ASK-105; a throw ⇒
+// unknown, exit 4) plus the stSUI
 // value in SUI at the fresh exchange rate, under `sections.stsuiBalances =
 // { status, items: StSuiBalances }`. Composes with the alphalend and vaults
 // positions scripts into the R1 portfolio view (setup SKILL.md recipe).
@@ -25,6 +26,7 @@ const {
   fetchBalances,
   fetchRateAndFees,
   graphqlHost,
+  grpcTotalBalance,
   handleFrom,
   testnetWarning,
   toStSuiBalances,
@@ -44,7 +46,7 @@ export const SPEC = {
  * @param {import("../../alphafi-sui-setup/scripts/lib/output.mjs").ScriptRuntime} rt
  * @param {import("./lib/sdk.mjs").StsuiHandle} stsui
  */
-export async function main({ env, envelope, ctx }, stsui) {
+export async function main({ env, envelope, ctx, client }, stsui) {
   if (!env.address) throw usageError("E_USAGE: --address or SUI_ADDRESS is required");
   const testnet = testnetWarning(env);
   if (testnet) envelope.warnings.push(testnet);
@@ -54,7 +56,11 @@ export async function main({ env, envelope, ctx }, stsui) {
   /** @type {{ stsuiBase: string, suiBase: string }} */
   let bases;
   try {
-    bases = await fetchBalances(stsui, env.address);
+    const address = env.address;
+    bases = await fetchBalances(stsui, address, {
+      grpcBalance: (coinType) => grpcTotalBalance(client, address, coinType),
+      warnings: envelope.warnings,
+    });
   } catch (err) {
     const cause = causeText(err);
     envelope.sections.stsuiBalances = unknownSection(host, cause);

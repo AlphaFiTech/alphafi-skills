@@ -22,7 +22,7 @@ There is **one** unstake path in this SDK: `redeem` returns the SUI in the **sam
 ## Pre-flight (SPEC-ASK-003 §D8, §D9)
 
 1. Fresh `stSuiExchangeRate(LST_INFO, true)` and `getFees(LST_INFO, true)` — unavailable ⇒ exit 4 `E_UPSTREAM`, nothing built.
-2. stSUI balance via `getBalances(sender, ["STSUI", "SUI"])` (no row ⇒ 0). `--all` sets the amount to that balance. `amount ≤ balance` and `amount > 0`, else exit 5 `E_GUARD_BALANCE: insufficient stSUI: have <x>, need <y>` with **no** build, simulation or network write.
+2. stSUI balance via `getBalances(sender, ["STSUI", "SUI"])` — a missing row counts as 0 only after gRPC `core.getBalance` confirms it (at 2.0.3 the SDK returns no rows at all against the current Sui GraphQL schema; `W_SDK_BALANCE_ROW_MISSING` says when the gRPC total was used — see `balances.md`). `--all` sets the amount to that balance. `amount ≤ balance` and `amount > 0`, else exit 5 `E_GUARD_BALANCE: insufficient stSUI: have <x>, need <y>` with **no** build, simulation or network write.
 3. The SDK's own client-side pre-flight — `coinWithBalance` throws `Insufficient balance of …::stsui::STSUI for owner … Required: <n>` when the sender's stSUI cannot cover the amount (it can surface from the builder or from the first `tx.build()`) — is mapped to the **same** exit 5 message; any other build failure is exit 4 naming Sui GraphQL.
 4. `params.exchangeRate`, `params.redeemFeeBps`, `params.stsuiBalance` echo the inputs; `params.path` carries the instant-path statement.
 

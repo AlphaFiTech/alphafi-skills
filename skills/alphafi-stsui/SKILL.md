@@ -88,7 +88,11 @@ node skills/alphafi-stsui/scripts/balances.mjs --address <0x…> --json
   / `amountBase` (base strings from `getBalances`). A zero balance is `0`
   with `status: "empty"` (the SDK omits the row); a failed read is
   `status: "unknown"` with exit 4 — never a silent zero. An unavailable
-  rate keeps the amounts, sets `valueInSui: null` and exits 4.
+  rate keeps the amounts, sets `valueInSui: null` and exits 4. A missing
+  SDK row is cross-checked against gRPC `getBalance` before it counts as
+  zero: at `2.0.3` the SDK's balance query is rejected by the current Sui
+  GraphQL schema and returns **no rows for any owner**, so the gRPC total
+  is used and `W_SDK_BALANCE_ROW_MISSING` says so (`references/balances.md`).
 
 ## Writes
 

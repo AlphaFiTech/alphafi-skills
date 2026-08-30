@@ -280,8 +280,10 @@ function recordAborts(rt) {
     }
   }
   for (const g of rt.guardrails) {
-    if (g.severity === "warn" && !g.passed)
-      rt.envelope.warnings.push(`W_${g.name.toUpperCase()}: ${g.message}`);
+    if (g.severity !== "warn" || g.passed) continue;
+    // recordAborts runs after each phase: never repeat a warning already recorded.
+    const warning = `W_${g.name.toUpperCase()}: ${g.message}`;
+    if (!rt.envelope.warnings.includes(warning)) rt.envelope.warnings.push(warning);
   }
   return failing.length > 0;
 }
@@ -458,6 +460,9 @@ export function defaultSummary(rt) {
     guardrails: rt.guardrails,
     nextStep: nextStepCommands(rt, rt.ctx.argv),
   };
+  // Optional sections (SPEC-ASK-003 §D6/§D9) only when the journey produced them.
+  if (rt.risk) summary.risk = rt.risk;
+  if (rt.expectedVsSimulated) summary.expectedVsSimulated = rt.expectedVsSimulated;
   return summary;
 }
 
@@ -477,6 +482,8 @@ function partialSummary(rt) {
     sideEffects: rt.journey.sideEffects?.(rt) ?? [],
     guardrails: rt.guardrails,
     nextStep: nextStepCommands(rt, rt.ctx.argv),
+    ...(rt.risk ? { risk: rt.risk } : {}),
+    ...(rt.expectedVsSimulated ? { expectedVsSimulated: rt.expectedVsSimulated } : {}),
   };
 }
 

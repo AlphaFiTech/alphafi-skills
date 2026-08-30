@@ -14,7 +14,7 @@ import "./root.mjs";
 import { normalizeStructTag } from "@mysten/sui/utils";
 import { Decimal } from "decimal.js";
 
-import { SUI_TYPE, toMist } from "./gas.mjs";
+import { SUI_TYPE, suiToMist, toMist } from "./gas.mjs";
 import { formatAmount } from "./units.mjs";
 
 /**
@@ -286,4 +286,145 @@ export function hfAfterGuardrail(projection, enforce) {
     below ? `${text} — BELOW THRESHOLD` : text,
     { observed: projection.after.hfDisplay, limit: projection.minHf },
   );
+}
+
+// ---------------------------------------------------------------------------
+// Pre-flight helpers (§D8.1–§D8.4 generic parts, Q-SPEC-ASK-C/H) — called by
+// domain journeys from `preflight`; the gas cap helper for the execute
+// budget is `gas.mjs` `assertGasCap` (Q-IMPL-ASK-016).
+// ---------------------------------------------------------------------------
+
+/**
+ * @typedef {{ symbol: string, coinType: string, decimals: number }} CoinInfo
+ */
+
+/**
+ * `amount ≤ balance − gasHeadroom` for SUI (`gasHeadroom = --max-gas`,
+ * Q-SPEC-ASK-H) or `amount ≤ balance` for any other coin. `leg` names the
+ * leg in a two-leg (W6 LP) check so the message says which one is short.
+ * @param {{ amountBase: string | bigint, balanceBase: string | bigint, coin: CoinInfo, maxGasSui: string, leg?: string }} input
+ * @returns {GuardrailResult}
+ */
+export function balanceGuardrail(input) {
+  const amount = toMist(input.amountBase);
+  const balance = toMist(input.balanceBase);
+  const isSui = norm(input.coin.coinType) === norm(SUI_TYPE);
+  const headroom = isSui ? suiToMist(input.maxGasSui) : 0n;
+  const spendable = balance - headroom < 0n ? 0n : balance - headroom;
+  const passed = amount <= spendable;
+  const fmt = (/** @type {bigint} */ v) => formatAmount(v, input.coin.symbol, input.coin.decimals);
+  const what = input.leg ? `${input.leg} amount` : "amount";
+  const headroomText = isSui ? ` − gas headroom ${input.maxGasSui} SUI (--max-gas)` : "";
+  return guardrail(
+    "balance",
+    "preflight",
+    "abort",
+    passed,
+    passed
+      ? `${what} ${fmt(amount)} within balance ${fmt(balance)}${headroomText}`
+      : `${what} ${fmt(amount)} exceeds balance ${fmt(balance)}${headroomText}; shortfall ${fmt(amount - spendable)}`,
+    { observed: fmt(amount), limit: fmt(spendable) },
+  );
+}
+
+/**
+ * Generic cap check naming the constraint (`allowedDepositAmount`,
+ * `suppliedAmounts[<id>]`, `availableLiquidity`, `allowedBorrowAmount`, …).
+ * The guardrail `name` becomes the error code (`E_GUARD_<NAME>`).
+ * @param {{ name: string, constraint: string, amountBase: string | bigint, capBase: string | bigint, coin: CoinInfo }} input
+ * @returns {GuardrailResult}
+ */
+export function capGuardrail(input) {
+  const amount = toMist(input.amountBase);
+  const cap = toMist(input.capBase);
+  const passed = amount <= cap;
+  const fmt = (/** @type {bigint} */ v) => formatAmount(v, input.coin.symbol, input.coin.decimals);
+  return guardrail(
+    input.name,
+    "preflight",
+    "abort",
+    passed,
+    `amount ${fmt(amount)} ${passed ? "within" : "exceeds"} ${input.constraint} ${fmt(cap)}`,
+    { observed: fmt(amount), limit: fmt(cap) },
+  );
+}
+
+/**
+ * W1 (§D8.1): a sender with no `PositionCap` gets a `warn` guardrail (the
+ * journey also lists the `POSITION_CAP_CREATED` side effect).
+ * @param {number} capCount
+ * @returns {GuardrailResult}
+ */
+export function positionCapGuardrail(capCount) {
+  const passed = capCount > 0;
+  return guardrail(
+    "position_cap",
+    "preflight",
+    "warn",
+    passed,
+    passed
+      ? `${capCount} PositionCap(s) found`
+      : "no PositionCap found: this transaction creates one and transfers it to the sender",
+  );
+}
+
+/**
+ * W6 (§D8.4, Q-SPEC-ASK-C): `warn` when TVL < 10,000 USD (`low_tvl`) or
+ * the APY is ≤ 0 or > 1,000 % (`apy_implausible`). Missing inputs are
+ * skipped; unparsable ones warn.
+ * @param {{ tvlUsd?: string | number, apyPct?: string | number }} input
+ * @returns {GuardrailResult[]}
+ */
+export function warnThresholds(input) {
+  /** @type {GuardrailResult[]} */
+  const out = [];
+  if (input.tvlUsd !== undefined) {
+    const tvl = parseDecimal(input.tvlUsd);
+    const passed = tvl !== undefined && tvl.gte(TVL_FLOOR_USD);
+    out.push(
+      guardrail(
+        "low_tvl",
+        "preflight",
+        "warn",
+        passed,
+        tvl === undefined
+          ? `pool TVL is not a number (${String(input.tvlUsd)})`
+          : `pool TVL ${tvl.toString()} USD ${passed ? "≥" : "<"} ${TVL_FLOOR_USD} USD floor${passed ? "" : " — dust or retired pool?"}`,
+        {
+          observed: tvl === undefined ? String(input.tvlUsd) : `${tvl.toString()} USD`,
+          limit: `${TVL_FLOOR_USD} USD`,
+        },
+      ),
+    );
+  }
+  if (input.apyPct !== undefined) {
+    const apy = parseDecimal(input.apyPct);
+    const passed = apy !== undefined && apy.gt(0) && apy.lte(APY_MAX_PCT);
+    out.push(
+      guardrail(
+        "apy_implausible",
+        "preflight",
+        "warn",
+        passed,
+        apy === undefined
+          ? `pool APY is not a number (${String(input.apyPct)})`
+          : `pool APY ${apy.toString()} % ${passed ? "within" : "outside"} the plausible range (0, ${APY_MAX_PCT}] %${passed ? "" : " — stale denominator or retired pool?"}`,
+        {
+          observed: apy === undefined ? String(input.apyPct) : `${apy.toString()} %`,
+          limit: `(0, ${APY_MAX_PCT}] %`,
+        },
+      ),
+    );
+  }
+  return out;
+}
+
+/** @param {string | number} v @returns {Decimal | undefined} */
+function parseDecimal(v) {
+  try {
+    const d = new Decimal(v);
+    return d.isFinite() ? d : undefined;
+  } catch {
+    return undefined;
+  }
 }

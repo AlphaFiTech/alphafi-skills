@@ -201,14 +201,14 @@ const LP_JOURNEY = {
   ],
 };
 
-/** @param {bigint} namedDelta @param {bigint} derivedDelta */
-async function lpFixture(namedDelta, derivedDelta) {
+/** @param {bigint} namedDelta @param {bigint} derivedDelta @param {bigint} [gas] SUI gas paid (default: the whole budget) */
+async function lpFixture(namedDelta, derivedDelta, gas = BUDGET) {
   const base = await loadFixture("simulation-14657220.json");
   // Net gas is taken as the whole budget here so the derived-leg tolerance
   // is measured on the leg alone (a smaller gasUsed only adds slack).
   return (/** @type {string} */ sender) =>
     withChange(
-      withChange(base, SUI, -(LP_DERIVED + derivedDelta + BUDGET), { address: sender }),
+      withChange(base, SUI, -(LP_DERIVED + derivedDelta + gas), { address: sender }),
       USDC,
       -(LP_NAMED + namedDelta),
       { address: sender, symbol: "USDC", decimals: 6 },
@@ -328,4 +328,413 @@ test("refusals (Lending): 0.01 SUI amount + 0.064 SUI gas (budget 64,069,780) pa
   assert.equal(r.exitCode, 0, JSON.stringify(r.envelope.errors));
   assert.equal(r.envelope.summary.gas.gasBudget, "64069780");
   assert.equal(r.envelope.summary.gas.netGasSui, "0.06396978");
+});
+
+// ---------------------------------------------------------------------------
+// V003-9..13 fixture-driven halves (T17d; REQ-ASK-062, 063, 064, 065, 066)
+// through the T17b pre-flight helpers with synthetic W1/W2/W6/W8 journeys.
+// ---------------------------------------------------------------------------
+import {
+  balanceGuardrail,
+  capGuardrail,
+  positionCapGuardrail,
+  warnThresholds,
+} from "../../skills/alphafi-sui-setup/scripts/lib/guardrails.mjs";
+
+const SUI_COIN = { symbol: "SUI", coinType: SUI, decimals: 9 };
+const USDC_COIN = { symbol: "USDC", coinType: USDC, decimals: 6 };
+
+/**
+ * Synthetic W1 supply journey whose pre-flight state comes from `state`.
+ * @param {{ balanceBase: string, allowedDepositBase: string, caps: number }} state
+ */
+function w1Journey(state) {
+  const { tx } = makeTxStub();
+  return makeJourney(tx, {
+    skill: "alphafi-alphalend",
+    script: "supply.mjs",
+    journey: "W1",
+    targets: { market: "SUI (1)" },
+    preflight: async (rt) => ({
+      guardrails: [
+        balanceGuardrail({
+          amountBase: rt.amount?.base ?? "0",
+          balanceBase: state.balanceBase,
+          coin: SUI_COIN,
+          maxGasSui: rt.flags.maxGas,
+        }),
+        capGuardrail({
+          name: "deposit_cap",
+          constraint: "allowedDepositAmount",
+          amountBase: rt.amount?.base ?? "0",
+          capBase: state.allowedDepositBase,
+          coin: SUI_COIN,
+        }),
+        positionCapGuardrail(state.caps),
+      ],
+    }),
+    sideEffects: () =>
+      state.caps === 0
+        ? [
+            {
+              code: "POSITION_CAP_CREATED",
+              text: "No PositionCap found: this transaction creates one and transfers it to <sender>.",
+            },
+          ]
+        : [],
+  });
+}
+
+test("supply_guards (fixture half): over-balance and over-cap abort naming the constraint; the cap-less fixture warns POSITION_CAP_CREATED (REQ-ASK-062)", async () => {
+  const spec = makeSpec({ skill: "alphafi-alphalend", script: "supply.mjs", journey: "W1" });
+  // balance 1 SUI, gas headroom = --max-gas 0.1 SUI ⇒ 0.9 SUI spendable.
+  const state = { balanceBase: "1000000000", allowedDepositBase: "5000000000", caps: 1 };
+  const ok = await runSyntheticWrite(["--json", "--address", SENDER, "--amount", "0.9"], {
+    spec,
+    journey: w1Journey(state),
+  });
+  assert.equal(ok.exitCode, 0, JSON.stringify(ok.envelope.errors));
+  const overBalance = await runSyntheticWrite(["--json", "--address", SENDER, "--amount", "0.91"], {
+    spec,
+    journey: w1Journey(state),
+  });
+  assert.equal(overBalance.exitCode, 5);
+  assert.equal(overBalance.envelope.errors[0].code, "E_GUARD_BALANCE");
+  assert.match(overBalance.envelope.errors[0].message, /0\.91 SUI/);
+  assert.match(overBalance.envelope.errors[0].message, /balance 1 SUI/);
+  assert.match(overBalance.envelope.errors[0].message, /gas headroom 0\.1 SUI/);
+  assert.equal(
+    overBalance.calls.some((/** @type {any} */ c) => c.method === "core.simulateTransaction"),
+    false,
+    "no build, no simulation",
+  );
+  // A non-SUI coin has no gas headroom.
+  const usdc = balanceGuardrail({
+    amountBase: "1000000",
+    balanceBase: "1000000",
+    coin: USDC_COIN,
+    maxGasSui: "0.1",
+  });
+  assert.equal(usdc.passed, true);
+  assert.equal(usdc.name, "balance");
+  assert.equal(usdc.phase, "preflight");
+  const overCap = await runSyntheticWrite(["--json", "--address", SENDER, "--amount", "0.5"], {
+    spec,
+    journey: w1Journey({ ...state, allowedDepositBase: "400000000" }),
+  });
+  assert.equal(overCap.exitCode, 5);
+  assert.equal(overCap.envelope.errors[0].code, "E_GUARD_DEPOSIT_CAP");
+  assert.match(overCap.envelope.errors[0].message, /allowedDepositAmount 0\.4 SUI/);
+  // Every pre-flight guardrail is reported even after the first failure.
+  const both = await runSyntheticWrite(["--json", "--address", SENDER, "--amount", "5"], {
+    spec,
+    journey: w1Journey({ ...state, allowedDepositBase: "400000000" }),
+  });
+  assert.deepEqual(
+    both.envelope.errors.map((/** @type {any} */ e) => e.code),
+    ["E_GUARD_BALANCE", "E_GUARD_DEPOSIT_CAP"],
+  );
+  const capless = await runSyntheticWrite(["--json", "--address", SENDER, "--amount", "0.5"], {
+    spec,
+    journey: w1Journey({ ...state, caps: 0 }),
+  });
+  assert.equal(capless.exitCode, 0);
+  assert.ok(
+    capless.envelope.warnings.some((/** @type {string} */ w) => w.startsWith("W_POSITION_CAP:")),
+  );
+  assert.ok(
+    capless.envelope.summary.sideEffects.some(
+      (/** @type {any} */ s) => s.code === "POSITION_CAP_CREATED",
+    ),
+  );
+  const withCap = positionCapGuardrail(2);
+  assert.equal(withCap.passed, true);
+  assert.equal(withCap.severity, "warn");
+});
+
+test("withdraw_guards (fixture half): over-supplied and over-liquidity fixtures abort naming the constraint (REQ-ASK-063)", async () => {
+  const spec = makeSpec({ skill: "alphafi-alphalend", script: "withdraw.mjs", journey: "W2" });
+  const w2 = (/** @type {{ suppliedBase: string, liquidityBase: string }} */ st) =>
+    makeJourney(makeTxStub().tx, {
+      skill: "alphafi-alphalend",
+      script: "withdraw.mjs",
+      journey: "W2",
+      expectedDebits: () => ({}),
+      preflight: async (rt) => ({
+        guardrails: [
+          capGuardrail({
+            name: "supplied",
+            constraint: "suppliedAmounts[1]",
+            amountBase: rt.amount?.base ?? "0",
+            capBase: st.suppliedBase,
+            coin: SUI_COIN,
+          }),
+          capGuardrail({
+            name: "liquidity",
+            constraint: "availableLiquidity",
+            amountBase: rt.amount?.base ?? "0",
+            capBase: st.liquidityBase,
+            coin: SUI_COIN,
+          }),
+        ],
+      }),
+    });
+  const base = await loadFixture("simulation-14657220.json");
+  const sim = withChange(base, SUI, -NET_GAS);
+  const ok = await runSyntheticWrite(["--json", "--address", SENDER, "--amount", "1"], {
+    spec,
+    journey: w2({ suppliedBase: "1000000000", liquidityBase: "9000000000" }),
+    simulation: sim,
+  });
+  assert.equal(ok.exitCode, 0, JSON.stringify(ok.envelope.errors));
+  const overSupplied = await runSyntheticWrite(["--json", "--address", SENDER, "--amount", "1.5"], {
+    spec,
+    journey: w2({ suppliedBase: "1000000000", liquidityBase: "9000000000" }),
+    simulation: sim,
+  });
+  assert.equal(overSupplied.exitCode, 5);
+  assert.equal(overSupplied.envelope.errors[0].code, "E_GUARD_SUPPLIED");
+  assert.match(overSupplied.envelope.errors[0].message, /suppliedAmounts\[1\] 1 SUI/);
+  const overLiquidity = await runSyntheticWrite(
+    ["--json", "--address", SENDER, "--amount", "0.5"],
+    {
+      spec,
+      journey: w2({ suppliedBase: "1000000000", liquidityBase: "400000000" }),
+      simulation: sim,
+    },
+  );
+  assert.equal(overLiquidity.exitCode, 5);
+  assert.equal(overLiquidity.envelope.errors[0].code, "E_GUARD_LIQUIDITY");
+  assert.match(overLiquidity.envelope.errors[0].message, /availableLiquidity 0\.4 SUI/);
+});
+
+test("vault_deposit_guards (fixture half): insufficient second leg aborts naming the leg; TVL 9,999 ⇒ W_LOW_TVL, 10,000 ⇒ none; APY 0 and 1500 ⇒ W_APY_IMPLAUSIBLE; gas shown in SUI (REQ-ASK-064)", async () => {
+  const spec = makeSpec({
+    skill: "alphafi-vaults",
+    script: "deposit.mjs",
+    journey: "W6",
+    defaults: { maxDeviationBps: 100 },
+  });
+  const w6 = (/** @type {{ suiBalance: string, tvlUsd?: string, apyPct?: string }} */ st) =>
+    makeJourney(makeTxStub().tx, {
+      ...LP_JOURNEY,
+      preflight: async () => ({
+        guardrails: [
+          balanceGuardrail({
+            amountBase: LP_NAMED.toString(),
+            balanceBase: "100000000",
+            coin: USDC_COIN,
+            maxGasSui: "0.1",
+            leg: "named leg (USDC)",
+          }),
+          balanceGuardrail({
+            amountBase: LP_DERIVED.toString(),
+            balanceBase: st.suiBalance,
+            coin: SUI_COIN,
+            maxGasSui: "0.1",
+            leg: "derived leg (SUI)",
+          }),
+          ...warnThresholds({ tvlUsd: st.tvlUsd, apyPct: st.apyPct }),
+        ],
+      }),
+    });
+  const sim = (await lpFixture(0n, 0n))(SENDER);
+  const short = await runSyntheticWrite(["--json", "--address", SENDER, "--amount", "5"], {
+    spec,
+    journey: w6({ suiBalance: "1050000000", tvlUsd: "50000", apyPct: "12.5" }),
+    simulation: sim,
+  });
+  assert.equal(short.exitCode, 5);
+  assert.equal(short.envelope.errors[0].code, "E_GUARD_BALANCE");
+  assert.match(short.envelope.errors[0].message, /derived leg \(SUI\)/);
+  assert.match(short.envelope.errors[0].message, /gas headroom 0\.1 SUI/);
+  assert.deepEqual(short.envelope.warnings, []);
+  const cases = [
+    { tvlUsd: "9999", apyPct: "12.5", warnings: ["W_LOW_TVL"] },
+    { tvlUsd: "10000", apyPct: "12.5", warnings: [] },
+    { tvlUsd: "50000", apyPct: "0", warnings: ["W_APY_IMPLAUSIBLE"] },
+    { tvlUsd: "50000", apyPct: "1500", warnings: ["W_APY_IMPLAUSIBLE"] },
+    { tvlUsd: "50000", apyPct: "1000", warnings: [] },
+    { tvlUsd: "9999", apyPct: "-1", warnings: ["W_LOW_TVL", "W_APY_IMPLAUSIBLE"] },
+  ];
+  for (const c of cases) {
+    const r = await runSyntheticWrite(["--json", "--address", SENDER, "--amount", "5"], {
+      spec,
+      journey: w6({ suiBalance: "5000000000", tvlUsd: c.tvlUsd, apyPct: c.apyPct }),
+      simulation: sim,
+    });
+    assert.equal(r.exitCode, 0, `${JSON.stringify(c)}: ${JSON.stringify(r.envelope.errors)}`);
+    assert.deepEqual(
+      r.envelope.warnings.map((/** @type {string} */ w) => w.split(":")[0]),
+      c.warnings,
+      JSON.stringify(c),
+    );
+    // Warnings are guardrails too: reported with severity warn, never abort.
+    for (const w of c.warnings) {
+      const g = r.envelope.summary.guardrails.find(
+        (/** @type {any} */ x) => `W_${x.name.toUpperCase()}` === w,
+      );
+      assert.equal(g.severity, "warn");
+      assert.equal(g.passed, false);
+    }
+    assert.equal(r.envelope.summary.gas.netGasSui, "0.01465722", "gas in SUI");
+  }
+  // Unknown TVL/APY (unparsable) is not silently fine: it warns.
+  assert.deepEqual(
+    warnThresholds({ tvlUsd: "abc", apyPct: undefined }).map((g) => [g.name, g.passed]),
+    [["low_tvl", false]],
+  );
+});
+
+/** W8 stake: 0.01 SUI at rate 1.0371082632627794905, mint fee 0 ⇒ 9,642,194.89… stSUI base. */
+const W8_EXPECTED = "9642194.89";
+/** @param {string} simulatedStSui */
+async function w8Run(simulatedStSui, extraArgv = /** @type {string[]} */ ([])) {
+  const base = await loadFixture("simulation-ok.json");
+  const sim = withChange(base, STSUI, simulatedStSui, { symbol: "stSUI" });
+  const { tx } = makeTxStub({ budget: "278508" });
+  return runSyntheticWrite(["--json", "--address", SENDER, "--amount", "0.01", ...extraArgv], {
+    journey: makeJourney(tx, {
+      maxDeviationBps: 10,
+      expected: () => ({
+        coinType: STSUI,
+        symbol: "stSUI",
+        decimals: 9,
+        expectedBase: W8_EXPECTED,
+        direction: "credit",
+        feeBps: "0",
+        basis: "amount / exchangeRate × (1 − sui_mint_fee_bps / 10 000)",
+      }),
+    }),
+    simulation: sim,
+  });
+}
+
+test("deviation (fixture half): W8 9,642,194.89 expected vs 9,642,194 simulated ⇒ ≈ 0.001 bps pass; 5 % low aborts at 10 bps; --max-deviation-bps 600 passes (REQ-ASK-065)", async () => {
+  const ok = await w8Run("9642194");
+  assert.equal(ok.exitCode, 0, JSON.stringify(ok.envelope.errors));
+  const evs = ok.envelope.summary.expectedVsSimulated;
+  assert.equal(evs.coinType, STSUI);
+  assert.equal(evs.symbol, "stSUI");
+  assert.equal(evs.expectedHuman, "0.00964219489");
+  assert.equal(evs.simulatedHuman, "0.009642194");
+  assert.equal(evs.feeBps, "0");
+  assert.equal(evs.maxDeviationBps, 10);
+  assert.equal(evs.passed, true);
+  assert.match(evs.basis, /exchangeRate/);
+  assert.ok(Number(evs.deviationBps) > 0 && Number(evs.deviationBps) < 0.002, evs.deviationBps);
+  assert.deepEqual(Object.keys(evs), [
+    "coinType",
+    "symbol",
+    "expectedHuman",
+    "simulatedHuman",
+    "deviationBps",
+    "feeBps",
+    "maxDeviationBps",
+    "passed",
+    "basis",
+  ]);
+  const low = await w8Run("9160085"); // 5 % low
+  assert.equal(low.exitCode, 5);
+  assert.equal(low.envelope.errors[0].code, "E_GUARD_DEVIATION");
+  assert.match(low.envelope.errors[0].message, /--max-deviation-bps 10/);
+  assert.equal(low.envelope.summary.expectedVsSimulated.passed, false);
+  assert.ok(Number(low.envelope.summary.expectedVsSimulated.deviationBps) > 499);
+  const widened = await w8Run("9160085", ["--max-deviation-bps", "600"]);
+  assert.equal(widened.exitCode, 0, JSON.stringify(widened.envelope.errors));
+  assert.equal(widened.envelope.summary.expectedVsSimulated.maxDeviationBps, 600);
+});
+
+test("deviation (fixture half): W6 derived leg at −99 / +99 bps passes and at −101 / +101 aborts — both signs reach D9 (REQ-ASK-065)", async () => {
+  const spec = makeSpec({
+    skill: "alphafi-vaults",
+    script: "deposit.mjs",
+    journey: "W6",
+    defaults: { maxDeviationBps: 100 },
+  });
+  const run = async (/** @type {bigint} */ delta) => {
+    const { tx } = makeTxStub();
+    return runSyntheticWrite(["--json", "--amount", "5", "--address", SENDER], {
+      spec,
+      journey: makeJourney(tx, {
+        ...LP_JOURNEY,
+        expected: () => ({
+          coinType: SUI,
+          symbol: "SUI",
+          decimals: 9,
+          expectedBase: LP_DERIVED.toString(),
+          direction: "debit",
+          feeBps: "0",
+          basis: "derived leg from estimateLpAmounts",
+        }),
+      }),
+      // Gas paid = the fixture's net gas, so the D9 comparison (net of gas) sees the leg alone.
+      simulation: (await lpFixture(0n, delta, NET_GAS))(SENDER),
+    });
+  };
+  for (const sign of [1n, -1n]) {
+    const pass = await run(sign * bpsOf(LP_DERIVED, 99));
+    assert.equal(pass.exitCode, 0, `${sign}: ${JSON.stringify(pass.envelope.errors)}`);
+    assert.equal(pass.envelope.summary.expectedVsSimulated.passed, true);
+    const abort = await run(sign * bpsOf(LP_DERIVED, 101));
+    assert.equal(abort.exitCode, 5, String(sign));
+    const dev = abort.envelope.summary.guardrails.find(
+      (/** @type {any} */ g) => g.name === "deviation",
+    );
+    assert.equal(dev.passed, false);
+    assert.ok(abort.envelope.errors.some((/** @type {any} */ e) => e.code === "E_GUARD_DEVIATION"));
+    // The simulated debit is compared net of gas.
+    assert.equal(
+      abort.envelope.summary.expectedVsSimulated.simulatedHuman,
+      sign > 0n ? "1.0101" : "0.9899",
+    );
+  }
+});
+
+test("gas_cap (fixture half): budget 0.11 SUI aborts by default; --max-gas 0.2 allows; a margined emit budget above the cap aborts naming the cap (REQ-ASK-066)", async () => {
+  const over = await runSyntheticWrite(["--json", "--address", SENDER, "--amount", "0.01"], {
+    journey: makeJourney(makeTxStub({ budget: "110000000" }).tx),
+  });
+  assert.equal(over.exitCode, 5);
+  assert.equal(over.envelope.errors[0].code, "E_GUARD_GAS_CAP");
+  assert.match(
+    over.envelope.errors[0].message,
+    /0\.11 SUI \(110000000 base units\) exceeds --max-gas 0\.1 SUI/,
+  );
+  const cap = over.envelope.summary.guardrails.find((/** @type {any} */ g) => g.name === "gas_cap");
+  assert.equal(cap.limit, "0.1 SUI");
+  assert.equal(cap.observed, "0.11 SUI");
+  const allowed = await runSyntheticWrite(
+    ["--json", "--address", SENDER, "--amount", "0.01", "--max-gas", "0.2"],
+    { journey: makeJourney(makeTxStub({ budget: "110000000" }).tx) },
+  );
+  assert.equal(allowed.exitCode, 0, JSON.stringify(allowed.envelope.errors));
+  // Margined emit budget: 90,000,000 + ceil(89,900,000 × 20 %) = 107,980,000 > 0.1 SUI.
+  const sim = await loadFixture("simulation-14657220.json");
+  sim.gas.gasUsed = {
+    computationCost: "89900000",
+    storageCost: "0",
+    storageRebate: "0",
+    nonRefundableStorageFee: "0",
+  };
+  const { tx, calls: txCalls } = makeTxStub({ budget: "90000000" });
+  const emit = await runSyntheticWrite(
+    ["--json", "--address", SENDER, "--amount", "0.01", "--emit-tx"],
+    {
+      journey: makeJourney(tx, { expectedDebits: () => ({ [SUI]: "10000000" }) }),
+      simulation: withChange(sim, SUI, "-99900000"),
+    },
+  );
+  assert.equal(emit.exitCode, 5);
+  assert.equal(emit.envelope.errors[0].code, "E_GUARD_GAS_CAP");
+  assert.match(
+    emit.envelope.errors[0].message,
+    /0\.10798 SUI \(107980000 base units\) exceeds --max-gas 0\.1 SUI/,
+  );
+  assert.deepEqual(emit.files, []);
+  assert.equal(
+    txCalls.some((c) => c.method === "setGasBudget"),
+    false,
+    "never clamped",
+  );
 });

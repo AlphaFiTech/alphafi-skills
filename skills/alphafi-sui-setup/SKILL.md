@@ -32,7 +32,7 @@ the rest — read this file once before running any AlphaFi script.
 
 Resolve every `scripts/` and `references/` path in this file against the directory this SKILL.md was loaded from.
 
-The shared runtime lives in `scripts/lib/` (imported by every domain
+The shared runtime lives in the `lib/` subdirectory of `scripts/` (imported by every domain
 script by relative path); the only script here is `scripts/check-env.mjs`.
 Detail lives in `references/` (index at the end).
 

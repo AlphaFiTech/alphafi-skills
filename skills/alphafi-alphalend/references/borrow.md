@@ -34,7 +34,7 @@ in human units with `maxBorrowBinding` = the smallest component (`headroom` | `a
 - `hf_after`: `HF_after_borrow = LT / (BLU + borrowUsd × borrowWeight) ≥ --min-hf` — `E_GUARD_HF_AFTER`.
 - `--max`: the amount is `maxBorrow`, lowered to the largest value whose `HF_after_borrow ≥ --min-hf` (`x ≤ (LT / minHf − BLU) / (priceUsd × borrowWeight)`); a reduction is reported as `W_MAX_REDUCED_BY_HF` and the summary's `maxBorrow` shows the lowered value with `binding: "headroom"`.
 
-Post-simulation: status, outflow (expected debits `{}`), foreign debit, gas cap. The borrow fee (`borrowFeePct`) is charged by the protocol on the borrowed amount; the summary's risk line shows it.
+Post-simulation: status, outflow (expected debits `{}`), foreign debit, gas cap. The borrow fee (`borrowFeePct`, `MarketData.borrowFee`) is a protocol fee on the borrowed amount that would reduce the credited amount, not add to the debt — but the current contract does not apply it (`market.move`: `borrow_fee_bps` "Unused in the current implementation") and every mainnet market reports `0`; the live W3 dry-run credited exactly the requested amount (evidence 2026-08-30). The simulated credit in `balanceChanges` is authoritative either way; the summary's risk line shows the configured fee.
 
 ## Return shape
 

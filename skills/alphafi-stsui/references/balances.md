@@ -42,7 +42,7 @@ The R1 recipe in `../alphafi-sui-setup/SKILL.md` runs this script next to the al
 
 ## Hosts touched
 
-Sui GraphQL only (`graphql.mainnet.sui.io` or `SUI_GRAPHQL_URL`). No gRPC call, no key.
+Sui GraphQL (`graphql.mainnet.sui.io` or `SUI_GRAPHQL_URL`) for `getBalances` and the exchange rate, plus one gRPC `core.getBalance` per coin the SDK returns no row for (the cross-check above — at 2.0.3 that is both coins, so expect two gRPC reads). No key.
 
 ## Testnet
 

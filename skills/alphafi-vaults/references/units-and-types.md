@@ -24,6 +24,10 @@
 
 `src/index.ts` re-exports `core/index.js`, `core/types.js` and `StrategyContext` only; `models/types.js` (`PoolData`, `PoolBalance`, `UserPortfolioData`, `AprData`, `TvlData`, `UserWithdrawalStatus`) and `strategies/strategy.js` (`StrategyType`, `PoolLabel`) are internal and the package `exports` map allows only `"."`. The scripts therefore carry their own JSDoc shapes (`PoolRow`, `PoolRef`, `VaultPositionRow`, `WithdrawalTicket`, `LpLegs`) and key the `PoolBalance` union by the pool's `strategyType` (G-V1).
 
+## Coin metadata — `coinInfoProvider.getAllCoins()`
+
+`strategyContext.coinInfoProvider.getAllCoins(): Promise<Map<string, CoinInfo>>` — one `api.alphalend.xyz` GraphQL call, cached in-process. The map is keyed by coin type as the API spells it (long form); each value carries `coinType` (string), `symbol` (string) and `decimals` (number). The scripts re-key it on the normalised coin type and read exactly those three fields (`scripts/lib/sdk.mjs` `coinInfos()`); `decimals` is the base-unit conversion for every `--amount`, LP leg, position amount and balance change in this skill. A coin absent from the map has no decimals ⇒ the scripts exit 4 naming the coin rather than guessing.
+
 ## Amounts on the command line
 
 `--amount` is always in human units with at most `decimals` fractional digits (more ⇒ exit 2 naming the coin's decimals); the action line of every summary shows `<human> <SYMBOL> (<base> base units)`. Balance changes, the LP legs, the position amount and the post-execution total balance are rendered the same way.

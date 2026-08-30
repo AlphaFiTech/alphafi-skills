@@ -37,6 +37,17 @@ variables, exit codes; exit 0 with no network call), `--json`, `--address
 
 ## The write sequence
 
+`client` throughout is the script-side Sui client: one
+`new SuiGrpcClient({ network, baseUrl: SUI_RPC_URL })` from `@mysten/sui/grpc`
+(2.x) per process, built by `scripts/lib/client.mjs`; the same instance
+serves `client.core.getReferenceGasPrice()` (the probe),
+`client.core.getBalance({ owner, coinType })`, `tx.build({ client })`,
+`client.core.simulateTransaction(...)` and `client.core.executeTransaction(...)`.
+The SDK builders never receive it (`sdk-knobs.md`). Whatever the journey, a
+builder that throws **or returns `undefined`** is exit 4
+`E_UPSTREAM: the SDK failed to build the <journey> transaction — <cause>` —
+never a guardrail refusal.
+
 1. **Pre-flight reads** with cache bypass: fresh markets / portfolio / pool /
    LST reads; the journey's pre-flight guardrails run here (`safety-rules.md`).
    Any abort ⇒ exit 5, no build.

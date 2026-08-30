@@ -55,6 +55,10 @@ key.
 
 ## Validation order
 
+(The script-side client the steps below probe and build with is one
+`SuiGrpcClient({ network, baseUrl: SUI_RPC_URL })` from `@mysten/sui/grpc`;
+see `execution-modes.md` §The write sequence.)
+
 1. `SUI_NETWORK` invalid → exit 2 before anything else.
 2. `SUI_NETWORK=testnet` without `SUI_RPC_URL` → exit 2 naming the variable,
    before any client is constructed.

@@ -2,7 +2,7 @@
 
 ## SDK entry points
 
-- Position caps: root export `getUserPositionCapIds(client.blockchain, address): Promise<(string | undefined)[] | undefined>` — sorted **oldest first** (deterministic). The SDK's other helpers (`getUserPositionCapId`, `getUserPortfolio(address)`) pick or list caps in arbitrary GraphQL order (G-A6), so the scripts never use them.
+- Position caps: root export `getUserPositionCapIds(client.blockchain, address)` — `client.blockchain` is the `Blockchain` read helper every `AlphalendClient` constructs and exposes as a public property (`client.blockchain: Blockchain`, `models/blockchain`); its `getPositionCapsForUser(address)` is the underlying cap listing, and the root export takes that helper as its first argument. Full signature: `getUserPositionCapIds(client.blockchain, address): Promise<(string | undefined)[] | undefined>` — sorted **oldest first** (deterministic). The SDK's other helpers (`getUserPositionCapId`, `getUserPortfolio(address)`) pick or list caps in arbitrary GraphQL order (G-A6), so the scripts never use them.
 - Portfolio: `client.getUserPortfolioFromPositionCapId(capId): Promise<UserPortfolio | undefined>` — one fresh read per invocation; reads and writes target the same cap through this call.
 - Markets (for coin types, decimals, prices, risk parameters): `client.getAllMarkets({ useCache: false })` + `fetchCoinMetadataMap()` as in `markets.md`.
 - Health factor: **no SDK method or field** (G-A2). Derived by `scripts/lib/health-factor.mjs`.

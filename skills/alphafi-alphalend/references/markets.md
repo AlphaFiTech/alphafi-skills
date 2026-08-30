@@ -4,14 +4,17 @@
 
 - Package `@alphafi/alphalend-sdk` (pinned `4.1.0`), class `AlphalendClient`.
 - Construction (once per process): `new AlphalendClient(network, graphqlUrl?, { grpcUrl })` — `graphqlUrl` comes from `SUI_GRAPHQL_URL`; `grpcUrl` / `grpcToken` are accepted but inert at 4.1.0, and the `coinMetadataMap` option (the only escape from `api.alphalend.xyz` for coin metadata) is honoured but not used by the scripts — see the setup skill's `sdk-knobs.md`. The SDK takes **no** Sui client.
-- Calls: `client.getAllMarkets({ useCache: false }): Promise<MarketData[] | undefined>` (active markets only) and `client.fetchCoinMetadataMap(): Promise<Map<coinType, CoinMetadata>>` (symbol, decimals). `getMarketDataFromId(marketId: number)` exists but takes a **number** — the script never needs it.
+- Calls: `client.getAllMarkets({ useCache: false }): Promise<MarketData[] | undefined>` (the markets the API lists — a market whose `allowedDepositAmount` is `0` is capped and still listed; there is no separate `isActive` flag) and `client.fetchCoinMetadataMap(): Promise<Map<coinType, CoinMetadata>>` (symbol, decimals). `getMarketDataFromId(marketId: number)` exists but takes a **number** — the script never needs it.
 - Every read awaits the SDK's `ensureInitialized()`, which fetches `https://api.alphalend.xyz/public/graphql` (hard-coded, not overridable). Failure surfaces as `undefined` + a `console.error` line; the script maps that to `status: "unknown"` naming `api.alphalend.xyz` and exit 4 — never an empty list.
 
 ## Ids and how to get them
 
 There is no symbol lookup in the SDK. The script intersects `fetchCoinMetadataMap()` with `getAllMarkets()` on the normalised coin type and resolves `--market-id` (exact `MarketData.marketId` string), `--coin-type` (short or long form) or `--symbol` (case-insensitive; more than one active market ⇒ exit 2 `E_AMBIGUOUS_SYMBOL` listing `marketId` + `coinType` of each candidate, e.g. `wBTC` and `WBTC`). Every write script takes the same market ref.
 
-## Return shape — `MarketRow` (human-unit decimal strings)
+## Return shape
+
+The coin-type field is `MarketData.coinType` (long form; normalise before comparing — `units-and-types.md`); the numeric id is `MarketData.marketId`.
+— `MarketRow` (human-unit decimal strings)
 
 | Field                                                | Runtime unit                                                                                                                                                | Source                                              |
 | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
@@ -22,7 +25,7 @@ There is no symbol lookup in the SDK. The script intersects `fetchCoinMetadataMa
 | `supplyApy`                                          | percent, derived (formula below)                                                                                                                            | script                                              |
 | `borrowApr.interestApr`                              | percent                                                                                                                                                     | `MarketData.borrowApr`                              |
 | `totalSupply`, `totalBorrow`, `availableLiquidity`   | **human** units (doc says base — wrong)                                                                                                                     | `MarketData`                                        |
-| `allowedDepositAmount`, `allowedBorrowAmount`        | human units (remaining caps; `0` = capped/inactive)                                                                                                         | `MarketData`                                        |
+| `allowedDepositAmount`, `allowedBorrowAmount`        | human units (remaining caps; `0` = capped — the market is still listed)                                                                                     | `MarketData`                                        |
 | `priceUsd`, `tvlUsd`                                 | USD per human unit; `tvlUsd = totalSupply × price`                                                                                                          | `MarketData.price`, script                          |
 | `utilizationRate`                                    | ratio 0–1                                                                                                                                                   | `MarketData`                                        |
 | `ltvPct`, `liquidationThresholdPct`                  | **percent** (`85`, `90` — doc says 0–1: wrong)                                                                                                              | `MarketData.ltv`, `MarketData.liquidationThreshold` |

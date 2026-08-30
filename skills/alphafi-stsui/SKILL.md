@@ -85,7 +85,7 @@ node skills/alphafi-stsui/scripts/balances.mjs --address <0x…> --json
   60-second LST-info cache.
 - `balances.mjs` fills `sections.stsuiBalances = { status, items }` with
   `stsui.amountHuman` / `amountBase` / `valueInSui` and `sui.amountHuman`
-  / `amountBase` (base strings from `getBalances`). A zero balance is `0`
+  / `amountBase` (base strings — from `getBalances`, or from gRPC `getBalance` when the SDK returns no row, which 2.0.3 does). A zero balance is `0`
   with `status: "empty"` (the SDK omits the row); a failed read is
   `status: "unknown"` with exit 4 — never a silent zero. An unavailable
   rate keeps the amounts, sets `valueInSui: null` and exits 4. A missing
@@ -131,8 +131,9 @@ in `../alphafi-sui-setup/SKILL.md`; this skill adds nothing to them.
 
 `info.mjs`, `balances.mjs` and every write's pre-flight reads and builds
 go through the SDK to Sui GraphQL (`graphql.mainnet.sui.io`, overridable
-with `SUI_GRAPHQL_URL`); simulation, the W8 SUI balance read and execution
-use the gRPC fullnode from `SUI_RPC_URL`. `api.alphafi.xyz` is named for
+with `SUI_GRAPHQL_URL`); simulation, the W8 SUI balance read, the
+`balances.mjs` / W9 gRPC cross-check of a missing `getBalances` row and
+execution use the gRPC fullnode from `SUI_RPC_URL`. `api.alphafi.xyz` is named for
 completeness only (the SDK's USD TVL helper reaches it; no v1 script calls
 it). Nothing here works offline or with a partial host set. Testnet
 (`SUI_NETWORK=testnet`) applies `setConf("testing")` but is unverified

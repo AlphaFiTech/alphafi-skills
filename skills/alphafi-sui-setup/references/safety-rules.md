@@ -35,8 +35,11 @@ Every default also appears in each write script's `--help`.
 ## Key custody
 
 - The key is read from `SUI_PRIVATE_KEY` only, by one module, only in
-  `--execute`, and only after the dry-run passed; the module returns a
-  signer and its address, never the bytes or the string.
+  `--execute`, and for signing only after the dry-run passed (when neither
+  `--address` nor `SUI_ADDRESS` was supplied, the same module is called once
+  before the pre-flight reads solely to derive the sender address —
+  `execution-modes.md` §`--execute` step 1); the module returns a signer and
+  its address, never the bytes or the string.
 - No script accepts key material as a flag: any flag whose name contains
   `key`, `secret`, `mnemonic` or `keystore` is rejected as `E_USAGE`.
 - A redaction hook scans every write to stdout/stderr, every file and every

@@ -207,9 +207,10 @@ the HEAD-derived SDK releases land (tracked in
    through their own default transports (`SUI_GRAPHQL_URL` is the one
    override that reaches all three). Functional; may be flagged by
    supply-chain scanners. See `skills/alphafi-sui-setup/references/sdk-knobs.md`.
-2. **Nested `@alphafi/alphalend-sdk@3.1.1`** inside `@alphafi/alphafi-sdk
-2.2.0, which pulls two `@mysten/sui@1.45.2`copies and the deprecated`@mysten/sui.js` into the tree. Functional; may be flagged by
-   supply-chain scanners.
+2. **Nested `@alphafi/alphalend-sdk@3.1.1`** inside the pinned
+   `@alphafi/alphafi-sdk` 2.2.0, which pulls two `@mysten/sui@1.45.2` copies
+   and the deprecated `@mysten/sui.js` into the tree. Functional; may be
+   flagged by supply-chain scanners.
 3. **`npm ls` reports an invalid peer** (the nested tree's `@mysten/sui`
    peer range). Functional; may be flagged by supply-chain scanners.
 

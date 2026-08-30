@@ -104,3 +104,112 @@ test("env_semantics: sender is --address > SUI_ADDRESS, normalized; key presence
   assert.equal(JSON.stringify(withKey).includes("/nope"), false);
   assert.equal(resolveEnv({ SUI_PRIVATE_KEY: "" }).hasKey, false);
 });
+
+// ---------------------------------------------------------------------------
+// V8 probe_mapping (REQ-ASK-043): the lazy getReferenceGasPrice probe maps
+// transport failures to exit 3 E_RPC_NOT_GRPC / E_RPC_UNREACHABLE.
+// ---------------------------------------------------------------------------
+import { createClient, mapProbeError } from "../../skills/alphafi-sui-setup/scripts/lib/client.mjs";
+import { makeClientStub } from "../helpers/index.mjs";
+
+/** Minimal stand-in for @protobuf-ts RpcError: `code` is the gRPC status name. */
+class RpcErrorLike extends Error {
+  /** @param {string} message @param {string} code */
+  constructor(message, code) {
+    super(message);
+    this.name = "RpcError";
+    this.code = code;
+  }
+}
+
+test("probe_mapping: the client is constructed once, lazily, with { network, baseUrl } and probed on first use (REQ-ASK-038, 043)", async () => {
+  const { client: stub, calls } = makeClientStub({
+    getReferenceGasPrice: { referenceGasPrice: "100" },
+  });
+  /** @type {any[]} */
+  const constructed = [];
+  const env = resolveEnv({});
+  const handle = createClient(env, {
+    factory: (opts) => {
+      constructed.push(opts);
+      return stub;
+    },
+  });
+  assert.equal(constructed.length, 0, "no construction before first use");
+  const c1 = handle.get();
+  const c2 = handle.get();
+  assert.equal(c1, c2);
+  assert.deepEqual(constructed, [{ network: "mainnet", baseUrl: MAINNET_GRPC_URL }]);
+  assert.equal(await handle.referenceGasPrice(), "100");
+  assert.equal(await handle.referenceGasPrice(), "100");
+  assert.equal(
+    calls.filter((c) => c.method === "core.getReferenceGasPrice").length,
+    1,
+    "probe runs once",
+  );
+});
+
+test("probe_mapping: HTTP/JSON answers ⇒ exit 3 E_RPC_NOT_GRPC with the gRPC hint (REQ-ASK-043)", async () => {
+  const url = "https://fullnode.mainnet.sui.io:443";
+  const jsonBody = new RpcErrorLike(
+    "unexpected response content type: application/json",
+    "INTERNAL",
+  );
+  for (const err of [
+    jsonBody,
+    new RpcErrorLike("Not Found", "UNIMPLEMENTED"),
+    new RpcErrorLike("Method Not Allowed", "UNKNOWN"),
+    Object.assign(new Error("Unexpected token < in JSON"), { status: 404 }),
+    Object.assign(new Error("Bad Request"), { statusCode: 400 }),
+  ]) {
+    const mapped = mapProbeError(err, url);
+    assert.equal(mapped.code, "E_RPC_NOT_GRPC", err.message);
+    assert.equal(mapped.exitCode, 3);
+    assert.match(mapped.message, /answered as JSON-RPC or HTTP/);
+    assert.match(mapped.message, /SUI_RPC_URL must be a gRPC endpoint/);
+    assert.match(mapped.message, /public fullnode JSON-RPC is deprecated/);
+    assert.ok(mapped.message.includes(url));
+  }
+  // Through the lazy probe itself.
+  const { client: stub } = makeClientStub({ getReferenceGasPrice: jsonBody });
+  const handle = createClient(resolveEnv({}), { factory: () => stub });
+  await assert.rejects(
+    handle.referenceGasPrice(),
+    (/** @type {any} */ e) => e.code === "E_RPC_NOT_GRPC" && e.exitCode === 3,
+  );
+});
+
+test("probe_mapping: DNS / connection / timeout failures ⇒ exit 3 E_RPC_UNREACHABLE naming the URL (REQ-ASK-043)", async () => {
+  const url = "https://grpc.invalid:443";
+  for (const err of [
+    Object.assign(new TypeError("fetch failed"), {
+      cause: Object.assign(new Error("getaddrinfo ENOTFOUND grpc.invalid"), { code: "ENOTFOUND" }),
+    }),
+    Object.assign(new Error("connect ECONNREFUSED 127.0.0.1:443"), { code: "ECONNREFUSED" }),
+    new RpcErrorLike("timeout 30000 ms exceeded", "DEADLINE_EXCEEDED"),
+    new RpcErrorLike("upstream connect error", "UNAVAILABLE"),
+    Object.assign(new Error("The operation was aborted"), { name: "AbortError" }),
+  ]) {
+    const mapped = mapProbeError(err, url);
+    assert.equal(mapped.code, "E_RPC_UNREACHABLE", err.message);
+    assert.equal(mapped.exitCode, 3);
+    assert.ok(mapped.message.includes(url));
+    assert.ok(mapped.message.includes(err.message) || mapped.message.includes("ENOTFOUND"));
+  }
+  const { client: stub } = makeClientStub({
+    getReferenceGasPrice: Object.assign(new Error("connect ECONNREFUSED"), {
+      code: "ECONNREFUSED",
+    }),
+  });
+  const handle = createClient(resolveEnv({ SUI_RPC_URL: url }), { factory: () => stub });
+  await assert.rejects(
+    handle.referenceGasPrice(),
+    (/** @type {any} */ e) => e.code === "E_RPC_UNREACHABLE",
+  );
+  // An empty reference gas price (gRPC answered but with no epoch data) is not a gRPC endpoint we can use.
+  const { client: empty } = makeClientStub({ getReferenceGasPrice: { referenceGasPrice: "" } });
+  await assert.rejects(
+    createClient(resolveEnv({}), { factory: () => empty }).referenceGasPrice(),
+    (/** @type {any} */ e) => e.code === "E_RPC_NOT_GRPC",
+  );
+});

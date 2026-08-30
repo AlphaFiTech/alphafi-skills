@@ -46,11 +46,7 @@ test("mode_exclusivity (usage half): no mode flag â‡’ dry-run; two mode flags â‡
   assert.equal(r.help, false);
   if (r.help) return;
   assert.equal(r.flags.mode, "dry-run");
-  assert.equal(
-    parseArgs(["--emit-tx"], WRITE_SPEC).help === false &&
-      parseArgs(["--emit-tx"], WRITE_SPEC).flags?.mode,
-    "emit-tx",
-  );
+  assert.equal(parseArgs(["--emit-tx"], WRITE_SPEC).flags?.mode, "emit-tx");
   assert.equal(parseArgs(["--execute"], WRITE_SPEC).flags?.mode, "execute");
   assert.equal(parseArgs(["--dry-run"], WRITE_SPEC).flags?.mode, "dry-run");
   for (const argv of [

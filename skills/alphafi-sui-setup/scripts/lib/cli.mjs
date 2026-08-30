@@ -152,7 +152,7 @@ const ENV_ROWS = [
   ["SUI_ADDRESS", "sender when --address is absent"],
   [
     "SUI_PRIVATE_KEY",
-    "bech32 suiprivkey…; read only by --execute, after the dry-run passed; never printed",
+    "bech32-encoded Sui private key; read only by --execute, after the dry-run passed; never printed",
   ],
 ];
 

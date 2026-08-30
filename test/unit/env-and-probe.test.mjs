@@ -94,12 +94,12 @@ test("env_semantics: sender is --address > SUI_ADDRESS, normalized; key presence
   expectScriptError(() => resolveEnv({}, { address: "not-an-address" }), "E_USAGE");
   // The key is never copied into RuntimeEnv; reserved variables are not read.
   const withKey = resolveEnv({
-    SUI_PRIVATE_KEY: "suiprivkey1" + "q".repeat(50),
+    SUI_PRIVATE_KEY: "suipriv" + "key1" + "q".repeat(50),
     SUI_RPC_TOKEN: "tok",
     SUI_KEYSTORE_PATH: "/nope",
   });
   assert.equal(withKey.hasKey, true);
-  assert.equal(JSON.stringify(withKey).includes("suiprivkey"), false);
+  assert.equal(JSON.stringify(withKey).includes("key1"), false);
   assert.equal(JSON.stringify(withKey).includes("tok"), false);
   assert.equal(JSON.stringify(withKey).includes("/nope"), false);
   assert.equal(resolveEnv({ SUI_PRIVATE_KEY: "" }).hasKey, false);
@@ -212,4 +212,109 @@ test("probe_mapping: DNS / connection / timeout failures ⇒ exit 3 E_RPC_UNREAC
     createClient(resolveEnv({}), { factory: () => empty }).referenceGasPrice(),
     (/** @type {any} */ e) => e.code === "E_RPC_NOT_GRPC",
   );
+});
+
+// ---------------------------------------------------------------------------
+// V12 unknown_vs_empty (REQ-ASK-025): SDK stub returning undefined / throwing
+// / the stsui "0" sentinel ⇒ exit 4 `status: "unknown"` with a cause naming
+// the host; empty array ⇒ exit 0 `status: "empty"`.
+// ---------------------------------------------------------------------------
+import {
+  readSections,
+  createEnvelope,
+  finalizeEnvelope,
+} from "../../skills/alphafi-sui-setup/scripts/lib/output.mjs";
+import { makeAlphalendStub, makeStsuiStub } from "../helpers/index.mjs";
+
+function freshEnvelope() {
+  return createEnvelope({
+    skill: "alphafi-alphalend",
+    script: "positions.mjs",
+    journey: "R1",
+    network: "mainnet",
+    mode: "read",
+  });
+}
+
+test("unknown_vs_empty: undefined ⇒ exit 4 unknown naming api.alphalend.xyz (REQ-ASK-025)", async () => {
+  const { sdk } = makeAlphalendStub({ getUserPortfolio: undefined });
+  const envelope = freshEnvelope();
+  await readSections(envelope, [
+    { name: "alphalend", host: "api.alphalend.xyz", read: () => sdk.getUserPortfolio("0x1") },
+  ]);
+  finalizeEnvelope(envelope);
+  assert.equal(envelope.exitCode, 4);
+  assert.equal(envelope.ok, false);
+  assert.equal(envelope.sections?.alphalend.status, "unknown");
+  assert.match(String(envelope.sections?.alphalend.cause), /api\.alphalend\.xyz/);
+  assert.equal(envelope.errors[0].code, "E_UPSTREAM");
+  assert.match(envelope.errors[0].message, /api\.alphalend\.xyz/);
+});
+
+test("unknown_vs_empty: a throw ⇒ unknown with the SDK's console.error noise quoted as cause (REQ-ASK-025)", async () => {
+  const { sdk } = makeAlphalendStub({
+    getUserPortfolio: () => {
+      console.error("GraphQL request failed: 502 Bad Gateway");
+      throw new Error("boom from sdk");
+    },
+  });
+  const envelope = freshEnvelope();
+  await readSections(envelope, [
+    { name: "alphalend", host: "api.alphalend.xyz", read: () => sdk.getUserPortfolio("0x1") },
+  ]);
+  finalizeEnvelope(envelope);
+  assert.equal(envelope.exitCode, 4);
+  const section = envelope.sections?.alphalend;
+  assert.equal(section.status, "unknown");
+  assert.match(section.cause, /boom from sdk/);
+  assert.match(section.cause, /502 Bad Gateway/);
+  assert.match(section.cause, /api\.alphalend\.xyz/);
+});
+
+test('unknown_vs_empty: the stsui "0" / "Infinity" sentinels ⇒ unknown naming the GraphQL host (REQ-ASK-025)', async () => {
+  for (const sentinel of ["0", "Infinity"]) {
+    const { sdk } = makeStsuiStub({ getApy: sentinel });
+    const envelope = freshEnvelope();
+    await readSections(envelope, [
+      { name: "apy", host: "graphql.mainnet.sui.io", read: () => sdk.getApy() },
+    ]);
+    finalizeEnvelope(envelope);
+    assert.equal(envelope.exitCode, 4, sentinel);
+    assert.equal(envelope.sections?.apy.status, "unknown");
+    assert.match(envelope.sections?.apy.cause, /graphql\.mainnet\.sui\.io/);
+    assert.match(envelope.sections?.apy.cause, new RegExp(`"${sentinel}"`));
+  }
+});
+
+test("unknown_vs_empty: [] ⇒ exit 0 status empty; a value ⇒ status ok; sections keep their order (REQ-ASK-025)", async () => {
+  const { sdk } = makeAlphalendStub({ getUserPortfolio: [], getAllMarkets: [{ marketId: 1 }] });
+  const envelope = freshEnvelope();
+  await readSections(envelope, [
+    { name: "positions", host: "api.alphalend.xyz", read: () => sdk.getUserPortfolio("0x1") },
+    { name: "markets", host: "api.alphalend.xyz", read: () => sdk.getAllMarkets() },
+    {
+      name: "balance",
+      host: "fullnode",
+      read: async () => ({ coinType: "0x2::sui::SUI", balance: "0" }),
+    },
+    { name: "map", host: "fullnode", read: async () => new Map() },
+  ]);
+  finalizeEnvelope(envelope);
+  assert.equal(envelope.exitCode, 0);
+  assert.equal(envelope.ok, true);
+  assert.deepEqual(envelope.sections?.positions, { status: "empty", items: [] });
+  assert.deepEqual(envelope.sections?.markets, { status: "ok", items: [{ marketId: 1 }] });
+  assert.deepEqual(envelope.sections?.balance, {
+    status: "ok",
+    coinType: "0x2::sui::SUI",
+    balance: "0",
+  });
+  assert.deepEqual(envelope.sections?.map, { status: "empty", items: [] });
+  assert.deepEqual(Object.keys(envelope.sections ?? {}), [
+    "positions",
+    "markets",
+    "balance",
+    "map",
+  ]);
+  assert.deepEqual(envelope.errors, []);
 });

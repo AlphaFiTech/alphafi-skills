@@ -203,3 +203,180 @@ test("cli_contract: common flags parse for read scripts; --address value and --q
   assert.equal(r.flags.address, "0x2");
   assert.equal(r.flags.mode, "read");
 });
+
+// ---------------------------------------------------------------------------
+// V11 cli_contract through the script entry point `runScript` (REQ-ASK-049;
+// SPEC-ASK-002 §D6/§D7/§D10; SPEC-ASK-003 §D2.3 redaction).
+// ---------------------------------------------------------------------------
+import {
+  runScript,
+  progress,
+  redact,
+  registerSecret,
+  ScriptError as ScriptErrorOut,
+} from "../../skills/alphafi-sui-setup/scripts/lib/output.mjs";
+import { captureOutput, makeClientStub, makeThrowawayEd25519 } from "../helpers/index.mjs";
+import { toBase64, toHex } from "@mysten/sui/utils";
+import { decodeSuiPrivateKey } from "@mysten/sui/cryptography";
+
+/** A read script body: two sections + a progress line. */
+const readMain = async (/** @type {any} */ rt) => {
+  progress(rt.ctx, "fetching positions");
+  rt.envelope.sections = {
+    positions: { status: "empty", items: [] },
+    balance: { status: "ok", amountBase: "10000000", amountHuman: "0.01", symbol: "SUI" },
+  };
+};
+
+/**
+ * @param {string[]} argv
+ * @param {(rt: any) => Promise<void>} main
+ * @param {Record<string, string>} [envVars]
+ */
+async function run(argv, main, envVars = {}) {
+  const { client } = makeClientStub({ getReferenceGasPrice: { referenceGasPrice: "100" } });
+  let constructed = 0;
+  return captureOutput(async (cap) => {
+    const exitCode = await runScript(READ_SPEC, main, {
+      argv,
+      envVars,
+      stdout: cap.stdout,
+      stderr: cap.stderr,
+      clientFactory: () => {
+        constructed++;
+        return client;
+      },
+    });
+    return { exitCode, constructed };
+  });
+}
+
+test("cli_contract: --help exits 0 with the help text on stdout and no client construction (REQ-ASK-049)", async () => {
+  const r = await run(["--help"], async () => assert.fail("main must not run"));
+  assert.equal(r.result.exitCode, 0);
+  assert.equal(r.result.constructed, 0);
+  assert.equal(r.stdout, renderHelp(READ_SPEC));
+  assert.equal(r.stderr, "");
+});
+
+test("cli_contract: --json output parses and carries every field the human summary shows, in the same order (REQ-ASK-049)", async () => {
+  const json = await run(["--json", "--address", "0x1"], readMain);
+  assert.equal(json.result.exitCode, 0);
+  const envelope = JSON.parse(json.stdout);
+  assert.equal(envelope.schemaVersion, 1);
+  assert.equal(envelope.skill, "alphafi-stsui");
+  assert.equal(envelope.script, "info.mjs");
+  assert.equal(envelope.journey, "R5");
+  assert.equal(envelope.network, "mainnet");
+  assert.equal(envelope.mode, "read");
+  assert.equal(envelope.ok, true);
+  assert.equal(envelope.exitCode, 0);
+  assert.equal(envelope.sender, "0x" + "0".repeat(63) + "1");
+  assert.deepEqual(envelope.sections.positions, { status: "empty", items: [] });
+  assert.deepEqual(envelope.warnings, []);
+  assert.deepEqual(envelope.errors, []);
+  assert.deepEqual(Object.keys(envelope), [
+    "schemaVersion",
+    "skill",
+    "script",
+    "journey",
+    "network",
+    "mode",
+    "ok",
+    "exitCode",
+    "sender",
+    "sections",
+    "warnings",
+    "errors",
+  ]);
+  // Human rendering: same fields, same order, amounts as `<human> <SYMBOL> (<base> base units)`.
+  const human = await run(["--address", "0x1"], readMain);
+  assert.equal(human.result.exitCode, 0);
+  const idx = (/** @type {string} */ s) => human.stdout.indexOf(s);
+  for (const key of [
+    "skill",
+    "script",
+    "journey",
+    "network",
+    "mode",
+    "ok",
+    "exitCode",
+    "sender",
+    "sections",
+    "warnings",
+    "errors",
+  ]) {
+    assert.ok(idx(key) >= 0, `human summary lacks ${key}`);
+  }
+  assert.ok(
+    idx("skill") < idx("journey") &&
+      idx("journey") < idx("sections") &&
+      idx("sections") < idx("errors"),
+  );
+  assert.match(human.stdout, /0\.01 SUI \(10000000 base units\)/);
+  assert.match(human.stdout, /positions: empty/);
+  // Progress went to stderr, never stdout.
+  assert.match(human.stderr, /… fetching positions/);
+  assert.doesNotMatch(human.stdout, /fetching positions/);
+  assert.doesNotMatch(json.stdout, /fetching positions/);
+});
+
+test("cli_contract: --quiet drops the stderr progress lines and leaves stdout unchanged (REQ-ASK-049)", async () => {
+  const loud = await run(["--json", "--address", "0x1"], readMain);
+  const quiet = await run(["--json", "--address", "0x1", "--quiet"], readMain);
+  assert.match(loud.stderr, /fetching positions/);
+  assert.equal(quiet.stderr, "");
+  assert.equal(quiet.stdout, loud.stdout);
+});
+
+test("cli_contract: a failing script exits non-zero with the error in the envelope; usage errors are exit 2 (REQ-ASK-049)", async () => {
+  const guard = await run(["--json"], async () => {
+    throw new ScriptErrorOut("E_GUARD_BALANCE", "E_GUARD_BALANCE: amount exceeds balance");
+  });
+  assert.equal(guard.result.exitCode, 5);
+  const env = JSON.parse(guard.stdout);
+  assert.equal(env.ok, false);
+  assert.equal(env.exitCode, 5);
+  assert.deepEqual(env.errors, [
+    { code: "E_GUARD_BALANCE", message: "E_GUARD_BALANCE: amount exceeds balance" },
+  ]);
+  const usage = await run(["--bogus"], readMain);
+  assert.equal(usage.result.exitCode, 2);
+  assert.match(usage.stdout, /E_USAGE/);
+  assert.match(usage.stdout, /unknown flag --bogus/);
+  const envErr = await run([], readMain, { SUI_NETWORK: "nope" });
+  assert.equal(envErr.result.exitCode, 2);
+  // An unexpected non-ScriptError is reported as E_UPSTREAM (exit 4), never a bare stack on stdout.
+  const crash = await run(["--json"], async () => {
+    throw new TypeError("sdk exploded");
+  });
+  assert.equal(crash.result.exitCode, 4);
+  assert.equal(JSON.parse(crash.stdout).errors[0].code, "E_UPSTREAM");
+  assert.match(JSON.parse(crash.stdout).errors[0].cause, /sdk exploded/);
+});
+
+test("key_never_surfaced (runtime half): stdout+stderr under a throwaway key contain no key material, even when a script echoes it (REQ-ASK-049, 051)", async () => {
+  const key = makeThrowawayEd25519();
+  const { secretKey: bytes } = decodeSuiPrivateKey(key.secretKey);
+  const b64 = toBase64(bytes);
+  const hex = toHex(bytes);
+  registerSecret(bytes);
+  const leaky = async (/** @type {any} */ rt) => {
+    progress(rt.ctx, `loaded ${process.env.SUI_PRIVATE_KEY ?? key.secretKey}`);
+    rt.envelope.sections = { debug: { status: "ok", raw: key.secretKey, b64, hex } };
+    rt.envelope.warnings.push(`saw ${b64}`);
+    throw new ScriptErrorOut("E_GUARD_X", `E_GUARD_X: ${hex}`);
+  };
+  for (const argv of [["--json"], []]) {
+    const r = await run(argv, leaky, { SUI_PRIVATE_KEY: key.secretKey });
+    const all = r.stdout + r.stderr;
+    assert.equal(all.includes(key.secretKey), false, "bech32 leaked");
+    assert.equal(all.includes(b64), false, "base64 leaked");
+    assert.equal(all.includes(hex), false, "hex leaked");
+    assert.match(all, /\[REDACTED\]/);
+  }
+  // The regex hook alone catches any bech32 key, registered or not.
+  const other = makeThrowawayEd25519();
+  assert.equal(redact(`k=${other.secretKey} ok`), "k=[REDACTED] ok");
+  assert.equal(redact("nothing to see"), "nothing to see");
+});

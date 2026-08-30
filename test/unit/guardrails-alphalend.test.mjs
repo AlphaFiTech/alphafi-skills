@@ -304,3 +304,198 @@ test("hf_threshold (through withdraw.mjs): projected 1.19 ⇒ E_GUARD_HF_AFTER b
     /5\. Risk: health factor 1\.5 → 1\.19 BELOW THRESHOLD \(--min-hf 1\.2\)/,
   );
 });
+
+// ---------------------------------------------------------------------------
+// T31d — V003-7 through borrow.mjs / repay.mjs, V003-8 through borrow.mjs
+// (= V004-9 guards_wired, W3/W4 half; REQ-ASK-060, 061)
+// ---------------------------------------------------------------------------
+import * as borrow from "../../skills/alphafi-alphalend/scripts/borrow.mjs";
+import * as repay from "../../skills/alphafi-alphalend/scripts/repay.mjs";
+
+/**
+ * Borrow fixture with hand-set USD sums: LT 14,399, BLU 1,000, SBL 13,000
+ * (headroom 12,000) and market 1 at price 1 / borrowWeight 1, so
+ * HF_after_borrow(x) = 14399 / (1000 + x): x = 11,100 ⇒ 1.19, 10,900 ⇒ 1.21.
+ * @param {{ availableLiquidity?: string, allowedBorrowAmount?: string }} [caps]
+ */
+async function borrowSetup(caps = {}) {
+  const s = await sdkFor({
+    portfolio: "borrow",
+    market: {
+      id: "1",
+      patch: {
+        price: "1",
+        borrowWeight: "1",
+        borrowFee: "0.25",
+        availableLiquidity: caps.availableLiquidity ?? "20000",
+        allowedBorrowAmount: caps.allowedBorrowAmount ?? "30000",
+      },
+    },
+  });
+  s.pf.portfolio.liquidationThreshold = "14399";
+  s.pf.portfolio.borrowLimitUsed = "1000";
+  s.pf.portfolio.safeBorrowLimit = "13000";
+  return s;
+}
+
+const borrowArgv = (/** @type {string[]} */ tail) => [
+  "--json",
+  "--address",
+  SENDER,
+  "--symbol",
+  "SUI",
+  ...tail,
+];
+
+test("hf_threshold (through borrow.mjs): projected 1.19 ⇒ E_GUARD_HF_AFTER before any build, 1.21 ⇒ pass; --min-hf 1.5 moves the boundary (REQ-ASK-060)", async () => {
+  const s1 = await borrowSetup();
+  const abort = await runAlphalendScript(borrow, borrowArgv(["--amount", "11100"]), {
+    sdk: s1.sdk,
+    caps: s1.caps,
+  });
+  assert.equal(abort.exitCode, 5, abort.stdout);
+  assert.equal(abort.envelope.errors[0].code, "E_GUARD_HF_AFTER");
+  assert.equal(abort.envelope.summary.risk.after.hf, "1.19");
+  assert.equal(abort.envelope.summary.risk.before.hf, "14.399");
+  assert.match(abort.envelope.errors[0].message, /BELOW THRESHOLD/);
+  assertNoBuild(abort, s1);
+  const s2 = await borrowSetup();
+  const pass = await runAlphalendScript(borrow, borrowArgv(["--amount", "10900"]), {
+    sdk: s2.sdk,
+    caps: s2.caps,
+    simulation: await gasOnly(),
+  });
+  assert.equal(pass.exitCode, 0, pass.stdout);
+  assert.equal(pass.envelope.summary.risk.after.hf, "1.21");
+  assert.equal(pass.envelope.summary.risk.belowThreshold, false);
+  assert.equal(s2.built.length, 1);
+  assert.equal(s2.built[0].params.amount, 10900000000000n);
+  const s3 = await borrowSetup();
+  const moved = await runAlphalendScript(
+    borrow,
+    borrowArgv(["--amount", "10900", "--min-hf", "1.5"]),
+    { sdk: s3.sdk, caps: s3.caps },
+  );
+  assert.equal(moved.exitCode, 5);
+  assert.equal(moved.envelope.errors[0].code, "E_GUARD_HF_AFTER");
+  assert.equal(moved.envelope.summary.risk.minHf, "1.5");
+  assertNoBuild(moved, s3);
+  // 14399 / (1000 + 8599.333333) = 1.5000000000521 ⇒ ≥ passes (displayed 1.5).
+  const s4 = await borrowSetup();
+  const boundary = await runAlphalendScript(
+    borrow,
+    borrowArgv(["--amount", "8599.333333", "--min-hf", "1.5"]),
+    { sdk: s4.sdk, caps: s4.caps, simulation: await gasOnly() },
+  );
+  assert.equal(boundary.exitCode, 0, boundary.stdout);
+  assert.equal(boundary.envelope.summary.risk.after.hf, "1.5");
+});
+
+test("hf_threshold (through repay.mjs): a projection of 0.9 is shown with severity info and does not abort (REQ-ASK-060)", async () => {
+  const s = await sdkFor({
+    portfolio: "borrow",
+    market: { id: "6", patch: { price: "1", borrowWeight: "1" } },
+  });
+  const usdc = s.fx.markets.find((m) => m.marketId === "6").coinType;
+  // Liquidatable position: LT 900, BLU 1000, 50 USDC owed in market 6.
+  s.pf.portfolio.liquidationThreshold = "900";
+  s.pf.portfolio.borrowLimitUsed = "1000";
+  s.pf.portfolio.safeBorrowLimit = "800";
+  s.pf.portfolio.borrowedAmounts = new Map([[6, "50"]]);
+  const sim = withChange(
+    withChange(await loadFixture("simulation-14657220.json"), SUI, "-14657220"),
+    usdc,
+    "-1000000",
+    { symbol: "USDC", decimals: 6 },
+  );
+  const r = await runAlphalendScript(
+    repay,
+    ["--json", "--address", SENDER, "--symbol", "USDC", "--amount", "1"],
+    { sdk: s.sdk, caps: s.caps, simulation: sim, getBalance: balanceOf("100000000") },
+  );
+  assert.equal(r.exitCode, 0, r.stdout);
+  assert.deepEqual(r.envelope.errors, []);
+  assert.equal(r.envelope.summary.risk.before.hf, "0.9");
+  assert.equal(r.envelope.summary.risk.after.hf, "0.900901"); // 900 / (1000 − 1)
+  assert.equal(r.envelope.summary.risk.belowThreshold, true);
+  const g = r.envelope.summary.guardrails.find((/** @type {any} */ x) => x.name === "hf_after");
+  assert.equal(g.severity, "info");
+  assert.equal(g.passed, true);
+  assert.match(g.message, /BELOW THRESHOLD/);
+  assert.equal(s.built.length, 1);
+});
+
+test("max_borrow (through borrow.mjs): each component binding in turn; maxBorrow × 1.01 ⇒ E_GUARD_MAX_BORROW naming the binding component; --max under a binding HF threshold reduces the amount (REQ-ASK-061)", async () => {
+  // (a) headroom binding: 12,000 SUI (liquidity 20,000, allowed 30,000).
+  const a = await borrowSetup();
+  const overA = await runAlphalendScript(borrow, borrowArgv(["--amount", "12120"]), {
+    sdk: a.sdk,
+    caps: a.caps,
+  });
+  assert.equal(overA.exitCode, 5);
+  const ga = overA.envelope.errors.find((/** @type {any} */ e) => e.code === "E_GUARD_MAX_BORROW");
+  assert.ok(ga, JSON.stringify(overA.envelope.errors));
+  assert.match(ga.message, /maxBorrow 12000 SUI \(binding: headroom/);
+  assert.equal(overA.envelope.params.maxBorrowBinding, "headroom");
+  assertNoBuild(overA, a);
+  // (b) availableLiquidity binding: 5,000.
+  const b = await borrowSetup({ availableLiquidity: "5000" });
+  const overB = await runAlphalendScript(borrow, borrowArgv(["--amount", "5050"]), {
+    sdk: b.sdk,
+    caps: b.caps,
+  });
+  assert.equal(overB.exitCode, 5);
+  const gb = overB.envelope.errors.find((/** @type {any} */ e) => e.code === "E_GUARD_MAX_BORROW");
+  assert.match(gb.message, /maxBorrow 5000 SUI \(binding: availableLiquidity/);
+  assert.equal(overB.envelope.summary.risk.maxBorrow.binding, "availableLiquidity");
+  // (c) allowedBorrowAmount binding: 4,000.
+  const c = await borrowSetup({ allowedBorrowAmount: "4000" });
+  const overC = await runAlphalendScript(borrow, borrowArgv(["--amount", "4040"]), {
+    sdk: c.sdk,
+    caps: c.caps,
+  });
+  assert.equal(overC.exitCode, 5);
+  const gc = overC.envelope.errors.find((/** @type {any} */ e) => e.code === "E_GUARD_MAX_BORROW");
+  assert.match(gc.message, /maxBorrow 4000 SUI \(binding: allowedBorrowAmount/);
+  assert.match(gc.message, /borrow fee 0\.25 %/);
+  // Exactly maxBorrow passes the cap (the HF guard then decides: 14399 / 5000 = 2.88 ⇒ pass).
+  const c2 = await borrowSetup({ allowedBorrowAmount: "4000" });
+  const atCap = await runAlphalendScript(borrow, borrowArgv(["--amount", "4000"]), {
+    sdk: c2.sdk,
+    caps: c2.caps,
+    simulation: await gasOnly(),
+  });
+  assert.equal(atCap.exitCode, 0, atCap.stdout);
+  // --max under a binding HF: headroom 12,000 would project 14399 / 13000 = 1.1076 < 1.2,
+  // so the amount is lowered to 14399 / 1.2 − 1000 = 10,999.166667 (binding "headroom", HF 1.2).
+  const d = await borrowSetup();
+  const max = await runAlphalendScript(borrow, borrowArgv(["--max"]), {
+    sdk: d.sdk,
+    caps: d.caps,
+    simulation: await gasOnly(),
+  });
+  assert.equal(max.exitCode, 0, max.stdout);
+  assert.equal(max.envelope.params.amount, "10999.166667");
+  assert.equal(max.envelope.summary.risk.maxBorrow.value, "10999.166667");
+  assert.equal(max.envelope.summary.risk.maxBorrow.binding, "headroom");
+  assert.equal(max.envelope.summary.risk.after.hf, "1.2");
+  assert.equal(max.envelope.summary.risk.belowThreshold, false);
+  assert.ok(
+    max.envelope.warnings.some((/** @type {string} */ w) => w.startsWith("W_MAX_REDUCED_BY_HF")),
+  );
+  assert.equal(d.built[0].params.amount, 10999166667000n);
+  // --max with liquidity binding at 5,000 (HF after 2.4) is not reduced.
+  const e = await borrowSetup({ availableLiquidity: "5000" });
+  const maxB = await runAlphalendScript(borrow, borrowArgv(["--max"]), {
+    sdk: e.sdk,
+    caps: e.caps,
+    simulation: await gasOnly(),
+  });
+  assert.equal(maxB.exitCode, 0, maxB.stdout);
+  assert.equal(maxB.envelope.params.amount, "5000");
+  assert.equal(maxB.envelope.summary.risk.maxBorrow.binding, "availableLiquidity");
+  assert.equal(
+    maxB.envelope.warnings.some((/** @type {string} */ w) => w.startsWith("W_MAX_REDUCED_BY_HF")),
+    false,
+  );
+});

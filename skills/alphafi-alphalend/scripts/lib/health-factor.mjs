@@ -4,6 +4,8 @@
 
 /**
  * @typedef {{ hf: string | null, hfDisplay: string, noDebt: boolean, utilisation: string | null, headroomUsd: string }} HealthFactorReport
- * @typedef {{ before: HealthFactorReport, after: HealthFactorReport, minHf: string, belowThreshold: boolean, availableLiquidity: string }} RiskProjection
+ * @typedef {{ value: string, binding: "headroom" | "availableLiquidity" | "allowedBorrowAmount",
+ *   components: { headroom: string, availableLiquidity: string, allowedBorrowAmount: string }, borrowFeePct: string }} MaxBorrow
+ * @typedef {{ before: HealthFactorReport, after: HealthFactorReport, minHf: string, belowThreshold: boolean, availableLiquidity: string, maxBorrow?: MaxBorrow }} RiskProjection
  */
 export {};

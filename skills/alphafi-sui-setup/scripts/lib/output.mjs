@@ -12,6 +12,7 @@
 import "./root.mjs";
 import { toBase64, toHex } from "@mysten/sui/utils";
 
+import { renderSummary } from "./summary.mjs";
 import { formatAmount } from "./units.mjs";
 
 // ---------------------------------------------------------------------------
@@ -297,14 +298,34 @@ export function serializeEnvelope(envelope) {
 /**
  * Human rendering: the same fields in the same order. Amount-bearing rows
  * (`amountBase` + `symbol`, optionally `decimals`) render as
- * `<human> <SYMBOL> (<base> base units)`.
+ * `<human> <SYMBOL> (<base> base units)`; a write `summary` renders through
+ * `summary.mjs` (items 1–8). `color` enables the ANSI red marker (TTY only).
  * @param {Envelope} envelope
+ * @param {{ color?: boolean }} [options]
  */
-export function renderHuman(envelope) {
+export function renderHuman(envelope, options = {}) {
   /** @type {string[]} */
   const lines = [];
-  for (const [k, v] of Object.entries(ordered(envelope))) renderValue(lines, k, v, 0);
+  for (const [k, v] of Object.entries(ordered(envelope))) {
+    if (k === "summary" && isDryRunSummary(v)) {
+      // SPEC-ASK-003 §D5: the write summary renders in the RQ4 item order.
+      lines.push("summary:");
+      for (const l of renderSummary(/** @type {any} */ (v), { color: options.color }))
+        lines.push(`  ${l}`);
+      continue;
+    }
+    renderValue(lines, k, v, 0);
+  }
   return redact(lines.join("\n") + "\n");
+}
+
+/** @param {unknown} v */
+function isDryRunSummary(v) {
+  return (
+    isPlainObject(v) &&
+    isPlainObject(/** @type {any} */ (v).action) &&
+    isPlainObject(/** @type {any} */ (v).nextStep)
+  );
 }
 
 /**
@@ -434,7 +455,9 @@ export function progress(ctx, text) {
  */
 export function writeEnvelope(envelope, ctx, flags) {
   finalizeEnvelope(envelope);
-  ctx.stdout.write(flags.json ? serializeEnvelope(envelope) : renderHuman(envelope));
+  ctx.stdout.write(
+    flags.json ? serializeEnvelope(envelope) : renderHuman(envelope, { color: ctx.stdoutIsTTY }),
+  );
   return envelope.exitCode;
 }
 

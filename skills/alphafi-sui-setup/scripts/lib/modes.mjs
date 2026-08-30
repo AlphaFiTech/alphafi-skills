@@ -27,6 +27,7 @@ import {
 } from "./gas.mjs";
 import { evaluatePostSimulation, evaluatePreflight } from "./guardrails.mjs";
 import { ScriptError, applyError, causeText, progress, redact, usageError } from "./output.mjs";
+import { buildSummary, partialSummary } from "./summary.mjs";
 import { formatAmount, parseHumanAmount, toHuman } from "./units.mjs";
 
 /**
@@ -181,7 +182,7 @@ export async function runWrite(journey, flags, env, deps) {
     if (recordAborts(rt)) return finish(rt, deps);
 
     // Stage 5 — summary; Stage 6 — mode dispatch.
-    rt.summary = (deps.summary ?? defaultSummary)(rt);
+    rt.summary = (deps.summary ?? buildSummary)(rt);
     envelope.summary = rt.summary;
     if (flags.mode === "emit-tx") await emitTx(rt, deps);
     else if (flags.mode === "execute") {
@@ -416,90 +417,8 @@ function gasCapGuardrail(gas) {
   };
 }
 
-/**
- * Re-invocation commands with the same flags plus the mode flag
- * (SPEC-ASK-003 §D5 `nextStep`).
- * @param {WriteRuntime} rt
- * @param {string[]} [argv]
- */
-export function nextStepCommands(rt, argv) {
-  const base = `node skills/${rt.journey.skill}/scripts/${rt.journey.script}`;
-  /** @type {string[]} */
-  const kept = [];
-  const src = argv ?? [];
-  for (let i = 0; i < src.length; i++) {
-    const t = src[i];
-    const name = t.startsWith("--") ? t.slice(2).split("=")[0] : "";
-    if (["dry-run", "emit-tx", "execute", "yes", "out", "json"].includes(name)) {
-      if (name === "out" && !t.includes("=")) i++;
-      continue;
-    }
-    kept.push(t);
-  }
-  if (!kept.some((t) => t.startsWith("--address"))) kept.unshift("--address", rt.sender);
-  const tail = kept.length ? " " + kept.join(" ") : "";
-  return { execute: `${base}${tail} --execute`, emitTx: `${base}${tail} --emit-tx` };
-}
-
-/**
- * The built-in summary (SPEC-ASK-003 §D5 shape). `summary.mjs` (Chunk 2)
- * replaces it through `deps.summary` with the full rendering contract.
- * @param {WriteRuntime} rt
- * @returns {DryRunSummary}
- */
-export function defaultSummary(rt) {
-  const sim = /** @type {SimulationResult} */ (rt.simulation);
-  /** @type {DryRunSummary} */
-  const summary = {
-    action: actionLine(rt),
-    simulation: sim.success ? { success: true } : { success: false, error: sim.error ?? "" },
-    balanceChanges: sim.balanceChanges.filter((c) => c.isSender),
-    foreignChanges: sim.balanceChanges.filter((c) => !c.isSender),
-    gas: sim.gas,
-    sideEffects: rt.journey.sideEffects?.(rt) ?? [],
-    guardrails: rt.guardrails,
-    nextStep: nextStepCommands(rt, rt.ctx.argv),
-  };
-  // Optional sections (SPEC-ASK-003 §D6/§D9) only when the journey produced them.
-  if (rt.risk) summary.risk = rt.risk;
-  if (rt.expectedVsSimulated) summary.expectedVsSimulated = rt.expectedVsSimulated;
-  return summary;
-}
-
-/** Summary for runs that stopped before a simulation existed. @param {WriteRuntime} rt */
-function partialSummary(rt) {
-  const sim = rt.simulation;
-  return {
-    action: actionLine(rt),
-    simulation: sim
-      ? sim.success
-        ? { success: true }
-        : { success: false, error: sim.error ?? "" }
-      : { success: false, error: "not simulated" },
-    balanceChanges: sim?.balanceChanges.filter((c) => c.isSender) ?? [],
-    foreignChanges: sim?.balanceChanges.filter((c) => !c.isSender) ?? [],
-    gas: sim?.gas,
-    sideEffects: rt.journey.sideEffects?.(rt) ?? [],
-    guardrails: rt.guardrails,
-    nextStep: nextStepCommands(rt, rt.ctx.argv),
-    ...(rt.risk ? { risk: rt.risk } : {}),
-    ...(rt.expectedVsSimulated ? { expectedVsSimulated: rt.expectedVsSimulated } : {}),
-  };
-}
-
-/** @param {WriteRuntime} rt */
-function actionLine(rt) {
-  const coin = rt.journey.coin ?? { symbol: "SUI", coinType: SUI_TYPE, decimals: SUI_DECIMALS };
-  return {
-    journey: rt.journey.journey,
-    network: rt.env.network,
-    sender: rt.sender,
-    targets: rt.journey.targets ?? {},
-    coin,
-    amountHuman: rt.amount?.human ?? (rt.flags.all ? "all" : ""),
-    amountBase: rt.amount?.base ?? "",
-  };
-}
+/** Re-exports so existing callers keep one import site (the bodies live in summary.mjs). */
+export { nextStepCommands, buildSummary as defaultSummary } from "./summary.mjs";
 
 /**
  * @typedef {{

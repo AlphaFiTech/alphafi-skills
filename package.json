@@ -1,0 +1,33 @@
+{
+  "name": "alphafi-skills",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AlphaFi DeFi skills: AlphaLend, vaults, stSUI",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AlphaFiTech/alphafi-skills.git"
+  },
+  "engines": {
+    "node": ">=22.14"
+  },
+  "scripts": {
+    "test": "node --test test/unit/",
+    "test:integration": "node --test test/integration/",
+    "lint": "node -e \"console.log('lint: not yet implemented')\"",
+    "validate:skills": "node -e \"console.log('validate:skills: not yet implemented')\"",
+    "validate:plugin": "node -e \"console.log('validate:plugin: not yet implemented')\"",
+    "check:frontmatter": "node -e \"console.log('check:frontmatter: not yet implemented')\"",
+    "check:skill-size": "node -e \"console.log('check:skill-size: not yet implemented')\"",
+    "check:sdk-map": "node -e \"console.log('check:sdk-map: not yet implemented')\""
+  },
+  "dependencies": {
+    "@alphafi/alphafi-sdk": "2.2.0",
+    "@alphafi/alphalend-sdk": "4.1.0",
+    "@alphafi/stsui-sdk": "2.0.3",
+    "@mysten/sui": "2.27.1",
+    "decimal.js": "10.6.0"
+  },
+  "devDependencies": {}
+}

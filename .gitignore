@@ -1,0 +1,15 @@
+# Dependencies — the root node_modules is the only one (SPEC-ASK-001 §D1)
+node_modules/
+
+# Local environment / key material — never committed (SPEC-ASK-007 §D5)
+.env
+.env.*
+*.keystore
+test/fixtures/keys/
+
+# Transaction bytes emitted by --emit-tx (SPEC-ASK-001 §D5 note)
+alphafi-tx-*.json
+*.tx.json
+
+# Editor / OS noise
+.DS_Store

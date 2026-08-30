@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "skill": "alphafi-alphalend",
+  "script": "repay.mjs",
+  "journey": "W4",
+  "network": "mainnet",
+  "mode": "dry-run",
+  "ok": true,
+  "exitCode": 0,
+  "sender": "0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474",
+  "params": {
+    "amount": "0.1",
+    "amountBase": "100000",
+    "positionCapId": "0xa60dd8175ca7b1d4e5e5b496e9e717aabb13b3a34d86d93858e5cd4191dcbd7b",
+    "debt": "5717.977109"
+  },
+  "summary": {
+    "action": {
+      "journey": "W4",
+      "network": "mainnet",
+      "sender": "0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474",
+      "targets": {
+        "market": "suiUSDT (5)"
+      },
+      "coin": {
+        "symbol": "suiUSDT",
+        "coinType": "0x375f70cf2ae4c00bf37117d0c85a2c71545e6ee05c4a5c7d282cd66a4504b068::usdt::USDT",
+        "decimals": 6
+      },
+      "amountHuman": "0.1",
+      "amountBase": "100000"
+    },
+    "simulation": {
+      "success": true
+    },
+    "balanceChanges": [
+      {
+        "address": "0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474",
+        "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+        "symbol": "SUI",
+        "decimals": 9,
+        "amountBase": "2268284",
+        "amountHuman": "0.002268284",
+        "isSender": true
+      },
+      {
+        "address": "0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474",
+        "coinType": "0x375f70cf2ae4c00bf37117d0c85a2c71545e6ee05c4a5c7d282cd66a4504b068::usdt::USDT",
+        "symbol": "suiUSDT",
+        "decimals": 6,
+        "amountBase": "-100000",
+        "amountHuman": "-0.1",
+        "isSender": true
+      }
+    ],
+    "foreignChanges": [],
+    "gas": {
+      "referenceGasPrice": "100",
+      "gasUsed": {
+        "computationCost": "134000",
+        "storageCost": "152524400",
+        "storageRebate": "154926684",
+        "nonRefundableStorageFee": "1564916"
+      },
+      "netGasMist": "-2268284",
+      "netGasSui": "-0.002268284",
+      "gasBudgetBuilder": "234000",
+      "gasBudget": "234000",
+      "gasMargin": 0,
+      "maxGasSui": "0.1",
+      "withinCap": true
+    },
+    "sideEffects": [
+      {
+        "code": "REPAY_REFUND",
+        "text": "Any over-payment is refunded to your address balance."
+      },
+      {
+        "code": "ADDRESS_BALANCE_PROCEEDS",
+        "text": "Proceeds are credited to your address balance (`send_funds`), not as a new Coin object — check total balance, not coin objects."
+      }
+    ],
+    "guardrails": [
+      {
+        "name": "balance",
+        "phase": "preflight",
+        "severity": "abort",
+        "passed": true,
+        "message": "amount 0.1 suiUSDT (100000 base units) within balance 0.114412 suiUSDT (114412 base units)",
+        "observed": "0.1 suiUSDT (100000 base units)",
+        "limit": "0.114412 suiUSDT (114412 base units)"
+      },
+      {
+        "name": "hf_after",
+        "phase": "preflight",
+        "severity": "info",
+        "passed": true,
+        "message": "projected health factor 1.467248 (before 1.467238) vs --min-hf 1.2",
+        "observed": "1.467248",
+        "limit": "1.2"
+      },
+      {
+        "name": "status",
+        "phase": "post-simulation",
+        "severity": "abort",
+        "passed": true,
+        "message": "simulation succeeded"
+      },
+      {
+        "name": "gas_cap",
+        "phase": "post-simulation",
+        "severity": "abort",
+        "passed": true,
+        "message": "gas budget 0.000234 SUI (234000 base units) within --max-gas 0.1 SUI",
+        "observed": "0.000234 SUI",
+        "limit": "0.1 SUI"
+      },
+      {
+        "name": "outflow",
+        "phase": "post-simulation",
+        "severity": "abort",
+        "passed": true,
+        "message": "every sender debit is within its expected legs + tolerance (10 bps exact legs and gas budget, 100 bps derived legs)",
+        "observed": "0.1 suiUSDT (100000 base units)",
+        "limit": "0.1001 suiUSDT (100100 base units)"
+      },
+      {
+        "name": "foreign_debit",
+        "phase": "post-simulation",
+        "severity": "abort",
+        "passed": true,
+        "message": "no address other than the sender is debited"
+      }
+    ],
+    "nextStep": {
+      "execute": "node skills/alphafi-alphalend/scripts/repay.mjs --address 0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474 --symbol suiUSDT --amount 0.1 --execute",
+      "emitTx": "node skills/alphafi-alphalend/scripts/repay.mjs --address 0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474 --symbol suiUSDT --amount 0.1 --emit-tx"
+    },
+    "risk": {
+      "before": {
+        "hf": "1.467238",
+        "hfDisplay": "1.467238",
+        "noDebt": false,
+        "utilisation": "0.749218",
+        "headroomUsd": "5017.137588"
+      },
+      "after": {
+        "hf": "1.467248",
+        "hfDisplay": "1.467248",
+        "noDebt": false,
+        "utilisation": "0.749213",
+        "headroomUsd": "5017.237579"
+      },
+      "minHf": "1.2",
+      "belowThreshold": false,
+      "availableLiquidity": "1134536.025472"
+    }
+  },
+  "warnings": [],
+  "errors": []
+}

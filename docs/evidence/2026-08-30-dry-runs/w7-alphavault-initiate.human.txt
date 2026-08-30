@@ -1,0 +1,34 @@
+schemaVersion: 1
+skill: alphafi-vaults
+script: withdraw.mjs
+journey: W7
+network: mainnet
+mode: dry-run
+ok: true
+exitCode: 0
+sender: 0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474
+params:
+  subCommand: initiate
+  amount: 1
+  amountBase: 1000000000
+  position: 179.549478811 ALPHA (179549478811 base units)
+  pendingTickets: none
+summary:
+  1. Action: W7 on mainnet — sender 0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474; targets pool=ALPHA (AlphaVault, 0x06a4…a6f8); 1 ALPHA (1000000000 base units); coin ALPHA (0xfe3afec26c59e874f3c1d60b8203cb3852d2bb2aa415df9548b8d688e6683f93::alpha::ALPHA, 9 decimals)
+  2. Simulation: success
+  3. Balance changes (sender):
+     - -0.001541036 SUI (-1541036 base units)
+  4. Gas: net 0.001541036 SUI (1541036 base units) = computation 100000 + storage 28986400 − rebate 27545364 (non-refundable 278236); budget 1631156 MIST (0.001631156 SUI; builder 1631156, margin 0 %); reference gas price 100 MIST; within --max-gas 0.1 SUI
+  7. Side effects:
+     - ALPHAVAULT_TWO_STEP: AlphaVault withdrawals are two-step: this initiates a ticket claimable after the vault's unlock period (positions.mjs shows the ticket's ETA once it exists); run `withdraw.mjs claim` then.
+     Guardrails:
+     - ✓ position (preflight, abort): amount 1 ALPHA (1000000000 base units) within the PoolBalance staked ALPHA amount 179.549478811 ALPHA (179549478811 base units)
+     - ✓ status (post-simulation, abort): simulation succeeded
+     - ✓ gas_cap (post-simulation, abort): gas budget 0.001631156 SUI (1631156 base units) within --max-gas 0.1 SUI
+     - ✓ outflow (post-simulation, abort): every sender debit is within its expected legs + tolerance (10 bps exact legs and gas budget, 100 bps derived legs)
+     - ✓ foreign_debit (post-simulation, abort): no address other than the sender is debited
+  8. Next step:
+     execute: node skills/alphafi-vaults/scripts/withdraw.mjs initiate --address 0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474 --pool-id 0x06a4922346ae433e9a2fff4db900d760e0cbfdef748f48385f430ef4d042a6f8 --amount 1 --quiet --execute
+     emit-tx: node skills/alphafi-vaults/scripts/withdraw.mjs initiate --address 0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474 --pool-id 0x06a4922346ae433e9a2fff4db900d760e0cbfdef748f48385f430ef4d042a6f8 --amount 1 --quiet --emit-tx
+warnings: (none)
+errors: (none)

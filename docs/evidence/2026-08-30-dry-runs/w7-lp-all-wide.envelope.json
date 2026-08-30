@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "skill": "alphafi-vaults",
+  "script": "withdraw.mjs",
+  "journey": "W7",
+  "network": "mainnet",
+  "mode": "dry-run",
+  "ok": true,
+  "exitCode": 0,
+  "sender": "0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474",
+  "params": {
+    "all": "true",
+    "position": "0.366702379 ALPHA (366702379 base units)",
+    "amount": "0.366702379",
+    "amountBase": "366702379"
+  },
+  "summary": {
+    "action": {
+      "journey": "W7",
+      "network": "mainnet",
+      "sender": "0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474",
+      "targets": {
+        "pool": "BLUEFIN-ALPHA-STSUI (Lp, 0xd601…38f3)"
+      },
+      "coin": {
+        "coinType": "0xfe3afec26c59e874f3c1d60b8203cb3852d2bb2aa415df9548b8d688e6683f93::alpha::ALPHA",
+        "symbol": "ALPHA",
+        "decimals": 9
+      },
+      "amountHuman": "0.366702379",
+      "amountBase": "366702379"
+    },
+    "simulation": {
+      "success": true
+    },
+    "balanceChanges": [
+      {
+        "address": "0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474",
+        "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+        "symbol": "SUI",
+        "decimals": 9,
+        "amountBase": "-6401204",
+        "amountHuman": "-0.006401204",
+        "isSender": true
+      },
+      {
+        "address": "0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474",
+        "coinType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+        "symbol": "stSUI",
+        "decimals": 9,
+        "amountBase": "182437276",
+        "amountHuman": "0.182437276",
+        "isSender": true
+      },
+      {
+        "address": "0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474",
+        "coinType": "0xfe3afec26c59e874f3c1d60b8203cb3852d2bb2aa415df9548b8d688e6683f93::alpha::ALPHA",
+        "symbol": "ALPHA",
+        "decimals": 9,
+        "amountBase": "419167847",
+        "amountHuman": "0.419167847",
+        "isSender": true
+      }
+    ],
+    "foreignChanges": [
+      {
+        "address": "0xee5360c5fa13555cbf355cb5015b865d742040e42ff90c324e11f0c63e504545",
+        "coinType": "0xfe3afec26c59e874f3c1d60b8203cb3852d2bb2aa415df9548b8d688e6683f93::alpha::ALPHA",
+        "symbol": "ALPHA",
+        "decimals": 9,
+        "amountBase": "472064",
+        "amountHuman": "0.000472064",
+        "isSender": false
+      }
+    ],
+    "gas": {
+      "referenceGasPrice": "100",
+      "gasUsed": {
+        "computationCost": "338000",
+        "storageCost": "148861200",
+        "storageRebate": "142797996",
+        "nonRefundableStorageFee": "1442404"
+      },
+      "netGasMist": "6401204",
+      "netGasSui": "0.006401204",
+      "gasBudgetBuilder": "6491324",
+      "gasBudget": "6491324",
+      "gasMargin": 0,
+      "maxGasSui": "0.1",
+      "withinCap": true
+    },
+    "sideEffects": [
+      {
+        "code": "ADDRESS_BALANCE_PROCEEDS",
+        "text": "Proceeds are credited to your address balance (`send_funds`), not as a new Coin object — check total balance, not coin objects."
+      },
+      {
+        "code": "FIRST_RECEIPT_ONLY",
+        "text": "The SDK acts on its first receipt in this pool; additional receipts, if any, are not visible to this script."
+      }
+    ],
+    "guardrails": [
+      {
+        "name": "position",
+        "phase": "preflight",
+        "severity": "abort",
+        "passed": true,
+        "message": "amount 0.366702379 ALPHA (366702379 base units) within the PoolBalance ALPHA amount 0.366702379 ALPHA (366702379 base units)",
+        "observed": "0.366702379 ALPHA (366702379 base units)",
+        "limit": "0.366702379 ALPHA (366702379 base units)"
+      },
+      {
+        "name": "status",
+        "phase": "post-simulation",
+        "severity": "abort",
+        "passed": true,
+        "message": "simulation succeeded"
+      },
+      {
+        "name": "gas_cap",
+        "phase": "post-simulation",
+        "severity": "abort",
+        "passed": true,
+        "message": "gas budget 0.006491324 SUI (6491324 base units) within --max-gas 0.1 SUI",
+        "observed": "0.006491324 SUI",
+        "limit": "0.1 SUI"
+      },
+      {
+        "name": "outflow",
+        "phase": "post-simulation",
+        "severity": "abort",
+        "passed": true,
+        "message": "every sender debit is within its expected legs + tolerance (10 bps exact legs and gas budget, 1500 bps derived legs)",
+        "observed": "0.006401204 SUI (6401204 base units)",
+        "limit": "0.006497816 SUI (6497816 base units)"
+      },
+      {
+        "name": "foreign_debit",
+        "phase": "post-simulation",
+        "severity": "abort",
+        "passed": true,
+        "message": "no address other than the sender is debited"
+      },
+      {
+        "name": "deviation",
+        "phase": "post-simulation",
+        "severity": "abort",
+        "passed": true,
+        "message": "ALPHA expected 0.366702379 vs simulated 0.419167847: deviation 1430.73705 bps ≤ --max-deviation-bps 1500 (basis: ALPHA credited vs the PoolBalance amount (withdrawMax))",
+        "observed": "1430.73705 bps",
+        "limit": "1500 bps"
+      }
+    ],
+    "nextStep": {
+      "execute": "node skills/alphafi-vaults/scripts/withdraw.mjs --address 0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474 --pool-name BLUEFIN-ALPHA-STSUI --all --is-amount-a --max-deviation-bps 1500 --execute",
+      "emitTx": "node skills/alphafi-vaults/scripts/withdraw.mjs --address 0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474 --pool-name BLUEFIN-ALPHA-STSUI --all --is-amount-a --max-deviation-bps 1500 --emit-tx"
+    },
+    "expectedVsSimulated": {
+      "coinType": "0xfe3afec26c59e874f3c1d60b8203cb3852d2bb2aa415df9548b8d688e6683f93::alpha::ALPHA",
+      "symbol": "ALPHA",
+      "expectedHuman": "0.366702379",
+      "simulatedHuman": "0.419167847",
+      "deviationBps": "1430.73705",
+      "feeBps": "0",
+      "maxDeviationBps": 1500,
+      "passed": true,
+      "basis": "ALPHA credited vs the PoolBalance amount (withdrawMax)"
+    }
+  },
+  "warnings": [],
+  "errors": []
+}

@@ -1,0 +1,41 @@
+schemaVersion: 1
+skill: alphafi-alphalend
+script: borrow.mjs
+journey: W3
+network: mainnet
+mode: dry-run
+ok: true
+exitCode: 0
+sender: 0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474
+params:
+  amount: 1
+  amountBase: 1000000
+  positionCapId: 0xa60dd8175ca7b1d4e5e5b496e9e717aabb13b3a34d86d93858e5cd4191dcbd7b
+  availableLiquidity: 5234683.885304
+  allowedBorrowAmount: 2418261.5736403
+  headroomUsd: 5000.236484
+  borrowFeePct: 0
+  maxBorrow: 5000.56157
+  maxBorrowBinding: headroom
+summary:
+  1. Action: W3 on mainnet — sender 0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474; targets market=USDC (6); 1 USDC (1000000 base units); coin USDC (0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC, 6 decimals)
+  2. Simulation: success
+  3. Balance changes (sender):
+     - -0.004738776 SUI (-4738776 base units)
+     - +1 USDC (1000000 base units)
+  4. Gas: net 0.004738776 SUI (4738776 base units) = computation 781000 + storage 395777600 − rebate 391819824 (non-refundable 3957776); budget 4828896 MIST (0.004828896 SUI; builder 4828896, margin 0 %); reference gas price 100 MIST; within --max-gas 0.1 SUI
+  5. Risk: health factor 1.466021 → 1.465924 (--min-hf 1.2); utilisation 0.749852 → 0.749902; headroom after 4999.236549 USD; availableLiquidity 5234683.885304; maxBorrow 5000.56157 (binding: headroom, borrow fee 0 %)
+  7. Side effects:
+     - ADDRESS_BALANCE_PROCEEDS: Proceeds are credited to your address balance (`send_funds`), not as a new Coin object — check total balance, not coin objects.
+     Guardrails:
+     - ✓ max_borrow (preflight, abort): amount 1 USDC within maxBorrow 5000.56157 USDC (binding: headroom — headroom 5000.56157, availableLiquidity 5234683.885304, allowedBorrowAmount 2418261.57364; borrow fee 0 %)
+     - ✓ hf_after (preflight, abort): projected health factor 1.465924 (before 1.466021) vs --min-hf 1.2
+     - ✓ status (post-simulation, abort): simulation succeeded
+     - ✓ gas_cap (post-simulation, abort): gas budget 0.004828896 SUI (4828896 base units) within --max-gas 0.1 SUI
+     - ✓ outflow (post-simulation, abort): every sender debit is within its expected legs + tolerance (10 bps exact legs and gas budget, 100 bps derived legs)
+     - ✓ foreign_debit (post-simulation, abort): no address other than the sender is debited
+  8. Next step:
+     execute: node skills/alphafi-alphalend/scripts/borrow.mjs --address 0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474 --symbol USDC --amount 1 --quiet --execute
+     emit-tx: node skills/alphafi-alphalend/scripts/borrow.mjs --address 0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474 --symbol USDC --amount 1 --quiet --emit-tx
+warnings: (none)
+errors: (none)

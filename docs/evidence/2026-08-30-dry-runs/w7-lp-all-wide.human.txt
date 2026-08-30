@@ -1,0 +1,39 @@
+schemaVersion: 1
+skill: alphafi-vaults
+script: withdraw.mjs
+journey: W7
+network: mainnet
+mode: dry-run
+ok: true
+exitCode: 0
+sender: 0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474
+params:
+  all: true
+  position: 0.366702379 ALPHA (366702379 base units)
+  amount: 0.366702379
+  amountBase: 366702379
+summary:
+  1. Action: W7 on mainnet — sender 0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474; targets pool=BLUEFIN-ALPHA-STSUI (Lp, 0xd601…38f3); 0.366702379 ALPHA (366702379 base units); coin ALPHA (0xfe3afec26c59e874f3c1d60b8203cb3852d2bb2aa415df9548b8d688e6683f93::alpha::ALPHA, 9 decimals)
+  2. Simulation: success
+  3. Balance changes (sender):
+     - -0.006401204 SUI (-6401204 base units)
+     - +0.182437276 stSUI (182437276 base units)
+     - +0.419167847 ALPHA (419167847 base units)
+     - 0xee5360c5fa13555cbf355cb5015b865d742040e42ff90c324e11f0c63e504545 +0.000472064 ALPHA (472064 base units) ⚠ other address
+  4. Gas: net 0.006401204 SUI (6401204 base units) = computation 338000 + storage 148861200 − rebate 142797996 (non-refundable 1442404); budget 6491324 MIST (0.006491324 SUI; builder 6491324, margin 0 %); reference gas price 100 MIST; within --max-gas 0.1 SUI
+  6. Expected vs simulated: ALPHA expected 0.366702379, simulated 0.419167847, deviation 1430.73705 bps (fee 0 bps, max 1500 bps) — within tolerance; basis: ALPHA credited vs the PoolBalance amount (withdrawMax)
+  7. Side effects:
+     - ADDRESS_BALANCE_PROCEEDS: Proceeds are credited to your address balance (`send_funds`), not as a new Coin object — check total balance, not coin objects.
+     - FIRST_RECEIPT_ONLY: The SDK acts on its first receipt in this pool; additional receipts, if any, are not visible to this script.
+     Guardrails:
+     - ✓ position (preflight, abort): amount 0.366702379 ALPHA (366702379 base units) within the PoolBalance ALPHA amount 0.366702379 ALPHA (366702379 base units)
+     - ✓ status (post-simulation, abort): simulation succeeded
+     - ✓ gas_cap (post-simulation, abort): gas budget 0.006491324 SUI (6491324 base units) within --max-gas 0.1 SUI
+     - ✓ outflow (post-simulation, abort): every sender debit is within its expected legs + tolerance (10 bps exact legs and gas budget, 1500 bps derived legs)
+     - ✓ foreign_debit (post-simulation, abort): no address other than the sender is debited
+     - ✓ deviation (post-simulation, abort): ALPHA expected 0.366702379 vs simulated 0.419167847: deviation 1430.73705 bps ≤ --max-deviation-bps 1500 (basis: ALPHA credited vs the PoolBalance amount (withdrawMax))
+  8. Next step:
+     execute: node skills/alphafi-vaults/scripts/withdraw.mjs --address 0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474 --pool-name BLUEFIN-ALPHA-STSUI --all --is-amount-a --max-deviation-bps 1500 --quiet --execute
+     emit-tx: node skills/alphafi-vaults/scripts/withdraw.mjs --address 0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474 --pool-name BLUEFIN-ALPHA-STSUI --all --is-amount-a --max-deviation-bps 1500 --quiet --emit-tx
+warnings: (none)
+errors: (none)

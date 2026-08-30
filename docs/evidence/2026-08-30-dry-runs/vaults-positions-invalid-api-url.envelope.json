@@ -1,0 +1,450 @@
+{
+  "schemaVersion": 1,
+  "skill": "alphafi-vaults",
+  "script": "positions.mjs",
+  "journey": "R1",
+  "network": "mainnet",
+  "mode": "read",
+  "ok": false,
+  "exitCode": 4,
+  "sender": "0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474",
+  "sections": {
+    "vaultPositions": {
+      "status": "unknown",
+      "cause": "api.alphafi.xyz / api.alphalend.xyz: fetch failed"
+    },
+    "walletBalances": {
+      "status": "ok",
+      "items": [
+        {
+          "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+          "symbol": "SUI",
+          "amountHuman": "6.968358899",
+          "amountBase": "6968358899"
+        },
+        {
+          "coinType": "0x0041f9f9344cac094454cd574e333c4fdb132d7bcc9379bcd4aab485b2a63942::wbtc::WBTC",
+          "symbol": "WBTC",
+          "amountHuman": "0.00000051",
+          "amountBase": "51"
+        },
+        {
+          "coinType": "0x06864a6f921804860930db6ddbe2e16acdf8504495ea7481637a1c8b9a8fe54b::cetus::CETUS",
+          "symbol": "CETUS",
+          "amountHuman": "0.054794525",
+          "amountBase": "54794525"
+        },
+        {
+          "coinType": "0x06b00c57660021c2da54b6fe6d76cfd2cf75e729c04c9b91b95118a319d83c63::taoshi::TAOSHI",
+          "symbol": "TAOSHI",
+          "amountHuman": "10000000000000",
+          "amountBase": "10000000000000"
+        },
+        {
+          "coinType": "0x150a3765f43bee5e67f8faa04ad8802aab8fe8656d270198b55f825d4816cffe::wet::WET",
+          "symbol": "WET",
+          "amountHuman": "29004476203",
+          "amountBase": "29004476203"
+        },
+        {
+          "coinType": "0x15e8a33211fdeafb262834cd9fe12a4f8413710a32e4b76ab01eb26ce652e4dd::asuiio::ASUIIO",
+          "symbol": "ASUIIO",
+          "amountHuman": "1000000000",
+          "amountBase": "1000000000"
+        },
+        {
+          "coinType": "0x17bfe90f369d48bcd14277d3af03188abeb30c950620e13e16b25a9e6a35dd78::deep::DEEP",
+          "symbol": "DEEP",
+          "amountHuman": "109500",
+          "amountBase": "109500"
+        },
+        {
+          "coinType": "0x1c1d9ff4d3ab6f819cab3601cc3089b149a9b18dd8c9fd24e5bfcf63f1d4236f::helmet::HELMET",
+          "symbol": "HELMET",
+          "amountHuman": "10411116644478240",
+          "amountBase": "10411116644478240"
+        },
+        {
+          "coinType": "0x1cf262d75580d41929c2e4be726910cd886cd8e1012898a0fc5400aee2dcd3d3::mikura::MIKURA",
+          "symbol": "MIKURA",
+          "amountHuman": "3281016000655",
+          "amountBase": "3281016000655"
+        },
+        {
+          "coinType": "0x20877247d54f9e206ef3bfb64023b662dd6f0c8cbf1641ddb958fd06bc9e15db::my_coin::MY_COIN",
+          "symbol": "MY_COIN",
+          "amountHuman": "1000000000",
+          "amountBase": "1000000000"
+        },
+        {
+          "coinType": "0x248f5c606a302e0f40e1ef647a8eb16ad356f6e895317f0b440ebc439b0353e5::lmagma_coin::LMAGMA_COIN",
+          "symbol": "LMAGMA_COIN",
+          "amountHuman": "610710000000",
+          "amountBase": "610710000000"
+        },
+        {
+          "coinType": "0x29d2824a8b65d4e04dc8b346e3fbe8f45ed945e3de930343307a5e82c8e8e41f::pi::PI",
+          "symbol": "PI",
+          "amountHuman": "5000000000",
+          "amountBase": "5000000000"
+        },
+        {
+          "coinType": "0x335c08f644f8ac5fe86f2ed480afac90917812f89c3c092fe8d3265dbb25cc59::suipump::SUIPUMP",
+          "symbol": "SUIPUMP",
+          "amountHuman": "10317592656829",
+          "amountBase": "10317592656829"
+        },
+        {
+          "coinType": "0x356a26eb9e012a68958082340d4c4116e7f55615cf27affcff209cf0ae544f59::wal::WAL",
+          "symbol": "WAL",
+          "amountHuman": "0.761739702",
+          "amountBase": "761739702"
+        },
+        {
+          "coinType": "0x36ed4566e2286bca21d01ea1a8037ae4da72bd0b0188d6a63b160daeb10febcd::suid::SUID",
+          "symbol": "SUID",
+          "amountHuman": "196070652776",
+          "amountBase": "196070652776"
+        },
+        {
+          "coinType": "0x375f70cf2ae4c00bf37117d0c85a2c71545e6ee05c4a5c7d282cd66a4504b068::usdt::USDT",
+          "symbol": "suiUSDT",
+          "amountHuman": "0.114412",
+          "amountBase": "114412"
+        },
+        {
+          "coinType": "0x3766e534b5dc6cdb7defd998debf19f72565f4a7b8224e36b050f690b71a8819::boom::BOOM",
+          "symbol": "BOOM",
+          "amountHuman": "36281326581",
+          "amountBase": "36281326581"
+        },
+        {
+          "coinType": "0x3bf0aeb7b9698b18ec7937290a5701088fcd5d43ad11a2564b074d022a6d71ec::maya::MAYA",
+          "symbol": "MAYA",
+          "amountHuman": "10000",
+          "amountBase": "10000"
+        },
+        {
+          "coinType": "0x418879f4f7037e40e31d0887ec0a080e6659472bc2a8408a38e153741ea9d1e0::dola::DOLA",
+          "symbol": "DOLA",
+          "amountHuman": "177971955112",
+          "amountBase": "177971955112"
+        },
+        {
+          "coinType": "0x41d587e5336f1c86cad50d38a7136db99333bb9bda91cea4ba69115defeb1402::sui_usde::SUI_USDE",
+          "symbol": "suiUSDe",
+          "amountHuman": "0.026909",
+          "amountBase": "26909"
+        },
+        {
+          "coinType": "0x44f838219cf67b058f3b37907b655f226153c18e33dfcd0da559a844fea9b1c1::usdsui::USDSUI",
+          "symbol": "USDSUI",
+          "amountHuman": "0.002847",
+          "amountBase": "2847"
+        },
+        {
+          "coinType": "0x45d4b54c12cb501f38f93de278de38c8f638a9fcfbc923904c0466a327ce5fa8::suipump::SUIPUMP",
+          "symbol": "SUIPUMP",
+          "amountHuman": "13732511466244",
+          "amountBase": "13732511466244"
+        },
+        {
+          "coinType": "0x468b99a00a0b4e5188cef9a7f431d57025774e7749314400881345229fb65d5c::suiper::SUIPER",
+          "symbol": "SUIPER",
+          "amountHuman": "50000000000",
+          "amountBase": "50000000000"
+        },
+        {
+          "coinType": "0x4a2d3947831057dc859d272082900d7b06cf8b2b8ab4e456463f83e3a0e3d7d1::fartcoin::FARTCOIN",
+          "symbol": "FARTCOIN",
+          "amountHuman": "1000333680174",
+          "amountBase": "1000333680174"
+        },
+        {
+          "coinType": "0x4c981f3ff786cdb9e514da897ab8a953647dae2ace9679e8358eec1e3e8871ac::dmc::DMC",
+          "symbol": "DMC",
+          "amountHuman": "188.721179945",
+          "amountBase": "188721179945"
+        },
+        {
+          "coinType": "0x5145494a5f5100e645e4b0aa950fa6b68f614e8c59e17bc5ded3495123a79178::ns::NS",
+          "symbol": "NS",
+          "amountHuman": "9.241496",
+          "amountBase": "9241496"
+        },
+        {
+          "coinType": "0x55cfd500c29972fb684433d6bbc7e21142dca724784567b149340ae043f6d147::lens::LENS",
+          "symbol": "LENS",
+          "amountHuman": "7958539",
+          "amountBase": "7958539"
+        },
+        {
+          "coinType": "0x57e93adcecd97fc8b30fc6f124be185f292b648e324773d8fbe6650e8274790f::aida::AIDA",
+          "symbol": "AIDA",
+          "amountHuman": "1657174222",
+          "amountBase": "1657174222"
+        },
+        {
+          "coinType": "0x58448eb3b08e5305745a4f825a6577b67dcdf39d38279de753019b01576cc7ca::special_coin::SPECIAL_COIN",
+          "symbol": "SPECIAL_COIN",
+          "amountHuman": "1",
+          "amountBase": "1"
+        },
+        {
+          "coinType": "0x5d4b302506645c37ff133b98c4b50a5ae14841659738d6d733d59d0d217a93bf::coin::COIN",
+          "symbol": "wUSDC",
+          "amountHuman": "0.031241",
+          "amountBase": "31241"
+        },
+        {
+          "coinType": "0x6316456ff0a048154f81b89cc55291c89197ff6716dd6f0914cb73b335a15605::suigure::SUIGURE",
+          "symbol": "SUIGURE",
+          "amountHuman": "1000000",
+          "amountBase": "1000000"
+        },
+        {
+          "coinType": "0x63e89267aad1dcbd9fb84e7686db54bd128cb25ce4e9f1fda97fc716c4b73682::suipump::SUIPUMP",
+          "symbol": "SUIPUMP",
+          "amountHuman": "5374655984",
+          "amountBase": "5374655984"
+        },
+        {
+          "coinType": "0x66629328922d609cf15af779719e248ae0e63fe0b9d9739623f763b33a9c97da::esui::ESUI",
+          "symbol": "eSUI",
+          "amountHuman": "0.009955386",
+          "amountBase": "9955386"
+        },
+        {
+          "coinType": "0x68532559a19101b58757012207d82328e75fde7a696d20a59e8307c1a7f42ad7::egusdc::EGUSDC",
+          "symbol": "egUSDC",
+          "amountHuman": "0.00864",
+          "amountBase": "8640"
+        },
+        {
+          "coinType": "0x6cbf071cadfa1d0cc611d488f70fd89248d922de2b1e4dac39ce79d516f00c9f::blue::BLUE",
+          "symbol": "BLUE",
+          "amountHuman": "329855027000",
+          "amountBase": "329855027000"
+        },
+        {
+          "coinType": "0x7262fb2f7a3a14c888c438a3cd9b912469a58cf60f367352c46584262e8299aa::ika::IKA",
+          "symbol": "IKA",
+          "amountHuman": "71.789742932",
+          "amountBase": "71789742932"
+        },
+        {
+          "coinType": "0x74bb5f3ead1e9f12ce6d1cfd0b5fa0ba5766cf7439d64209d6bba7457dba2541::trumpsui::TRUMPSUI",
+          "symbol": "TRUMPSUI",
+          "amountHuman": "94022617818",
+          "amountBase": "94022617818"
+        },
+        {
+          "coinType": "0x77045f1b9f811a7a8fb9ebd085b5b0c55c5cb0d1520ff55f7037f89b5da9f5f1::TBTC::TBTC",
+          "symbol": "tBTC",
+          "amountHuman": "0.00000003",
+          "amountBase": "3"
+        },
+        {
+          "coinType": "0x7998588d7f966b0a4238f61f89fff471e56cdb6b61e49660b30d5d7bbeea926e::my_coin::MY_COIN",
+          "symbol": "MY_COIN",
+          "amountHuman": "1000000000",
+          "amountBase": "1000000000"
+        },
+        {
+          "coinType": "0x84a48fdaff057ea7d3dc28f698501254abcb3918e4b913bad720d77bce14e8f0::goat::GOAT",
+          "symbol": "GOAT",
+          "amountHuman": "21994365270399532",
+          "amountBase": "21994365270399532"
+        },
+        {
+          "coinType": "0x84dceae5f9c275970a6560ae3da6e23d75a9d7ecf70fefad5277594c1b9c9517::strategy::STRATEGY",
+          "symbol": "STRATEGY",
+          "amountHuman": "164499393704",
+          "amountBase": "164499393704"
+        },
+        {
+          "coinType": "0x876a4b7bce8aeaef60464c11f4026903e9afacab79b9b142686158aa86560b50::xbtc::XBTC",
+          "symbol": "xBTC",
+          "amountHuman": "0.00000754",
+          "amountBase": "754"
+        },
+        {
+          "coinType": "0x8993129d72e733985f7f1a00396cbd055bad6f817fee36576ce483c8bbb8b87b::sudeng::SUDENG",
+          "symbol": "SUDENG",
+          "amountHuman": "20875767509",
+          "amountBase": "20875767509"
+        },
+        {
+          "coinType": "0x94e7a8e71830d2b34b3edaa195dc24c45d142584f06fa257b73af753d766e690::celer_usdt_coin::CELER_USDT_COIN",
+          "symbol": "CELER_USDT_COIN",
+          "amountHuman": "457959",
+          "amountBase": "457959"
+        },
+        {
+          "coinType": "0x965c6cb391f2e240cea5f43a10de3495004c78c057d4c233159205c40c7e03e3::faith::FAITH",
+          "symbol": "FAITH",
+          "amountHuman": "79540758907704",
+          "amountBase": "79540758907704"
+        },
+        {
+          "coinType": "0x98d30fe2f75040265d59c3fdaa21fa94cf7446f6578ae1ddfd42990615470326::butthurtguy::BUTTHURTGUY",
+          "symbol": "BUTTHURTGUY",
+          "amountHuman": "69690000000000",
+          "amountBase": "69690000000000"
+        },
+        {
+          "coinType": "0x9d297676e7a4b771ab023291377b2adfaa4938fb9080b8d12430e4b108b836a9::xaum::XAUM",
+          "symbol": "XAUm",
+          "amountHuman": "0.000006353",
+          "amountBase": "6353"
+        },
+        {
+          "coinType": "0x9d470d0e20c00e35ad8af7c09c0aab7d3570381d3bd52073e9fa3f2b88c8e6d7::aixdg::AIXDG",
+          "symbol": "AIXDG",
+          "amountHuman": "67168006940",
+          "amountBase": "67168006940"
+        },
+        {
+          "coinType": "0x9d5ddbd962c19eb4b7aeb22f82e9b0925c066b7fbc5cc7254051b7b2ffd01f8d::odor::ODOR",
+          "symbol": "ODOR",
+          "amountHuman": "17552280393246",
+          "amountBase": "17552280393246"
+        },
+        {
+          "coinType": "0xaafb102dd0902f5055cadecd687fb5b71ca82ef0e0285d90afde828ec58ca96b::btc::BTC",
+          "symbol": "wBTC",
+          "amountHuman": "0.00001048",
+          "amountBase": "1048"
+        },
+        {
+          "coinType": "0xaaffd090b57fcdcf293f7e7ec59c119acc910eeb5fc4aadfb4185fa56b6a2cb5::suipump::SUIPUMP",
+          "symbol": "SUIPUMP",
+          "amountHuman": "10950294603254",
+          "amountBase": "10950294603254"
+        },
+        {
+          "coinType": "0xb45fcfcc2cc07ce0702cc2d229621e046c906ef14d9b25e8e4d25f6e8763fef7::send::SEND",
+          "symbol": "SEND",
+          "amountHuman": "1.052636",
+          "amountBase": "1052636"
+        },
+        {
+          "coinType": "0xb7844e289a8410e50fb3ca48d69eb9cf29e27d223ef90353fe1bd8e27ff8f3f8::coin::COIN",
+          "symbol": "SOL",
+          "amountHuman": "0.01094172",
+          "amountBase": "1094172"
+        },
+        {
+          "coinType": "0xbc732bc5f1e9a9f4bdf4c0672ee538dbf56c161afe04ff1de2176efabdf41f92::suai::SUAI",
+          "symbol": "SUAI",
+          "amountHuman": "570184733",
+          "amountBase": "570184733"
+        },
+        {
+          "coinType": "0xbd2301d12b96dd64b41134168931dd54742c0336bcf1752ed346a177ac00d1ed::SuiRewardsMe::SUIREWARDSME",
+          "symbol": "SUIREWARDSME",
+          "amountHuman": "14525567900000",
+          "amountBase": "14525567900000"
+        },
+        {
+          "coinType": "0xc060006111016b8a020ad5b33834984a437aaa7d3c74c18e09a95d48aceab08c::coin::COIN",
+          "symbol": "USDT",
+          "amountHuman": "0.58506",
+          "amountBase": "585060"
+        },
+        {
+          "coinType": "0xc2b2abf5f2ea3378b2e70d9161fe83d72873d0b9bfbb9e0fc01b702e89ee5a6e::rwa::RWA",
+          "symbol": "RWA",
+          "amountHuman": "8000000000",
+          "amountBase": "8000000000"
+        },
+        {
+          "coinType": "0xc466c28d87b3d5cd34f3d5c088751532d71a38d93a8aae4551dd56272cfb4355::manifest::MANIFEST",
+          "symbol": "MANIFEST",
+          "amountHuman": "2292579183939308",
+          "amountBase": "2292579183939308"
+        },
+        {
+          "coinType": "0xc5b61b1e1f7f88511c9c0c6f475f823c66cc4e2d39a49beb6777059710be8404::toilet::TOILET",
+          "symbol": "TOILET",
+          "amountHuman": "2372547295752",
+          "amountBase": "2372547295752"
+        },
+        {
+          "coinType": "0xd0e89b2af5e4910726fbcd8b8dd37bb79b29e5f83f7491bca830e94f7f226d29::eth::ETH",
+          "symbol": "suiETH",
+          "amountHuman": "0.00000374",
+          "amountBase": "374"
+        },
+        {
+          "coinType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+          "symbol": "stSUI",
+          "amountHuman": "0.065268281",
+          "amountBase": "65268281"
+        },
+        {
+          "coinType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+          "symbol": "USDC",
+          "amountHuman": "0.01553",
+          "amountBase": "15530"
+        },
+        {
+          "coinType": "0xdeeb7a4662eec9f2f3def03fb937a663dddaa2e215b8078a284d026b7946c270::deep::DEEP",
+          "symbol": "DEEP",
+          "amountHuman": "0.246576",
+          "amountBase": "246576"
+        },
+        {
+          "coinType": "0xe1b45a0e641b9955a20aa0ad1c1f4ad86aad8afb07296d4085e349a50e90bdca::blue::BLUE",
+          "symbol": "BLUE",
+          "amountHuman": "25.54557608",
+          "amountBase": "25545576080"
+        },
+        {
+          "coinType": "0xe4239cd951f6c53d9c41e25270d80d31f925ad1655e5ba5b543843d4a66975ee::SUIP::SUIP",
+          "symbol": "SUIP",
+          "amountHuman": "65718108961",
+          "amountBase": "65718108961"
+        },
+        {
+          "coinType": "0xea65bb5a79ff34ca83e2995f9ff6edd0887b08da9b45bf2e31f930d3efb82866::s::S",
+          "symbol": "S",
+          "amountHuman": "58344031533",
+          "amountBase": "58344031533"
+        },
+        {
+          "coinType": "0xf22da9a24ad027cccb5f2d496cbe91de953d363513db08a3a734d361c7c17503::LOFI::LOFI",
+          "symbol": "LOFI",
+          "amountHuman": "161240074423025",
+          "amountBase": "161240074423025"
+        },
+        {
+          "coinType": "0xf33bdc280faf4bd0411cac82173b5744b7a40e4b9abc0ad6f51a495c060faf77::culo::CULO",
+          "symbol": "CULO",
+          "amountHuman": "1",
+          "amountBase": "1"
+        },
+        {
+          "coinType": "0xfa7ac3951fdca92c5200d468d31a365eb03b2be9936fde615e69f0c1274ad3a0::BLUB::BLUB",
+          "symbol": "BLUB",
+          "amountHuman": "6900000",
+          "amountBase": "6900000"
+        },
+        {
+          "coinType": "0xfe3afec26c59e874f3c1d60b8203cb3852d2bb2aa415df9548b8d688e6683f93::alpha::ALPHA",
+          "symbol": "ALPHA",
+          "amountHuman": "0.036771798",
+          "amountBase": "36771798"
+        }
+      ]
+    }
+  },
+  "warnings": [],
+  "errors": [
+    {
+      "code": "E_UPSTREAM",
+      "message": "E_UPSTREAM: api.alphafi.xyz / api.alphalend.xyz gave no usable answer for vaultPositions",
+      "cause": "fetch failed"
+    }
+  ]
+}

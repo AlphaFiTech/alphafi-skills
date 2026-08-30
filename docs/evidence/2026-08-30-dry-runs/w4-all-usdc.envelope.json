@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "skill": "alphafi-alphalend",
+  "script": "repay.mjs",
+  "journey": "W4",
+  "network": "mainnet",
+  "mode": "dry-run",
+  "ok": false,
+  "exitCode": 5,
+  "sender": "0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474",
+  "params": {
+    "all": "true",
+    "amount": "9281.242593",
+    "amountBase": "9281242593",
+    "positionCapId": "0xa60dd8175ca7b1d4e5e5b496e9e717aabb13b3a34d86d93858e5cd4191dcbd7b",
+    "debt": "9271.970622"
+  },
+  "summary": {
+    "action": {
+      "journey": "W4",
+      "network": "mainnet",
+      "sender": "0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474",
+      "targets": {
+        "market": "USDC (6)"
+      },
+      "coin": {
+        "symbol": "USDC",
+        "coinType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+        "decimals": 6
+      },
+      "amountHuman": "9281.242593",
+      "amountBase": "9281242593"
+    },
+    "simulation": {
+      "success": false,
+      "error": "not simulated"
+    },
+    "balanceChanges": [],
+    "foreignChanges": [],
+    "sideEffects": [
+      {
+        "code": "REPAY_REFUND",
+        "text": "Any over-payment is refunded to your address balance."
+      },
+      {
+        "code": "ADDRESS_BALANCE_PROCEEDS",
+        "text": "Proceeds are credited to your address balance (`send_funds`), not as a new Coin object — check total balance, not coin objects."
+      }
+    ],
+    "guardrails": [
+      {
+        "name": "balance",
+        "phase": "preflight",
+        "severity": "abort",
+        "passed": false,
+        "message": "amount 9281.242593 USDC (9281242593 base units) exceeds balance 0.01553 USDC (15530 base units); shortfall 9281.227063 USDC (9281227063 base units)",
+        "observed": "9281.242593 USDC (9281242593 base units)",
+        "limit": "0.01553 USDC (15530 base units)"
+      },
+      {
+        "name": "hf_after",
+        "phase": "preflight",
+        "severity": "info",
+        "passed": true,
+        "message": "projected health factor 3.850226 (before 1.466294) vs --min-hf 1.2",
+        "observed": "3.850226",
+        "limit": "1.2"
+      }
+    ],
+    "nextStep": {
+      "execute": "node skills/alphafi-alphalend/scripts/repay.mjs --address 0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474 --symbol USDC --all --execute",
+      "emitTx": "node skills/alphafi-alphalend/scripts/repay.mjs --address 0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474 --symbol USDC --all --emit-tx"
+    },
+    "risk": {
+      "before": {
+        "hf": "1.466294",
+        "hfDisplay": "1.466294",
+        "noDebt": false,
+        "utilisation": "0.749708",
+        "headroomUsd": "5004.045973"
+      },
+      "after": {
+        "hf": "3.850226",
+        "hfDisplay": "3.850226",
+        "noDebt": false,
+        "utilisation": "0.285514",
+        "headroomUsd": "14284.614191"
+      },
+      "minHf": "1.2",
+      "belowThreshold": false,
+      "availableLiquidity": "5234682.685911"
+    }
+  },
+  "warnings": [],
+  "errors": [
+    {
+      "code": "E_GUARD_BALANCE",
+      "message": "E_GUARD_BALANCE: amount 9281.242593 USDC (9281242593 base units) exceeds balance 0.01553 USDC (15530 base units); shortfall 9281.227063 USDC (9281227063 base units)"
+    }
+  ]
+}

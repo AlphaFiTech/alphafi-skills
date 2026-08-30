@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "skill": "alphafi-alphalend",
+  "script": "repay.mjs",
+  "journey": "W4",
+  "network": "mainnet",
+  "mode": "dry-run",
+  "ok": false,
+  "exitCode": 5,
+  "sender": "0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474",
+  "params": {
+    "all": "true",
+    "amount": "5723.692775",
+    "amountBase": "5723692775",
+    "positionCapId": "0xa60dd8175ca7b1d4e5e5b496e9e717aabb13b3a34d86d93858e5cd4191dcbd7b",
+    "debt": "5717.9748"
+  },
+  "summary": {
+    "action": {
+      "journey": "W4",
+      "network": "mainnet",
+      "sender": "0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474",
+      "targets": {
+        "market": "suiUSDT (5)"
+      },
+      "coin": {
+        "symbol": "suiUSDT",
+        "coinType": "0x375f70cf2ae4c00bf37117d0c85a2c71545e6ee05c4a5c7d282cd66a4504b068::usdt::USDT",
+        "decimals": 6
+      },
+      "amountHuman": "5723.692775",
+      "amountBase": "5723692775"
+    },
+    "simulation": {
+      "success": false,
+      "error": "not simulated"
+    },
+    "balanceChanges": [],
+    "foreignChanges": [],
+    "sideEffects": [
+      {
+        "code": "REPAY_REFUND",
+        "text": "Any over-payment is refunded to your address balance."
+      },
+      {
+        "code": "ADDRESS_BALANCE_PROCEEDS",
+        "text": "Proceeds are credited to your address balance (`send_funds`), not as a new Coin object — check total balance, not coin objects."
+      }
+    ],
+    "guardrails": [
+      {
+        "name": "balance",
+        "phase": "preflight",
+        "severity": "abort",
+        "passed": false,
+        "message": "amount 5723.692775 suiUSDT (5723692775 base units) exceeds balance 0.114412 suiUSDT (114412 base units); shortfall 5723.578363 suiUSDT (5723578363 base units)",
+        "observed": "5723.692775 suiUSDT (5723692775 base units)",
+        "limit": "0.114412 suiUSDT (114412 base units)"
+      },
+      {
+        "name": "hf_after",
+        "phase": "preflight",
+        "severity": "info",
+        "passed": true,
+        "message": "projected health factor 2.372165 (before 1.466396) vs --min-hf 1.2",
+        "observed": "2.372165",
+        "limit": "1.2"
+      }
+    ],
+    "nextStep": {
+      "execute": "node skills/alphafi-alphalend/scripts/repay.mjs --address 0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474 --symbol suiUSDT --all --execute",
+      "emitTx": "node skills/alphafi-alphalend/scripts/repay.mjs --address 0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474 --symbol suiUSDT --all --emit-tx"
+    },
+    "risk": {
+      "before": {
+        "hf": "1.466396",
+        "hfDisplay": "1.466396",
+        "noDebt": false,
+        "utilisation": "0.749656",
+        "headroomUsd": "5005.483348"
+      },
+      "after": {
+        "hf": "2.372165",
+        "hfDisplay": "2.372165",
+        "noDebt": false,
+        "utilisation": "0.463413",
+        "headroomUsd": "10728.730934"
+      },
+      "minHf": "1.2",
+      "belowThreshold": false,
+      "availableLiquidity": "1134536.412977"
+    }
+  },
+  "warnings": [],
+  "errors": [
+    {
+      "code": "E_GUARD_BALANCE",
+      "message": "E_GUARD_BALANCE: amount 5723.692775 suiUSDT (5723692775 base units) exceeds balance 0.114412 suiUSDT (114412 base units); shortfall 5723.578363 suiUSDT (5723578363 base units)"
+    }
+  ]
+}

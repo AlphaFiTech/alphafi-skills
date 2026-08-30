@@ -1,0 +1,40 @@
+schemaVersion: 1
+skill: alphafi-stsui
+script: unstake.mjs
+journey: W9
+network: mainnet
+mode: dry-run
+ok: true
+exitCode: 0
+sender: 0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474
+params:
+  path: instant — SUI is returned in the same transaction; no ticket, no epoch wait, no ETA. The dry-run simulation is the only guard against an exhausted liquid reserve (not observable from the SDK): a Move abort here means the reserve cannot cover this redeem right now.
+  all: true
+  exchangeRate: 1.0371434307017875751
+  redeemFeeBps: 1
+  stsuiBalance: 0.065268281 stSUI (65268281 base units)
+  amount: 0.065268281
+  amountBase: 65268281
+summary:
+  1. Action: W9 on mainnet — sender 0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474; targets lst=stSUI (0x1adb…fd5f5); 0.065268281 stSUI (65268281 base units); coin stSUI (0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI, 9 decimals)
+  2. Simulation: success
+  3. Balance changes (sender):
+     - +0.058216974 SUI (58216974 base units)
+     - -0.065268281 stSUI (-65268281 base units)
+  4. Gas: net 0.009468824 SUI (9468824 base units) = computation 100000 + storage 936882400 − rebate 927513576 (non-refundable 9368824); budget 9558944 MIST (0.009558944 SUI; builder 9558944, margin 0 %); reference gas price 100 MIST; within --max-gas 0.1 SUI
+  6. Expected vs simulated: SUI expected 0.067685799615461063824, simulated 0.067685798, deviation 0.000239 bps (fee 1 bps, max 10 bps) — within tolerance; basis: SUI credited (net of gas) vs amount × exchangeRate × (1 − redeem_fee_bps / 10 000) at rate 1.0371434307017875751
+  7. Side effects:
+     - ADDRESS_BALANCE_PROCEEDS: Proceeds are credited to your address balance (`send_funds`), not as a new Coin object — check total balance, not coin objects.
+     Guardrails:
+     - ✓ balance (preflight, abort): amount 0.065268281 stSUI (65268281 base units) within stSUI balance 0.065268281 stSUI (65268281 base units)
+     - ✓ status (post-simulation, abort): simulation succeeded
+     - ✓ gas_cap (post-simulation, abort): gas budget 0.009558944 SUI (9558944 base units) within --max-gas 0.1 SUI
+     - ✓ outflow (post-simulation, abort): every sender debit is within its expected legs + tolerance (10 bps exact legs and gas budget, 10 bps derived legs)
+     - ✓ foreign_debit (post-simulation, abort): no address other than the sender is debited
+     - ✓ deviation (post-simulation, abort): SUI expected 0.067685799615461063824 vs simulated 0.067685798: deviation 0.000239 bps ≤ --max-deviation-bps 10 (basis: SUI credited (net of gas) vs amount × exchangeRate × (1 − redeem_fee_bps / 10 000) at rate 1.0371434307017875751)
+  8. Next step:
+     execute: node skills/alphafi-stsui/scripts/unstake.mjs --address 0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474 --all --quiet --execute
+     emit-tx: node skills/alphafi-stsui/scripts/unstake.mjs --address 0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474 --all --quiet --emit-tx
+warnings:
+  - W_SDK_BALANCE_ROW_MISSING: stsui-sdk getBalances returned no stSUI row but gRPC getBalance reports 65268281 base units; the gRPC total is used (the SDK's balance query does not match the current Sui GraphQL schema)
+errors: (none)

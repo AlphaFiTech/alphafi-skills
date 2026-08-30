@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "skill": "alphafi-alphalend",
+  "script": "health.mjs",
+  "journey": "R3",
+  "network": "mainnet",
+  "mode": "read",
+  "ok": true,
+  "exitCode": 0,
+  "sender": "0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474",
+  "sections": {
+    "health": {
+      "status": "ok",
+      "positionCaps": {
+        "used": "0xa60dd8175ca7b1d4e5e5b496e9e717aabb13b3a34d86d93858e5cd4191dcbd7b",
+        "others": []
+      },
+      "report": {
+        "hf": "1.467735",
+        "hfDisplay": "1.467735",
+        "noDebt": false,
+        "utilisation": "0.748975",
+        "headroomUsd": "5023.641503"
+      },
+      "markets": [
+        {
+          "marketId": "15",
+          "ltvPct": "30",
+          "liquidationThresholdPct": "85",
+          "borrowWeight": "1.25",
+          "priceUsd": "0.00193145"
+        },
+        {
+          "marketId": "14",
+          "ltvPct": "80",
+          "liquidationThresholdPct": "85",
+          "borrowWeight": "1",
+          "priceUsd": "78651.18234335"
+        },
+        {
+          "marketId": "29",
+          "ltvPct": "70",
+          "liquidationThresholdPct": "85",
+          "borrowWeight": "1",
+          "priceUsd": "78651.18234335"
+        },
+        {
+          "marketId": "1",
+          "ltvPct": "85",
+          "liquidationThresholdPct": "90",
+          "borrowWeight": "1",
+          "priceUsd": "0.74470779"
+        },
+        {
+          "marketId": "11",
+          "ltvPct": "80",
+          "liquidationThresholdPct": "85",
+          "borrowWeight": "1",
+          "priceUsd": "0.01415584"
+        },
+        {
+          "marketId": "2",
+          "ltvPct": "85",
+          "liquidationThresholdPct": "90",
+          "borrowWeight": "1",
+          "priceUsd": "0.77253589"
+        },
+        {
+          "marketId": "6",
+          "ltvPct": "85",
+          "liquidationThresholdPct": "90",
+          "borrowWeight": "1",
+          "priceUsd": "0.99992842"
+        },
+        {
+          "marketId": "5",
+          "ltvPct": "85",
+          "liquidationThresholdPct": "90",
+          "borrowWeight": "1",
+          "priceUsd": "0.99993103"
+        }
+      ]
+    }
+  },
+  "warnings": [],
+  "errors": []
+}

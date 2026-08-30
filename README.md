@@ -188,16 +188,17 @@ codes live in `skills/alphafi-sui-setup/SKILL.md` and its
 
 ## Support matrix
 
-Filled by the release-evidence procedure; until then every row is
-documented, not verified.
+Filled by the release-evidence procedure (`docs/evidence/2026-08-30-portability.md`,
+Claude Code CLI 2.1.251); rows not exercised locally stay documented, not
+verified.
 
-| Harness / path                           | Status                  | Notes                                                                    |
-| ---------------------------------------- | ----------------------- | ------------------------------------------------------------------------ |
-| Claude Code — symlinked `.claude/skills` | documented-not-verified | primary recipe; symlinks followed, verified on the research prototype    |
-| Claude Code — plugin marketplace         | documented-not-verified | versioned cache dir; `npm install` inside it is mandatory                |
-| opencode — `.claude/skills` symlink      | documented-not-verified | also `.opencode/skills/`, `.agents/skills/`                              |
-| Kilo — `.claude/skills` symlink          | documented-not-verified | also `.kilo/skills/`, `.agents/skills/`; `npx skills add` copies         |
-| Mysten-partner deploy agent              | documented-not-verified | unknown harness; the primary recipe and host list are the stated default |
+| Harness / path                           | Status                  | Notes                                                                                                                                                                                                        |
+| ---------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Claude Code — symlinked `.claude/skills` | verified                | primary recipe; symlinks followed, the four skills list as `alphafi-<x>`                                                                                                                                     |
+| Claude Code — plugin marketplace         | verified                | versioned cache dir `…/alphafi-skills/<version>/`, skills list as `alphafi-skills:alphafi-<x>`; 2.1.251 installed `node_modules` itself — run `npm install` there anyway (idempotent; older versions do not) |
+| opencode — `.claude/skills` symlink      | documented-not-verified | also `.opencode/skills/`, `.agents/skills/`; CLI not installed on the evidence machine                                                                                                                       |
+| Kilo — `.claude/skills` symlink          | documented-not-verified | also `.kilo/skills/`, `.agents/skills/`; `npx skills add` copies; CLI not installed on the evidence machine                                                                                                  |
+| Mysten-partner deploy agent              | documented-not-verified | unknown harness; the primary recipe and host list are the stated default                                                                                                                                     |
 
 ## Known dependency issues
 

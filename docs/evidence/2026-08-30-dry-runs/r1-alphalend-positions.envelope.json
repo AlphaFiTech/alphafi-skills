@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "skill": "alphafi-alphalend",
+  "script": "positions.mjs",
+  "journey": "R1",
+  "network": "mainnet",
+  "mode": "read",
+  "ok": true,
+  "exitCode": 0,
+  "sender": "0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474",
+  "sections": {
+    "positions": {
+      "status": "ok",
+      "positionCaps": {
+        "used": "0xa60dd8175ca7b1d4e5e5b496e9e717aabb13b3a34d86d93858e5cd4191dcbd7b",
+        "others": []
+      },
+      "items": [
+        {
+          "marketId": "15",
+          "symbol": "IKA",
+          "coinType": "0x7262fb2f7a3a14c888c438a3cd9b912469a58cf60f367352c46584262e8299aa::ika::IKA",
+          "side": "supplied",
+          "amountHuman": "316.5364186299630044",
+          "amountBase": "316536418630",
+          "usdValue": "0.6113900925837735429986"
+        },
+        {
+          "marketId": "14",
+          "symbol": "tBTC",
+          "coinType": "0x77045f1b9f811a7a8fb9ebd085b5b0c55c5cb0d1520ff55f7037f89b5da9f5f1::TBTC::TBTC",
+          "side": "supplied",
+          "amountHuman": "0.15777347458475818635",
+          "amountBase": "15777347",
+          "usdValue": "12409.507851272469072636831706446"
+        },
+        {
+          "marketId": "29",
+          "symbol": "WBTC",
+          "coinType": "0x0041f9f9344cac094454cd574e333c4fdb132d7bcc9379bcd4aab485b2a63942::wbtc::WBTC",
+          "side": "supplied",
+          "amountHuman": "0.089236205552964138874",
+          "amountBase": "8923621",
+          "usdValue": "7018.78054179743170161079548568104"
+        },
+        {
+          "marketId": "1",
+          "symbol": "SUI",
+          "coinType": "0x2::sui::SUI",
+          "side": "supplied",
+          "amountHuman": "3955.6663530967404843",
+          "amountBase": "3955666353097",
+          "usdValue": "2947.972335314395729048242429"
+        },
+        {
+          "marketId": "11",
+          "symbol": "DEEP",
+          "coinType": "0xdeeb7a4662eec9f2f3def03fb937a663dddaa2e215b8078a284d026b7946c270::deep::DEEP",
+          "side": "supplied",
+          "amountHuman": "224919.60121315313285",
+          "amountBase": "224919601213",
+          "usdValue": "3184.758090161690310714889"
+        },
+        {
+          "marketId": "2",
+          "symbol": "stSUI",
+          "coinType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+          "side": "supplied",
+          "amountHuman": "184.29869236056818384",
+          "amountBase": "184298692361",
+          "usdValue": "142.428019882124586607937472"
+        },
+        {
+          "marketId": "6",
+          "symbol": "USDC",
+          "coinType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+          "side": "borrowed",
+          "amountHuman": "9271.963777",
+          "amountBase": "9271963777",
+          "usdValue": "9271.36211927051047"
+        },
+        {
+          "marketId": "5",
+          "symbol": "suiUSDT",
+          "coinType": "0x375f70cf2ae4c00bf37117d0c85a2c71545e6ee05c4a5c7d282cd66a4504b068::usdt::USDT",
+          "side": "borrowed",
+          "amountHuman": "5717.969209",
+          "amountBase": "5717969209",
+          "usdValue": "5717.597541001415"
+        }
+      ],
+      "totals": {
+        "netWorth": "10715.097770873647826",
+        "totalSuppliedUsd": "25704.057431145573296",
+        "totalBorrowedUsd": "14988.95966027192547",
+        "rewardsToClaimUsd": "2.8459820821979405",
+        "rewardsToClaim": [
+          {
+            "coinType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+            "rewardAmount": "2.185650005"
+          },
+          {
+            "coinType": "0xdeeb7a4662eec9f2f3def03fb937a663dddaa2e215b8078a284d026b7946c270::deep::DEEP",
+            "rewardAmount": "81.700503"
+          },
+          {
+            "coinType": "0x7262fb2f7a3a14c888c438a3cd9b912469a58cf60f367352c46584262e8299aa::ika::IKA",
+            "rewardAmount": "0.024133091"
+          }
+        ]
+      }
+    }
+  },
+  "warnings": [],
+  "errors": []
+}

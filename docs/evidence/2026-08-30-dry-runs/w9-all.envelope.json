@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "skill": "alphafi-stsui",
+  "script": "unstake.mjs",
+  "journey": "W9",
+  "network": "mainnet",
+  "mode": "dry-run",
+  "ok": true,
+  "exitCode": 0,
+  "sender": "0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474",
+  "params": {
+    "path": "instant — SUI is returned in the same transaction; no ticket, no epoch wait, no ETA. The dry-run simulation is the only guard against an exhausted liquid reserve (not observable from the SDK): a Move abort here means the reserve cannot cover this redeem right now.",
+    "all": "true",
+    "exchangeRate": "1.0371434304451596109",
+    "redeemFeeBps": "1",
+    "stsuiBalance": "0.065268281 stSUI (65268281 base units)",
+    "amount": "0.065268281",
+    "amountBase": "65268281"
+  },
+  "summary": {
+    "action": {
+      "journey": "W9",
+      "network": "mainnet",
+      "sender": "0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474",
+      "targets": {
+        "lst": "stSUI (0x1adb…fd5f5)"
+      },
+      "coin": {
+        "symbol": "stSUI",
+        "coinType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+        "decimals": 9
+      },
+      "amountHuman": "0.065268281",
+      "amountBase": "65268281"
+    },
+    "simulation": {
+      "success": true
+    },
+    "balanceChanges": [
+      {
+        "address": "0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474",
+        "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+        "symbol": "SUI",
+        "decimals": 9,
+        "amountBase": "58216974",
+        "amountHuman": "0.058216974",
+        "isSender": true
+      },
+      {
+        "address": "0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474",
+        "coinType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+        "symbol": "stSUI",
+        "decimals": 9,
+        "amountBase": "-65268281",
+        "amountHuman": "-0.065268281",
+        "isSender": true
+      }
+    ],
+    "foreignChanges": [],
+    "gas": {
+      "referenceGasPrice": "100",
+      "gasUsed": {
+        "computationCost": "100000",
+        "storageCost": "936882400",
+        "storageRebate": "927513576",
+        "nonRefundableStorageFee": "9368824"
+      },
+      "netGasMist": "9468824",
+      "netGasSui": "0.009468824",
+      "gasBudgetBuilder": "9558944",
+      "gasBudget": "9558944",
+      "gasMargin": 0,
+      "maxGasSui": "0.1",
+      "withinCap": true
+    },
+    "sideEffects": [
+      {
+        "code": "ADDRESS_BALANCE_PROCEEDS",
+        "text": "Proceeds are credited to your address balance (`send_funds`), not as a new Coin object — check total balance, not coin objects."
+      }
+    ],
+    "guardrails": [
+      {
+        "name": "balance",
+        "phase": "preflight",
+        "severity": "abort",
+        "passed": true,
+        "message": "amount 0.065268281 stSUI (65268281 base units) within stSUI balance 0.065268281 stSUI (65268281 base units)",
+        "observed": "0.065268281 stSUI (65268281 base units)",
+        "limit": "0.065268281 stSUI (65268281 base units)"
+      },
+      {
+        "name": "status",
+        "phase": "post-simulation",
+        "severity": "abort",
+        "passed": true,
+        "message": "simulation succeeded"
+      },
+      {
+        "name": "gas_cap",
+        "phase": "post-simulation",
+        "severity": "abort",
+        "passed": true,
+        "message": "gas budget 0.009558944 SUI (9558944 base units) within --max-gas 0.1 SUI",
+        "observed": "0.009558944 SUI",
+        "limit": "0.1 SUI"
+      },
+      {
+        "name": "outflow",
+        "phase": "post-simulation",
+        "severity": "abort",
+        "passed": true,
+        "message": "every sender debit is within its expected legs + tolerance (10 bps exact legs and gas budget, 10 bps derived legs)",
+        "observed": "0.065268281 stSUI (65268281 base units)",
+        "limit": "0.06533355 stSUI (65333550 base units)"
+      },
+      {
+        "name": "foreign_debit",
+        "phase": "post-simulation",
+        "severity": "abort",
+        "passed": true,
+        "message": "no address other than the sender is debited"
+      },
+      {
+        "name": "deviation",
+        "phase": "post-simulation",
+        "severity": "abort",
+        "passed": true,
+        "message": "SUI expected 0.067685799598713072711 vs simulated 0.067685798: deviation 0.000236 bps ≤ --max-deviation-bps 10 (basis: SUI credited (net of gas) vs amount × exchangeRate × (1 − redeem_fee_bps / 10 000) at rate 1.0371434304451596109)",
+        "observed": "0.000236 bps",
+        "limit": "10 bps"
+      }
+    ],
+    "nextStep": {
+      "execute": "node skills/alphafi-stsui/scripts/unstake.mjs --address 0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474 --all --execute",
+      "emitTx": "node skills/alphafi-stsui/scripts/unstake.mjs --address 0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474 --all --emit-tx"
+    },
+    "expectedVsSimulated": {
+      "coinType": "0x2::sui::SUI",
+      "symbol": "SUI",
+      "expectedHuman": "0.067685799598713072711",
+      "simulatedHuman": "0.067685798",
+      "deviationBps": "0.000236",
+      "feeBps": "1",
+      "maxDeviationBps": 10,
+      "passed": true,
+      "basis": "SUI credited (net of gas) vs amount × exchangeRate × (1 − redeem_fee_bps / 10 000) at rate 1.0371434304451596109"
+    }
+  },
+  "warnings": [
+    "W_SDK_BALANCE_ROW_MISSING: stsui-sdk getBalances returned no stSUI row but gRPC getBalance reports 65268281 base units; the gRPC total is used (the SDK's balance query does not match the current Sui GraphQL schema)"
+  ],
+  "errors": []
+}

@@ -16,11 +16,11 @@
     "test": "node --test \"test/unit/**/*.test.mjs\"",
     "test:integration": "node --test \"test/integration/**/*.test.mjs\"",
     "lint": "eslint . && prettier --check . && tsc --noEmit",
-    "validate:skills": "node -e \"console.log('validate:skills: not yet implemented')\"",
-    "validate:plugin": "node -e \"console.log('validate:plugin: not yet implemented')\"",
-    "check:frontmatter": "node -e \"console.log('check:frontmatter: not yet implemented')\"",
-    "check:skill-size": "node -e \"console.log('check:skill-size: not yet implemented')\"",
-    "check:sdk-map": "node -e \"console.log('check:sdk-map: not yet implemented')\""
+    "validate:skills": "node test/checks/validate-skills.mjs",
+    "validate:plugin": "node test/checks/validate-plugin.mjs",
+    "check:frontmatter": "node test/checks/frontmatter.mjs",
+    "check:skill-size": "node test/checks/skill-size.mjs",
+    "check:sdk-map": "node test/checks/sdk-map.mjs"
   },
   "dependencies": {
     "@alphafi/alphafi-sdk": "2.2.0",

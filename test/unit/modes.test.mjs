@@ -236,6 +236,8 @@ function makeJourney(tx, extra = {}) {
     async build() {
       return tx;
     },
+    // The synthetic journey always spends the 0.01 SUI leg the fixtures debit.
+    expectedDebits: () => ({ [SUI]: "10000000" }),
     sideEffects: () => [
       {
         code: "SUI_FROM_GAS_COIN",
@@ -393,6 +395,9 @@ test("dry-run summary: DryRunSummary fields, GasReport from the builder budget, 
   const r = await runWriteScript(["--json", "--address", SENDER, "--amount", "0.01"], {
     journey: makeJourney(tx),
     simulation: await loadFixture("simulation-foreign-debit.json"),
+    // The fixture carries a foreign debit; the safety layer's evaluator
+    // (guardrails.test.mjs) refuses it — here only the summary shape is under test.
+    deps: { guardrails: { postSimulation: () => [] } },
   });
   assert.equal(r.exitCode, 0);
   const s = r.envelope.summary;

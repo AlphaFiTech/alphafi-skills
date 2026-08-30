@@ -25,6 +25,7 @@ import {
   SUI_TYPE,
   validateSimulationResult,
 } from "./gas.mjs";
+import { evaluatePostSimulation, evaluatePreflight } from "./guardrails.mjs";
 import { ScriptError, applyError, causeText, progress, redact, usageError } from "./output.mjs";
 import { formatAmount, parseHumanAmount, toHuman } from "./units.mjs";
 
@@ -41,6 +42,10 @@ import { formatAmount, parseHumanAmount, toHuman } from "./units.mjs";
  * @typedef {{ name: string, phase: "preflight" | "post-simulation", severity: "abort" | "warn" | "info",
  *   passed: boolean, message: string, observed?: string, limit?: string }} GuardrailResult
  * @typedef {{ code: string, text: string }} SideEffect
+ * @typedef {import("./guardrails.mjs").ExpectedDebit} ExpectedDebit
+ * @typedef {import("./guardrails.mjs").ExpectedOutcome} ExpectedOutcome
+ * @typedef {import("./guardrails.mjs").ExpectedVsSimulated} ExpectedVsSimulated
+ * @typedef {import("./guardrails.mjs").RiskProjection} RiskProjection
  * @typedef {{ symbol: string, coinType: string, decimals: number }} CoinInfo
  * @typedef {{
  *   action: { journey: string, network: string, sender: string, targets: Record<string, string>,
@@ -48,7 +53,7 @@ import { formatAmount, parseHumanAmount, toHuman } from "./units.mjs";
  *   simulation: { success: boolean, error?: string },
  *   balanceChanges: BalanceChange[], foreignChanges: BalanceChange[],
  *   gas: GasReport,
- *   risk?: unknown, expectedVsSimulated?: unknown,
+ *   risk?: RiskProjection, expectedVsSimulated?: ExpectedVsSimulated,
  *   sideEffects: SideEffect[],
  *   guardrails: GuardrailResult[],
  *   nextStep: { execute: string, emitTx: string, emitPath?: string, recipe?: string },
@@ -69,11 +74,12 @@ import { formatAmount, parseHumanAmount, toHuman } from "./units.mjs";
  *   coins?: Record<string, { symbol: string, decimals: number }>, // metadata for balance changes
  *   preflight?: (rt: WriteRuntime) => Promise<{ guardrails?: GuardrailResult[], warnings?: string[], data?: unknown } | void>,
  *   build: (rt: WriteRuntime) => Promise<TransactionLike>,
- *   expectedDebits?: (rt: WriteRuntime) => Record<string, string>, // SPEC-ASK-003 §D4 (Chunk 2)
- *   expected?: (rt: WriteRuntime) => unknown,                      // SPEC-ASK-003 §D9 (Chunk 2)
- *   risk?: (rt: WriteRuntime) => unknown,                          // SPEC-ASK-003 §D6 (Chunk 2)
+ *   expectedDebits?: (rt: WriteRuntime) => Record<string, ExpectedDebit>, // SPEC-ASK-003 §D4: every leg the journey spends, by coin type ({} = gas only); `{ base, derived: true }` marks the derived LP leg
+ *   expected?: (rt: WriteRuntime) => ExpectedOutcome | undefined,   // SPEC-ASK-003 §D9 (W6–W9): the outcome coin, expected base amount, direction, fee bps, basis
+ *   maxDeviationBps?: number,                                      // journey default for --max-deviation-bps (W8/W9 10, W6/W7 100)
+ *   risk?: (rt: WriteRuntime) => Promise<RiskProjection | undefined> | RiskProjection | undefined, // SPEC-ASK-003 §D6 (W2/W3/W4), evaluated pre-flight
  *   sideEffects?: (rt: WriteRuntime) => SideEffect[],
- *   afterExecute?: (rt: WriteRuntime) => Promise<void>,            // SPEC-ASK-002 §D9 (Chunk 2)
+ *   afterExecute?: (rt: WriteRuntime) => Promise<void>,            // SPEC-ASK-002 §D9 (vaults: clearUserCaches)
  * }} JourneySpec
  *
  * @typedef {{
@@ -88,6 +94,8 @@ import { formatAmount, parseHumanAmount, toHuman } from "./units.mjs";
  *   referenceGasPrice?: string,
  *   simulation?: SimulationResult,
  *   guardrails: GuardrailResult[],
+ *   risk?: RiskProjection,                       // set by the pre-flight evaluator from journey.risk
+ *   expectedVsSimulated?: ExpectedVsSimulated,   // set by the post-simulation deviation check
  *   summary?: DryRunSummary,
  * }} WriteRuntime
  *
@@ -105,6 +113,12 @@ import { formatAmount, parseHumanAmount, toHuman } from "./units.mjs";
  */
 
 export const SIMULATE_INCLUDE = Object.freeze({ effects: true, balanceChanges: true });
+
+/** The safety layer's evaluators, used unless `deps.guardrails` overrides them. */
+const DEFAULT_GUARDRAILS = Object.freeze({
+  preflight: evaluatePreflight,
+  postSimulation: evaluatePostSimulation,
+});
 
 /**
  * Run a write journey through the numbered stages. Records errors on the
@@ -140,7 +154,8 @@ export async function runWrite(journey, flags, env, deps) {
     if (pre?.warnings) envelope.warnings.push(...pre.warnings);
     rt.preflightData = pre?.data;
     rt.guardrails.push(...(pre?.guardrails ?? []));
-    if (deps.guardrails?.preflight) rt.guardrails.push(...(await deps.guardrails.preflight(rt)));
+    const evaluators = deps.guardrails ?? DEFAULT_GUARDRAILS;
+    if (evaluators.preflight) rt.guardrails.push(...(await evaluators.preflight(rt)));
     if (recordAborts(rt)) return finish(rt, deps);
 
     // Stage 2 — build; the sender is set before any build or simulate.
@@ -162,8 +177,7 @@ export async function runWrite(journey, flags, env, deps) {
 
     // Stage 4 — post-simulation guardrails: status, gas cap, injected evaluator.
     rt.guardrails.push(statusGuardrail(rt.simulation), gasCapGuardrail(rt.simulation.gas));
-    if (deps.guardrails?.postSimulation)
-      rt.guardrails.push(...(await deps.guardrails.postSimulation(rt)));
+    if (evaluators.postSimulation) rt.guardrails.push(...(await evaluators.postSimulation(rt)));
     if (recordAborts(rt)) return finish(rt, deps);
 
     // Stage 5 — summary; Stage 6 — mode dispatch.

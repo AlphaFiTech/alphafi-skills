@@ -1,0 +1,33 @@
+{
+  "note": "two supplied + one borrowed; USD sums hand-set: LT 1500, BLU 1000, SBL 1300 (HF 1.5)",
+  "caps": [
+    "0xc1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+  ],
+  "portfolio": {
+    "positionId": "0x0202020202020202020202020202020202020202020202020202020202020202",
+    "netWorth": "1400",
+    "dailyEarnings": "0.1",
+    "netApr": "1.5",
+    "safeBorrowLimit": "1300",
+    "borrowLimitUsed": "1000",
+    "liquidationThreshold": "1500",
+    "totalSuppliedUsd": "2400",
+    "aggregatedSupplyApr": "2",
+    "totalBorrowedUsd": "1000",
+    "aggregatedBorrowApr": "4",
+    "suppliedAmounts": {
+      "1": "500",
+      "6": "700"
+    },
+    "borrowedAmounts": {
+      "5": "1000"
+    },
+    "rewardsToClaimUsd": "0.25",
+    "rewardsToClaim": [
+      {
+        "coinType": "0x2::sui::SUI",
+        "rewardAmount": "0.05"
+      }
+    ]
+  }
+}

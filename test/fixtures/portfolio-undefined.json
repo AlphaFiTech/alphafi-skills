@@ -1,0 +1,7 @@
+{
+  "note": "one cap but the SDK swallowed a failure: getUserPortfolioFromPositionCapId returned undefined",
+  "caps": [
+    "0xc1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+  ],
+  "portfolio": null
+}

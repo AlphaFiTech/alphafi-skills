@@ -200,3 +200,222 @@ test("markets_fields: getAllMarkets undefined (api.alphalend.xyz down) ⇒ statu
   assert.equal(thrown.exitCode, 4);
   assert.match(thrown.envelope.sections.markets.cause, /Failed to initialize market data/);
 });
+
+// ---------------------------------------------------------------------------
+// V004-2 positions_sections, V004-3 health_derivation (T29; REQ-ASK-020, 022,
+// 025, 035, 048)
+// ---------------------------------------------------------------------------
+import * as positions from "../../skills/alphafi-alphalend/scripts/positions.mjs";
+import * as health from "../../skills/alphafi-alphalend/scripts/health.mjs";
+import {
+  CAP_FOREIGN,
+  CAP_NEW,
+  CAP_OLD,
+  SENDER,
+  loadPortfolioFixture,
+} from "./alphalend-harness.mjs";
+
+/** SDK stub results for a portfolio fixture over the markets fixture. */
+async function positionSdk(/** @type {string} */ name) {
+  const fx = await loadMarketsFixture();
+  const pf = await loadPortfolioFixture(name);
+  /** @type {any[]} */
+  const portfolioArgs = [];
+  return {
+    fx,
+    pf,
+    portfolioArgs,
+    caps: pf.caps,
+    sdk: {
+      getAllMarkets: fx.markets,
+      fetchCoinMetadataMap: fx.coinMetadataMap,
+      getUserPortfolioFromPositionCapId: (/** @type {string} */ capId) => {
+        portfolioArgs.push(capId);
+        return pf.portfolio;
+      },
+    },
+  };
+}
+
+test("positions_sections: two-cap fixture ⇒ positionCaps.used is the oldest, others has one, the '2 position caps found' line prints; rows and totals in human units; getAllMarkets({ useCache: false }) (REQ-ASK-020, 035, 048)", async () => {
+  const s = await positionSdk("two-cap");
+  const r = await runAlphalendScript(positions, ["--json", "--address", SENDER], {
+    sdk: s.sdk,
+    caps: s.caps,
+  });
+  assert.equal(r.exitCode, 0, r.stdout);
+  const sec = r.envelope.sections.positions;
+  assert.equal(sec.status, "ok");
+  assert.deepEqual(sec.positionCaps, { used: CAP_OLD, others: [CAP_NEW] });
+  assert.deepEqual(s.portfolioArgs, [CAP_OLD]);
+  assert.deepEqual(
+    r.capCalls.map((c) => c.args[0]),
+    [SENDER],
+  );
+  assert.equal(sec.items.length, 2);
+  const supplied = sec.items.find((/** @type {any} */ i) => i.side === "supplied");
+  assert.deepEqual(supplied, {
+    marketId: "1",
+    symbol: "SUI",
+    coinType: "0x2::sui::SUI",
+    side: "supplied",
+    amountHuman: "100",
+    amountBase: "100000000000",
+    usdValue: supplied.usdValue,
+  });
+  assert.match(supplied.usdValue, /^\d+(\.\d+)?$/);
+  const borrowed = sec.items.find((/** @type {any} */ i) => i.side === "borrowed");
+  assert.equal(borrowed.marketId, "6");
+  assert.equal(borrowed.symbol, "USDC");
+  assert.equal(borrowed.amountBase, "50000000");
+  assert.deepEqual(Object.keys(sec.totals), [
+    "netWorth",
+    "totalSuppliedUsd",
+    "totalBorrowedUsd",
+    "rewardsToClaimUsd",
+    "rewardsToClaim",
+  ]);
+  assert.equal(sec.totals.netWorth, "290");
+  assert.equal(sec.totals.rewardsToClaim[0].rewardAmount, "10");
+  // The multi-cap line is surfaced in JSON (warnings) and in the human output.
+  assert.ok(
+    r.envelope.warnings.some((/** @type {string} */ w) =>
+      w.includes(`2 position caps found, using ${CAP_OLD}`),
+    ),
+    JSON.stringify(r.envelope.warnings),
+  );
+  const call = r.sdkCalls.find((c) => c.method === "getAllMarkets");
+  assert.deepEqual(call?.args[0], { useCache: false });
+  const human = await runAlphalendScript(positions, ["--address", SENDER], {
+    sdk: s.sdk,
+    caps: s.caps,
+  });
+  assert.equal(human.exitCode, 0);
+  assert.ok(human.stdout.includes(`2 position caps found, using ${CAP_OLD}`), human.stdout);
+  assert.match(human.stdout, /positions: ok/);
+});
+
+test("positions_sections: --position-cap-id selects the other cap (fresh portfolio for that cap); a cap the address does not own ⇒ exit 2 before any portfolio read (REQ-ASK-035)", async () => {
+  const s = await positionSdk("two-cap");
+  const r = await runAlphalendScript(
+    positions,
+    ["--json", "--address", SENDER, "--position-cap-id", CAP_NEW],
+    { sdk: s.sdk, caps: s.caps },
+  );
+  assert.equal(r.exitCode, 0, r.stdout);
+  assert.deepEqual(r.envelope.sections.positions.positionCaps, {
+    used: CAP_NEW,
+    others: [CAP_OLD],
+  });
+  assert.deepEqual(s.portfolioArgs, [CAP_NEW]);
+  assert.equal(
+    r.envelope.warnings.some((/** @type {string} */ w) => w.includes("position caps found")),
+    false,
+    "an explicit cap needs no multi-cap line",
+  );
+  const s2 = await positionSdk("two-cap");
+  const bad = await runAlphalendScript(
+    positions,
+    ["--json", "--address", SENDER, "--position-cap-id", CAP_FOREIGN],
+    { sdk: s2.sdk, caps: s2.caps },
+  );
+  assert.equal(bad.exitCode, 2);
+  assert.equal(bad.envelope.errors[0].code, "E_USAGE");
+  assert.match(bad.envelope.errors[0].message, /not one of the PositionCaps/);
+  assert.deepEqual(s2.portfolioArgs, []);
+});
+
+test("positions_sections: empty fixture ⇒ status empty, exit 0 (never an error); undefined fixture ⇒ status unknown naming api.alphalend.xyz, exit 4; no --address ⇒ exit 2 (REQ-ASK-020, 025)", async () => {
+  const empty = await positionSdk("empty");
+  const e = await runAlphalendScript(positions, ["--json", "--address", SENDER], {
+    sdk: empty.sdk,
+    caps: empty.caps,
+  });
+  assert.equal(e.exitCode, 0, e.stdout);
+  assert.deepEqual(e.envelope.sections.positions, { status: "empty", items: [] });
+  assert.deepEqual(e.envelope.errors, []);
+  const undef = await positionSdk("undefined");
+  const u = await runAlphalendScript(positions, ["--json", "--address", SENDER], {
+    sdk: undef.sdk,
+    caps: undef.caps,
+  });
+  assert.equal(u.exitCode, 4);
+  assert.equal(u.envelope.sections.positions.status, "unknown");
+  assert.match(u.envelope.sections.positions.cause, /api\.alphalend\.xyz/);
+  assert.equal(u.envelope.errors[0].code, "E_UPSTREAM");
+  // The cap list itself failing upstream is unknown too, never empty.
+  const capsDown = await runAlphalendScript(positions, ["--json", "--address", SENDER], {
+    sdk: undef.sdk,
+    caps: new Error("GraphQL fetch failed"),
+  });
+  assert.equal(capsDown.exitCode, 4);
+  assert.equal(capsDown.envelope.sections.positions.status, "unknown");
+  const noAddr = await runAlphalendScript(positions, ["--json"], { sdk: undef.sdk, caps: [] });
+  assert.equal(noAddr.exitCode, 2);
+  assert.match(noAddr.envelope.errors[0].message, /--address|SUI_ADDRESS/);
+  // --help constructs nothing.
+  const help = await runAlphalendScript(positions, ["--help"], {});
+  assert.equal(help.exitCode, 0);
+  assert.equal(help.constructed, 0);
+  assert.match(help.stdout, /--position-cap-id/);
+});
+
+test("health_derivation: borrow fixture prints HF / utilisation / headroom with a MarketRisk row per touched market; supply-only prints '∞ / no debt'; empty ⇒ empty (REQ-ASK-022)", async () => {
+  const b = await positionSdk("borrow");
+  const r = await runAlphalendScript(health, ["--json", "--address", SENDER], {
+    sdk: b.sdk,
+    caps: b.caps,
+  });
+  assert.equal(r.exitCode, 0, r.stdout);
+  const sec = r.envelope.sections.health;
+  assert.equal(sec.status, "ok");
+  assert.deepEqual(sec.positionCaps, { used: CAP_OLD, others: [] });
+  // LT 1500 / BLU 1000 = 1.5; utilisation 1000 / 1300; headroom 300.
+  assert.deepEqual(sec.report, {
+    hf: "1.5",
+    hfDisplay: "1.5",
+    noDebt: false,
+    utilisation: "0.769231",
+    headroomUsd: "300",
+  });
+  assert.deepEqual(sec.markets.map((/** @type {any} */ m) => m.marketId).sort(), ["1", "5", "6"]);
+  for (const m of sec.markets)
+    assert.deepEqual(Object.keys(m), [
+      "marketId",
+      "ltvPct",
+      "liquidationThresholdPct",
+      "borrowWeight",
+      "priceUsd",
+    ]);
+  const sui = sec.markets.find((/** @type {any} */ m) => m.marketId === "1");
+  assert.equal(sui.ltvPct, "85");
+  assert.equal(sui.borrowWeight, "1");
+  const human = await runAlphalendScript(health, ["--address", SENDER], {
+    sdk: b.sdk,
+    caps: b.caps,
+  });
+  assert.match(human.stdout, /hf: 1\.5/);
+  assert.match(human.stdout, /utilisation: 0\.769231/);
+  assert.match(human.stdout, /headroomUsd: 300/);
+  const so = await positionSdk("supply-only");
+  const s = await runAlphalendScript(health, ["--json", "--address", SENDER], {
+    sdk: so.sdk,
+    caps: so.caps,
+  });
+  assert.equal(s.exitCode, 0, s.stdout);
+  assert.equal(s.envelope.sections.health.report.hf, null);
+  assert.equal(s.envelope.sections.health.report.noDebt, true);
+  assert.equal(s.envelope.sections.health.report.hfDisplay, "∞ / no debt");
+  const sh = await runAlphalendScript(health, ["--address", SENDER], {
+    sdk: so.sdk,
+    caps: so.caps,
+  });
+  assert.ok(sh.stdout.includes("∞ / no debt"), sh.stdout);
+  const empty = await positionSdk("empty");
+  const e = await runAlphalendScript(health, ["--json", "--address", SENDER], {
+    sdk: empty.sdk,
+    caps: empty.caps,
+  });
+  assert.equal(e.exitCode, 0);
+  assert.equal(e.envelope.sections.health.status, "empty");
+});

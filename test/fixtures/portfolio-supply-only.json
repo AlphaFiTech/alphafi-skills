@@ -1,0 +1,25 @@
+{
+  "note": "100 SUI supplied, no debt",
+  "caps": [
+    "0xc1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+  ],
+  "portfolio": {
+    "positionId": "0x0303030303030303030303030303030303030303030303030303030303030303",
+    "netWorth": "340",
+    "dailyEarnings": "0.1",
+    "netApr": "1.5",
+    "safeBorrowLimit": "289",
+    "borrowLimitUsed": "0",
+    "liquidationThreshold": "306",
+    "totalSuppliedUsd": "340",
+    "aggregatedSupplyApr": "2",
+    "totalBorrowedUsd": "0",
+    "aggregatedBorrowApr": "4",
+    "suppliedAmounts": {
+      "1": "100"
+    },
+    "borrowedAmounts": {},
+    "rewardsToClaimUsd": "0",
+    "rewardsToClaim": []
+  }
+}

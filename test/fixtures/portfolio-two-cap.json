@@ -1,0 +1,33 @@
+{
+  "note": "UserPortfolio of the OLDEST cap; amounts are human units keyed by numeric marketId (SDK Map<number, Decimal>)",
+  "caps": [
+    "0xc1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+    "0xc2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2"
+  ],
+  "portfolio": {
+    "positionId": "0x0101010101010101010101010101010101010101010101010101010101010101",
+    "netWorth": "290",
+    "dailyEarnings": "0.1",
+    "netApr": "1.5",
+    "safeBorrowLimit": "289",
+    "borrowLimitUsed": "50",
+    "liquidationThreshold": "306",
+    "totalSuppliedUsd": "340",
+    "aggregatedSupplyApr": "2",
+    "totalBorrowedUsd": "50",
+    "aggregatedBorrowApr": "4",
+    "suppliedAmounts": {
+      "1": "100"
+    },
+    "borrowedAmounts": {
+      "6": "50"
+    },
+    "rewardsToClaimUsd": "1.5",
+    "rewardsToClaim": [
+      {
+        "coinType": "0xfe3afec26c59e874f3c1d60b8203cb3852d2bb2aa415df9548b8d688e6683f93::alpha::ALPHA",
+        "rewardAmount": "10"
+      }
+    ]
+  }
+}

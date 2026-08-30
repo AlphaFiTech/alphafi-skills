@@ -13,7 +13,7 @@ import { ScriptError } from "./output.mjs";
 /**
  * @typedef {import("./env.mjs").RuntimeEnv} RuntimeEnv
  * @typedef {{
- *   get: () => any,                              // the (lazily constructed) client
+ *   get: () => any,                              // the (lazily constructed) client; a promise until the first probe settled — `await` it before the probe
  *   referenceGasPrice: () => Promise<string>,    // the probe, cached after first success
  *   env: RuntimeEnv,
  * }} ClientHandle
@@ -128,7 +128,23 @@ export function createClient(env, options = {}) {
   /** @type {Promise<string> | undefined} */
   let probe;
   const get = () => {
-    if (client === undefined) client = factory({ network: env.network, baseUrl: env.rpcUrl });
+    if (client === undefined) {
+      client = factory({ network: env.network, baseUrl: env.rpcUrl });
+      // The default factory is async (lazy `@mysten/sui/grpc` import): once
+      // it settles, `get()` returns the instance itself, so callers that run
+      // after the probe (stages 3–6 of runWrite) get a client, not a promise.
+      // Callers that may run before the probe must `await get()`.
+      if (client && typeof client.then === "function") {
+        client.then(
+          (/** @type {any} */ c) => {
+            client = c;
+          },
+          () => {
+            client = undefined;
+          },
+        );
+      }
+    }
     return client;
   };
   const referenceGasPrice = () => {

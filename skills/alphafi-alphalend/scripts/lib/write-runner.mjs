@@ -50,7 +50,8 @@ export function coinsFor(ref) {
  * @param {string} coinType
  */
 export async function totalBalance(rt, coinType) {
-  const client = rt.client.get();
+  // Pre-flight runs before the endpoint probe: the lazy handle may still be a promise.
+  const client = await rt.client.get();
   const result = await client.core.getBalance({ owner: rt.sender, coinType });
   return String(result?.balance?.balance ?? result?.balance ?? "0");
 }

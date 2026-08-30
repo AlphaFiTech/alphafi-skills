@@ -10,7 +10,11 @@
 // (SPEC-ASK-007 §D1 stubbing contract).
 import { importSdk } from "../../../alphafi-sui-setup/scripts/lib/root.mjs";
 import { sdkOptions } from "../../../alphafi-sui-setup/scripts/lib/env.mjs";
-import { ScriptError } from "../../../alphafi-sui-setup/scripts/lib/output.mjs";
+import {
+  ScriptError,
+  captureConsoleError,
+  causeText,
+} from "../../../alphafi-sui-setup/scripts/lib/output.mjs";
 
 /**
  * @typedef {import("../../../alphafi-sui-setup/scripts/lib/env.mjs").RuntimeEnv} RuntimeEnv
@@ -29,15 +33,17 @@ export const SUI_GRAPHQL_HOST = "Sui GraphQL (graphql.mainnet.sui.io)";
 /**
  * Create the per-process handle. The package is imported and the client
  * constructed on the first `get()`/`positionCapIds()` call, once.
+ * `options.load` replaces the package import (unit tests only).
  * @param {RuntimeEnv} env
+ * @param {{ load?: () => Promise<any> }} [options]
  * @returns {AlphalendHandle}
  */
-export function createAlphalendHandle(env) {
+export function createAlphalendHandle(env, options = {}) {
   /** @type {Promise<{ client: any, sdk: any }> | undefined} */
   let loaded;
   const load = () => {
     loaded ??= (async () => {
-      const sdk = await importSdk("@alphafi/alphalend-sdk");
+      const sdk = await (options.load ? options.load() : importSdk("@alphafi/alphalend-sdk"));
       const opts = sdkOptions(env);
       const client = new sdk.AlphalendClient(opts.network, opts.graphqlUrl, {
         grpcUrl: opts.grpcUrl,
@@ -52,14 +58,32 @@ export function createAlphalendHandle(env) {
     },
     async positionCapIds(address) {
       const { client, sdk } = await load();
-      const caps = await sdk.getUserPositionCapIds(client.blockchain, address);
-      if (caps === undefined) {
+      const { result: caps, captured } = await captureConsoleError(() =>
+        sdk.getUserPositionCapIds(client.blockchain, address),
+      );
+      if (caps !== undefined && caps !== null) {
+        return caps.filter((/** @type {unknown} */ c) => typeof c === "string");
+      }
+      // 4.1.0 returns `undefined` for BOTH "no caps" and "error" (its doc
+      // comment promises `[]` for no caps) — Q-IMPL-ASK-063. Disambiguate
+      // with the underlying owned-object list: `[]` is a genuine empty,
+      // anything else means the helper failed part-way (exit 4, never empty).
+      /** @type {unknown} */
+      let raw;
+      try {
+        raw = await client.blockchain.getPositionCapsForUser(address);
+      } catch (err) {
         throw new ScriptError(
           "E_UPSTREAM",
-          `E_UPSTREAM: ${SUI_GRAPHQL_HOST} gave no usable answer for the PositionCap list of ${address}`,
+          `E_UPSTREAM: ${SUI_GRAPHQL_HOST} gave no usable answer for the PositionCap list of ${address} — ${[causeText(err), ...captured].join(" | ")}`,
+          { cause: err },
         );
       }
-      return caps.filter((/** @type {unknown} */ c) => typeof c === "string");
+      if (Array.isArray(raw) && raw.length === 0) return [];
+      throw new ScriptError(
+        "E_UPSTREAM",
+        `E_UPSTREAM: ${SUI_GRAPHQL_HOST} gave no usable answer for the PositionCap list of ${address} (getUserPositionCapIds returned undefined with ${Array.isArray(raw) ? raw.length : "unknown"} cap object(s) found)${captured.length ? " — " + captured.join(" | ") : ""}`,
+      );
     },
     MAX_U64: 18446744073709551615n,
   };

@@ -390,3 +390,34 @@ test("address_balance_text (real scripts): withdraw.mjs, borrow.mjs and claim-re
     }
   }
 });
+
+test("supply_summary: an async client factory (the production lazy gRPC import) works end to end — pre-flight getBalance before the probe, simulation after it (REQ-ASK-038, 062)", async () => {
+  const s = await alphalendSdk();
+  const sim = await loadFixture("simulation-14657220.json");
+  const { makeClientStub, captureOutput } = await import("../helpers/index.mjs");
+  const { client, calls } = makeClientStub({
+    getReferenceGasPrice: { referenceGasPrice: "100" },
+    simulateTransaction: sim,
+    getBalance: balanceOf("1000000000"),
+  });
+  const { makeAlphalendHandle } = await import("./alphalend-harness.mjs");
+  const { handle } = makeAlphalendHandle({ sdk: s.sdk, caps: [] });
+  const captured = await captureOutput((cap) =>
+    supply.run({
+      argv: ["--json", "--address", SENDER, "--symbol", "SUI", "--amount", "0.01"],
+      envVars: {},
+      stdout: cap.stdout,
+      stderr: cap.stderr,
+      cwd: cap.dir,
+      clientFactory: async () => client,
+      alphalend: handle,
+    }),
+  );
+  const envelope = JSON.parse(captured.stdout);
+  assert.equal(captured.result, 0, captured.stdout);
+  assert.equal(envelope.summary.simulation.success, true);
+  assert.deepEqual(
+    calls.map((c) => c.method),
+    ["core.getBalance", "core.getReferenceGasPrice", "core.simulateTransaction"],
+  );
+});

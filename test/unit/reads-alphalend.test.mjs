@@ -419,3 +419,92 @@ test("health_derivation: borrow fixture prints HF / utilisation / headroom with 
   assert.equal(e.exitCode, 0);
   assert.equal(e.envelope.sections.health.status, "empty");
 });
+
+// ---------------------------------------------------------------------------
+// sdk.mjs handle: constructor wiring (REQ-ASK-044) and the 4.1.0
+// getUserPositionCapIds `undefined` ambiguity (Q-IMPL-ASK-063; REQ-ASK-025, 035)
+// ---------------------------------------------------------------------------
+import { createAlphalendHandle } from "../../skills/alphafi-alphalend/scripts/lib/sdk.mjs";
+import { resolveEnv } from "../../skills/alphafi-sui-setup/scripts/lib/env.mjs";
+
+/**
+ * A fake `@alphafi/alphalend-sdk` module.
+ * @param {{ capIds?: unknown, rawCaps?: unknown }} results
+ */
+function fakeSdkModule(results) {
+  /** @type {any[]} */
+  const constructed = [];
+  class AlphalendClient {
+    /** @param {any[]} args */
+    constructor(...args) {
+      constructed.push(args);
+      this.blockchain = {
+        getPositionCapsForUser: async () => {
+          if (results.rawCaps instanceof Error) throw results.rawCaps;
+          return results.rawCaps;
+        },
+      };
+    }
+  }
+  const getUserPositionCapIds = async () => {
+    if (results.capIds === undefined) console.error("Error fetching user positionCap IDs:", "boom");
+    return results.capIds;
+  };
+  return { module: { AlphalendClient, getUserPositionCapIds }, constructed };
+}
+
+test("sdk handle: one AlphalendClient(network, graphqlUrl, { grpcUrl }) per process, constructed lazily; positionCapIds filters the SDK list (REQ-ASK-044, 048)", async () => {
+  const env = resolveEnv({
+    SUI_NETWORK: "testnet",
+    SUI_RPC_URL: "https://grpc.example:443",
+    SUI_GRAPHQL_URL: "https://gql.example/graphql",
+  });
+  const fake = fakeSdkModule({ capIds: [CAP_OLD, undefined, CAP_NEW] });
+  const handle = createAlphalendHandle(env, { load: async () => fake.module });
+  assert.equal(fake.constructed.length, 0, "nothing constructed before first use");
+  const a = await handle.get();
+  const b = await handle.get();
+  assert.equal(a, b);
+  assert.equal(fake.constructed.length, 1);
+  assert.deepEqual(fake.constructed[0], [
+    "testnet",
+    "https://gql.example/graphql",
+    { grpcUrl: "https://grpc.example:443" },
+  ]);
+  assert.deepEqual(await handle.positionCapIds(SENDER), [CAP_OLD, CAP_NEW]);
+  assert.equal(fake.constructed.length, 1);
+  assert.equal(handle.MAX_U64, 18446744073709551615n);
+  // Mainnet default: no graphqlUrl argument.
+  const fake2 = fakeSdkModule({ capIds: [] });
+  await createAlphalendHandle(resolveEnv({}), { load: async () => fake2.module }).get();
+  assert.deepEqual(fake2.constructed[0], [
+    "mainnet",
+    undefined,
+    { grpcUrl: "https://fullnode.mainnet.sui.io:443" },
+  ]);
+});
+
+test("sdk handle: getUserPositionCapIds undefined is disambiguated — no caps ⇒ [], caps present or the list throwing ⇒ E_UPSTREAM naming Sui GraphQL with the SDK's console.error noise (REQ-ASK-025, 035)", async () => {
+  const env = resolveEnv({});
+  const none = fakeSdkModule({ capIds: undefined, rawCaps: [] });
+  assert.deepEqual(
+    await createAlphalendHandle(env, { load: async () => none.module }).positionCapIds(SENDER),
+    [],
+  );
+  const some = fakeSdkModule({ capIds: undefined, rawCaps: [{ id: CAP_OLD }] });
+  await assert.rejects(
+    createAlphalendHandle(env, { load: async () => some.module }).positionCapIds(SENDER),
+    (/** @type {any} */ e) =>
+      e instanceof ScriptError &&
+      e.code === "E_UPSTREAM" &&
+      e.exitCode === 4 &&
+      /Sui GraphQL/.test(e.message) &&
+      /boom/.test(e.message),
+  );
+  const down = fakeSdkModule({ capIds: undefined, rawCaps: new Error("fetch failed") });
+  await assert.rejects(
+    createAlphalendHandle(env, { load: async () => down.module }).positionCapIds(SENDER),
+    (/** @type {any} */ e) =>
+      e instanceof ScriptError && e.code === "E_UPSTREAM" && /fetch failed/.test(e.message),
+  );
+});

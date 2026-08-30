@@ -1,0 +1,3507 @@
+{
+  "recordedAt": "2026-08-30T07:58:11.508Z",
+  "source": "@alphafi/alphafi-sdk 2.2.0 getPoolsData() (all strategy types) + StrategyContext.coinInfoProvider.getCoinByType (Decimal fields as strings; apr.apy/lastAutocompounded as the raw runtime strings)",
+  "pools": [
+    {
+      "poolId": "0x0e1399fe66eca3147766bb113ae7b52b31243874c9e4a64a48e6d8cb91aa3c04",
+      "strategyType": "SlushSingleAssetLooping",
+      "coinType": "0x44f838219cf67b058f3b37907b655f226153c18e33dfcd0da559a844fea9b1c1::usdsui::USDSUI",
+      "poolName": "ALPHALEND-SLUSH-USDSUI-SINGLE-LOOP",
+      "apr": {
+        "base_apr": "8.734780991150836031520000000",
+        "alpha_mining_apr": null,
+        "staking_apr": null,
+        "apy": "9.12742695164152628706233372",
+        "last_autocompounded": "2026-08-30T00:20:06Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "3349786.772624",
+          "usdValue": "3352659.9852324827835"
+        },
+        "parent": {
+          "tokenAmount": "13342946.465901",
+          "usdValue": "13354391.111373197265"
+        }
+      }
+    },
+    {
+      "poolId": "0xa42097491e86558310f9fc586928bf4e18c908c7890ba343d936093e0d7a8973",
+      "strategyType": "SingleAssetLooping",
+      "coinType": "0x44f838219cf67b058f3b37907b655f226153c18e33dfcd0da559a844fea9b1c1::usdsui::USDSUI",
+      "poolName": "ALPHALEND-SINGLE-LOOP-USDSUI",
+      "apr": {
+        "base_apr": "-0.2166429220928320003200000000",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "-0.2164085276019300785321775038",
+        "last_autocompounded": "2026-08-30T00:21:24Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "1.208831",
+          "usdValue": "1.20986785061363"
+        },
+        "parent": {
+          "tokenAmount": "13342946.465901",
+          "usdValue": "13354391.111373197265"
+        }
+      }
+    },
+    {
+      "poolId": "0x1ec0aacf500624de90dd21478da12fca4726b3837e78993aee1c82f631e8364d",
+      "strategyType": "AutobalanceLp",
+      "coinAType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+      "coinBType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+      "poolName": "BLUEFIN-AUTOBALANCE-SUI-USDC",
+      "apr": {
+        "base_apr": "35.950253547510210146400000000",
+        "alpha_mining_apr": null,
+        "staking_apr": null,
+        "apy": "43.257429391865763079749740415",
+        "last_autocompounded": "2026-08-30T00:20:52Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "22658.921868173",
+          "tokenAmountB": "5503.747238",
+          "usdValue": "22280.173602929940913"
+        },
+        "parent": {
+          "tokenAmountA": "299097.139394079",
+          "tokenAmountB": "45626.947217",
+          "usdValue": "267076.66045049548424"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "22658.921868173",
+        "token2Amount": "5503.747238",
+        "totalLiquidity": "2384.826771058"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "299097.139394079",
+        "token2Amount": "45626.947217",
+        "totalLiquidity": "3842.283116025"
+      },
+      "currentLPPoolPrice": "0.7417193068510373050343037691014366678188371621586936398497381839",
+      "positionRange": {
+        "lowerPrice": "0.6213408060146929385817712015542998800717257037440338464329501804",
+        "upperPrice": "1.349974437326180311343974822464377321842065897356070029319609161"
+      }
+    },
+    {
+      "poolId": "0x676fc5cad79f51f6a7d03bfa3474ecd3c695d322380fc68e3d4f61819da3bf8a",
+      "strategyType": "Lp",
+      "coinAType": "0x5d4b302506645c37ff133b98c4b50a5ae14841659738d6d733d59d0d217a93bf::coin::COIN",
+      "coinBType": "0x027792d9fed7f9844eb4839566001bb6f6cb4804f66aa2da6fe1ee242d896881::coin::COIN",
+      "poolName": "WUSDC-WBTC",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:52:00.345141037Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "6.835525",
+          "tokenAmountB": "0.00156772",
+          "usdValue": "129.20860049850624782"
+        },
+        "parent": {
+          "tokenAmountA": "2923.766524",
+          "tokenAmountB": "0.02647174",
+          "usdValue": "4989.9782447968625511"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "6.835525",
+        "token2Amount": "0.00156772",
+        "totalLiquidity": "0.028339959"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "2923.766524",
+        "token2Amount": "0.02647174",
+        "totalLiquidity": "0.242369583"
+      },
+      "currentLPPoolPrice": "0.00001274799003368241219334985115303323586988145711988848422734867687",
+      "positionRange": {
+        "lowerPrice": "0.000009103786707194634740372712797785446159428530524673163452400218442",
+        "upperPrice": "0.00001297043776420626778202910663633015884046076284493073069773510077"
+      }
+    },
+    {
+      "poolId": "0x04378cf67d21b41399dc0b6653a5f73f8d3a03cc7643463e47e8d378f8b0bdfa",
+      "strategyType": "Lending",
+      "coinType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+      "poolName": "NAVI-USDC",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-28T17:26:52Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "10445.193172578",
+          "usdValue": "10444.6709129193711"
+        },
+        "parent": {
+          "tokenAmount": "5364355.4140246722336",
+          "usdValue": "5364087.196253971"
+        }
+      }
+    },
+    {
+      "poolId": "0x37671a77fb00a3323304f2586d18694bb93a6bc840e8184634ebe66d69eb48db",
+      "strategyType": "AutobalanceLp",
+      "coinAType": "0xdeeb7a4662eec9f2f3def03fb937a663dddaa2e215b8078a284d026b7946c270::deep::DEEP",
+      "coinBType": "0xe1b45a0e641b9955a20aa0ad1c1f4ad86aad8afb07296d4085e349a50e90bdca::blue::BLUE",
+      "poolName": "BLUEFIN-AUTOBALANCE-DEEP-BLUE",
+      "apr": {
+        "base_apr": "94.16289515040584462736000000",
+        "alpha_mining_apr": null,
+        "staking_apr": null,
+        "apy": "156.36360288670917384479253081",
+        "last_autocompounded": "2026-08-30T03:14:17Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "239079.256992",
+          "tokenAmountB": "680480.469883782",
+          "usdValue": "9450.988561860907491"
+        },
+        "parent": {
+          "tokenAmountA": "1684196.28918",
+          "tokenAmountB": "1764994.474934641",
+          "usdValue": "39197.010826262169761"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "239079.256992",
+        "token2Amount": "680480.469883782",
+        "totalLiquidity": "51704.504732315"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "1684196.28918",
+        "token2Amount": "1764994.474934641",
+        "totalLiquidity": "691014.098819767"
+      },
+      "currentLPPoolPrice": "1.526958999405627218413293461146733956988704374678636389389333046",
+      "positionRange": {
+        "lowerPrice": "0.6716077882511913062349651535065124270623794737327954540175404542",
+        "upperPrice": "2.274722909089737727851509080961959419758202257219696480172791396"
+      }
+    },
+    {
+      "poolId": "0x8ed765497eeedf7960af787c0c419cb2c01c471ab47682a0619e8588c06a9aa6",
+      "strategyType": "Lp",
+      "coinAType": "0x2053d08c1e2bd02791056171aab0fd12bd7cd7efad2ab8f6b9c8902f14df2ff2::ausd::AUSD",
+      "coinBType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+      "poolName": "BLUEFIN-AUSD-USDC",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:52:00.614665418Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "99.006338",
+          "tokenAmountB": "0",
+          "usdValue": "99.014173783554332556"
+        },
+        "parent": {
+          "tokenAmountA": "121.808178",
+          "tokenAmountB": "189.977735",
+          "usdValue": "311.78605453160337464"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "99.006338",
+        "token2Amount": "0",
+        "totalLiquidity": "1981.562806893"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "121.808178",
+        "token2Amount": "189.977735",
+        "totalLiquidity": "76.994499404"
+      },
+      "currentLPPoolPrice": "0.9997000599900014995971152958786491069013075032184449129397403556",
+      "positionRange": {
+        "lowerPrice": "1.001300780286071512810526159447717407330589844090255308017336499",
+        "upperPrice": "1.001400910364100120001838239118434999184823115377472234510944919"
+      }
+    },
+    {
+      "poolId": "0xb8cf0bf8b39f465c1b845e5ee8c2c53424c3faf97fb8e0ef1139abb9001e844a",
+      "strategyType": "AutobalanceLp",
+      "coinAType": "0xe1b45a0e641b9955a20aa0ad1c1f4ad86aad8afb07296d4085e349a50e90bdca::blue::BLUE",
+      "coinBType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+      "poolName": "BLUEFIN-AUTOBALANCE-BLUE-SUI",
+      "apr": {
+        "base_apr": "77.888504351788357196160000000",
+        "alpha_mining_apr": null,
+        "staking_apr": null,
+        "apy": "117.8739653602349335415055975",
+        "last_autocompounded": "2026-08-30T00:20:24Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "155382.374051822",
+          "tokenAmountB": "51.747627246",
+          "usdValue": "1443.0483775896862397"
+        },
+        "parent": {
+          "tokenAmountA": "600856.464715647",
+          "tokenAmountB": "1280.074030381",
+          "usdValue": "6379.8117038728671055"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "155382.374051822",
+        "token2Amount": "51.747627246",
+        "totalLiquidity": "30296.623116735"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "600856.464715647",
+        "token2Amount": "1280.074030381",
+        "totalLiquidity": "35362.425349023"
+      },
+      "currentLPPoolPrice": "0.01217245612080349032001828530820742696314516295198012559031532215",
+      "positionRange": {
+        "lowerPrice": "0.01179855733419442432938123338532608512516644184452635666946933852",
+        "upperPrice": "0.06457919304690188083237206831900210140414209649373588159168882163"
+      }
+    },
+    {
+      "poolId": "0x65a167f16da65732fc71ec5b8714e5beb293e931d54820f1fea188bbcf09383d",
+      "strategyType": "AutobalanceLp",
+      "coinAType": "0xc060006111016b8a020ad5b33834984a437aaa7d3c74c18e09a95d48aceab08c::coin::COIN",
+      "coinBType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+      "poolName": "BLUEFIN-AUTOBALANCE-USDT-USDC",
+      "apr": {
+        "base_apr": "11.402326107115699124160000000",
+        "alpha_mining_apr": null,
+        "staking_apr": null,
+        "apy": "12.077486835861940051017882066",
+        "last_autocompounded": "2026-08-30T06:50:50Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "3.226481",
+          "tokenAmountB": "39.902996",
+          "usdValue": "43.127384164464303193"
+        },
+        "parent": {
+          "tokenAmountA": "21092.206508",
+          "tokenAmountB": "12845.395951",
+          "usdValue": "33936.321596348438785"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "3.226481",
+        "token2Amount": "39.902996",
+        "totalLiquidity": "431.35601708"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "21092.206508",
+        "token2Amount": "12845.395951",
+        "totalLiquidity": "85602.145761778"
+      },
+      "currentLPPoolPrice": "0.9998000299960004999020458317327527668405236364665165217285301827",
+      "positionRange": {
+        "lowerPrice": "0.9997000599900014995971152958786491069013075032184449129397403556",
+        "upperPrice": "0.999900009999000099917932213167294192212082960938421629212881981"
+      }
+    },
+    {
+      "poolId": "0xeb44ecef39cc7873de0c418311557c6b8a60a0af4f1fe1fecece85d5fbe02ab5",
+      "strategyType": "Lp",
+      "coinAType": "0xce7ff77a83ea0cb6fd39bd8748e2ec89a3f41e8efdc3f4eb123e0ca37b184db2::buck::BUCK",
+      "coinBType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+      "poolName": "BUCK-SUI",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:51:59.829955922Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "0",
+          "tokenAmountB": "261.748658189",
+          "usdValue": "193.79912008601553862"
+        },
+        "parent": {
+          "tokenAmountA": "24314.768533802",
+          "tokenAmountB": "139907.786936091",
+          "usdValue": "127832.44760497784929"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "0",
+        "token2Amount": "261.748658189",
+        "totalLiquidity": "2068.233577671"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "24314.768533802",
+        "token2Amount": "139907.786936091",
+        "totalLiquidity": "213372.203007108"
+      },
+      "currentLPPoolPrice": "1.347815422242488030067033702570228782942005087684334105834764462",
+      "positionRange": {
+        "lowerPrice": "0.8311119710898264673026613861457567874462910823693659404222400499",
+        "upperPrice": "1.077880109096094400303770866107160259003881782177722796349889634"
+      }
+    },
+    {
+      "poolId": "0x568a47adf2b10219f0973a5600096822b38b4a460c699431afb6dad385614d66",
+      "strategyType": "Lp",
+      "coinAType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+      "coinBType": "0x5d4b302506645c37ff133b98c4b50a5ae14841659738d6d733d59d0d217a93bf::coin::COIN",
+      "poolName": "USDC-WUSDC",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:51:59.824833428Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "0",
+          "tokenAmountB": "3319.84693",
+          "usdValue": "3319.7060748140471762"
+        },
+        "parent": {
+          "tokenAmountA": "1710.650963",
+          "tokenAmountB": "34848.403303",
+          "usdValue": "36557.490177834406799"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "0",
+        "token2Amount": "3319.84693",
+        "totalLiquidity": "16600.064573456"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "1710.650963",
+        "token2Amount": "34848.403303",
+        "totalLiquidity": "8307.461897726"
+      },
+      "currentLPPoolPrice": "1.001300780286071512810526159447717407330589844090255308017336499",
+      "positionRange": {
+        "lowerPrice": "0.9998000299960004999020458317327527668405236364665165217285301827",
+        "upperPrice": "1.00020000999999999998247754082192351177135095048860106030871396"
+      }
+    },
+    {
+      "poolId": "0xe1792743f086de2b176a408f9782ce8f1cc301981c720082f51de4bdba4f8d55",
+      "strategyType": "AutobalanceLp",
+      "coinAType": "0x356a26eb9e012a68958082340d4c4116e7f55615cf27affcff209cf0ae544f59::wal::WAL",
+      "coinBType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+      "poolName": "BLUEFIN-AUTOBALANCE-WAL-SUI",
+      "apr": {
+        "base_apr": "30.932135708243685531840000000",
+        "alpha_mining_apr": null,
+        "staking_apr": null,
+        "apy": "36.247038897723648176452115865",
+        "last_autocompounded": "2026-08-30T00:20:17Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "217292.295805332",
+          "tokenAmountB": "16923.62292194",
+          "usdValue": "17672.499330961774445"
+        },
+        "parent": {
+          "tokenAmountA": "2786852.385250218",
+          "tokenAmountB": "28262.186948681",
+          "usdValue": "86876.229568005200286"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "217292.295805332",
+        "token2Amount": "16923.62292194",
+        "totalLiquidity": "478178.498921098"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "2786852.385250218",
+        "token2Amount": "28262.186948681",
+        "totalLiquidity": "43159291.280167139"
+      },
+      "currentLPPoolPrice": "0.03189749683208624245442401260976352390042161747981822183725180613",
+      "positionRange": {
+        "lowerPrice": "0.02051075978532618914767462803978481299768127430240885706819489336",
+        "upperPrice": "0.03778525956836002003396663300474990477566392423535807920704001654"
+      }
+    },
+    {
+      "poolId": "0x8b68333ff71fa008bb2c8bc26d5989fba51cec27393172bb6bbfdbd360489542",
+      "strategyType": "AutobalanceLp",
+      "coinAType": "0x375f70cf2ae4c00bf37117d0c85a2c71545e6ee05c4a5c7d282cd66a4504b068::usdt::USDT",
+      "coinBType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+      "poolName": "BLUEFIN-AUTOBALANCE-SUIUSDT-USDC",
+      "apr": {
+        "base_apr": "4.0645724775369855739200000000",
+        "alpha_mining_apr": null,
+        "staking_apr": null,
+        "apy": "4.148267570284769334421071106",
+        "last_autocompounded": "2026-08-30T00:21:18Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "4987.879781",
+          "tokenAmountB": "10460.830184",
+          "usdValue": "15447.82220972121328"
+        },
+        "parent": {
+          "tokenAmountA": "6931.295146",
+          "tokenAmountB": "12884.987619",
+          "usdValue": "19815.13169931797448"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "4987.879781",
+        "token2Amount": "10460.830184",
+        "totalLiquidity": "154500.937981851"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "6931.295146",
+        "token2Amount": "12884.987619",
+        "totalLiquidity": "178618.801753484"
+      },
+      "currentLPPoolPrice": "0.999900009999000099917932213167294192212082960938421629212881981",
+      "positionRange": {
+        "lowerPrice": "0.9998000299960004999020458317327527668405236364665165217285301827",
+        "upperPrice": "1"
+      }
+    },
+    {
+      "poolId": "0x76fb78985fae4cf24bcd933ea5e8a6e818e9d4b51c091c4c4a78b6720199e81e",
+      "strategyType": "AutobalanceLp",
+      "coinAType": "0xdeeb7a4662eec9f2f3def03fb937a663dddaa2e215b8078a284d026b7946c270::deep::DEEP",
+      "coinBType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+      "poolName": "BLUEFIN-AUTOBALANCE-DEEP-SUI",
+      "apr": {
+        "base_apr": "15.504324241640399439840000000",
+        "alpha_mining_apr": null,
+        "staking_apr": null,
+        "apy": "16.770204622713102082798286566",
+        "last_autocompounded": "2026-08-30T00:20:33Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "159901.11181",
+          "tokenAmountB": "450.654044747",
+          "usdValue": "2540.1739878637396003"
+        },
+        "parent": {
+          "tokenAmountA": "573946.498425",
+          "tokenAmountB": "1865.272828643",
+          "usdValue": "9301.0592099895907059"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "159901.11181",
+        "token2Amount": "450.654044747",
+        "totalLiquidity": "1422.542562034"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "573946.498425",
+        "token2Amount": "1865.272828643",
+        "totalLiquidity": "2458.823944569"
+      },
+      "currentLPPoolPrice": "0.01862032618612427811282960853154488942623033154682620050197298659",
+      "positionRange": {
+        "lowerPrice": "0.01598836722284023931352550329717991217438345204174478410519896762",
+        "upperPrice": "0.07023083180914016611483233025859034306984825280523307597799776244"
+      }
+    },
+    {
+      "poolId": "0x8c9c549521736cc79d8bbd0963a9be8ef331c0961403fde56c66e1dd1fcd55cb",
+      "strategyType": "AutobalanceLp",
+      "coinAType": "0x876a4b7bce8aeaef60464c11f4026903e9afacab79b9b142686158aa86560b50::xbtc::XBTC",
+      "coinBType": "0xaafb102dd0902f5055cadecd687fb5b71ca82ef0e0285d90afde828ec58ca96b::btc::BTC",
+      "poolName": "BLUEFIN-AUTOBALANCE-XBTC-SUIBTC",
+      "apr": {
+        "base_apr": "5.8005008872838573140800000000",
+        "alpha_mining_apr": null,
+        "staking_apr": null,
+        "apy": "5.9719489671344661019247723725",
+        "last_autocompounded": "2026-08-30T00:20:58Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "0.01066585",
+          "tokenAmountB": "0.11898409",
+          "usdValue": "10129.548333382964874"
+        },
+        "parent": {
+          "tokenAmountA": "0.24714384",
+          "tokenAmountB": "0.29753188",
+          "usdValue": "42555.507790903462265"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "0.01066585",
+        "token2Amount": "0.11898409",
+        "totalLiquidity": "43.212570253"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "0.24714384",
+        "token2Amount": "0.29753188",
+        "totalLiquidity": "52.026795008"
+      },
+      "currentLPPoolPrice": "1.000600150020001499968352135463215356495292627287002348473603696",
+      "positionRange": {
+        "lowerPrice": "1.000099999999999999902859633818817792615271461456873343435799306",
+        "upperPrice": "1.000700210035003500110460057433126361554918168181438406074008803"
+      }
+    },
+    {
+      "poolId": "0xff496f73a1f9bf7461882fbdad0c6c6c73d301d3137932f7fce2428244359eaa",
+      "strategyType": "Lp",
+      "coinAType": "0xdeeb7a4662eec9f2f3def03fb937a663dddaa2e215b8078a284d026b7946c270::deep::DEEP",
+      "coinBType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+      "poolName": "DEEP-SUI",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-27T17:29:08Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "122874.062635",
+          "tokenAmountB": "0",
+          "usdValue": "1695.56499385351835"
+        },
+        "parent": {
+          "tokenAmountA": "26852322.239723",
+          "tokenAmountB": "185187.023308057",
+          "usdValue": "507653.59822639024836"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "122874.062635",
+        "token2Amount": "0",
+        "totalLiquidity": "3106.948422054"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "26852322.239723",
+        "token2Amount": "185187.023308057",
+        "totalLiquidity": "6320982.235442696"
+      },
+      "currentLPPoolPrice": "0.01859613669811028525719601053069918462001530816475450430276210655",
+      "positionRange": {
+        "lowerPrice": "0.02119673817518429178617372174080706790625888409920490801443051771",
+        "upperPrice": "0.0316844876178856757242393817641180852779209896849033197524102976"
+      }
+    },
+    {
+      "poolId": "0x2781cca45bd57e1205b46dd439baf5233a0f02c4016e0a6b0d1f84036f47d109",
+      "strategyType": "Lp",
+      "coinAType": "0x356a26eb9e012a68958082340d4c4116e7f55615cf27affcff209cf0ae544f59::wal::WAL",
+      "coinBType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+      "poolName": "BLUEFIN-WAL-USDC",
+      "apr": {
+        "base_apr": "140.86190681773961156784000000",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "308.845131552080317760555772",
+        "last_autocompounded": "2026-08-30T00:19:56Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "6219.215265836",
+          "tokenAmountB": "356.512115",
+          "usdValue": "503.67201866025894"
+        },
+        "parent": {
+          "tokenAmountA": "4238437.787086041",
+          "tokenAmountB": "10942.505559",
+          "usdValue": "111244.58866511321027"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "6219.215265836",
+        "token2Amount": "356.512115",
+        "totalLiquidity": "620.128350674"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "4238437.787086041",
+        "token2Amount": "10942.505559",
+        "totalLiquidity": "7563099.205895506"
+      },
+      "currentLPPoolPrice": "0.02365898924057816571328758069405777347624669792645684664389017192",
+      "positionRange": {
+        "lowerPrice": "0.01839825294785673013031516213533759575374343536488226819616147572",
+        "upperPrice": "0.02614971084227249254675074110976140543540477724139953112893780891"
+      }
+    },
+    {
+      "poolId": "0xc696ca5b8f21a1f8fcd62cff16bbe5a396a4bed6f67909cfec8269eb16e60757",
+      "strategyType": "Lending",
+      "coinType": "0xc060006111016b8a020ad5b33834984a437aaa7d3c74c18e09a95d48aceab08c::coin::COIN",
+      "poolName": "NAVI-USDT",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:52:00.080126666Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "355.158205989",
+          "usdValue": "355.14745313143140016"
+        },
+        "parent": {
+          "tokenAmount": "44903.340966017052351",
+          "usdValue": "44901.98146137484"
+        }
+      }
+    },
+    {
+      "poolId": "0x01493446093dfcdcfc6c16dc31ffe40ba9ac2e99a3f6c16a0d285bff861944ae",
+      "strategyType": "Lending",
+      "coinType": "0x5d4b302506645c37ff133b98c4b50a5ae14841659738d6d733d59d0d217a93bf::coin::COIN",
+      "poolName": "NAVI-WUSDC",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:52:00.611881538Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "3151.15836344",
+          "usdValue": "3151.0246654091546028"
+        },
+        "parent": {
+          "tokenAmount": "147213.11230062683636",
+          "usdValue": "147206.8663107529"
+        }
+      }
+    },
+    {
+      "poolId": "0x594f13b8f287003fd48e4264e7056e274b84709ada31e3657f00eeedc1547e37",
+      "strategyType": "Lp",
+      "coinAType": "0xfe3afec26c59e874f3c1d60b8203cb3852d2bb2aa415df9548b8d688e6683f93::alpha::ALPHA",
+      "coinBType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+      "poolName": "ALPHA-SUI",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:51:59.825570857Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "7290.414510169",
+          "tokenAmountB": "4308.440396088",
+          "usdValue": "8043.9798712584999606"
+        },
+        "parent": {
+          "tokenAmountA": "7434.633063342",
+          "tokenAmountB": "4385.627974599",
+          "usdValue": "8197.1512953326866437"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "7290.414510169",
+        "token2Amount": "4308.440396088",
+        "totalLiquidity": "11974.540132252"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "7434.633063342",
+        "token2Amount": "4385.627974599",
+        "totalLiquidity": "12197.512111936"
+      },
+      "currentLPPoolPrice": "0.8983508006514249512822433592748447225699985083489076140270352135",
+      "positionRange": {
+        "lowerPrice": "0.3457819504694899003325226591534746877905963826807822510846665618",
+        "upperPrice": "5.022457247017818965627470142612169850845202840101219829897402125"
+      }
+    },
+    {
+      "poolId": "0xdee56209e25c0eafdd3e06ee9f4aae03d173478d158fb4c5c1fbae7c75d4cd72",
+      "strategyType": "Lp",
+      "coinAType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+      "coinBType": "0xce7ff77a83ea0cb6fd39bd8748e2ec89a3f41e8efdc3f4eb123e0ca37b184db2::buck::BUCK",
+      "poolName": "BLUEFIN-STSUI-BUCK",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:51:59.508360803Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "66.115753147",
+          "tokenAmountB": "0",
+          "usdValue": "50.78733214390012807"
+        },
+        "parent": {
+          "tokenAmountA": "67.282989585",
+          "tokenAmountB": "2.119628726",
+          "usdValue": "53.797457125030505585"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "66.115753147",
+        "token2Amount": "0",
+        "totalLiquidity": "311.004061194"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "67.282989585",
+        "token2Amount": "2.119628726",
+        "totalLiquidity": "0.050681723"
+      },
+      "currentLPPoolPrice": "0.7991642453115146345487408068297271395054984553720678533585414777",
+      "positionRange": {
+        "lowerPrice": "2.297814382747269298323733928408257910858536426810865393242610802",
+        "upperPrice": "5.002408544583291681681730578776971107907645487120484524713567845"
+      }
+    },
+    {
+      "poolId": "0xd013a1a0c6f2bad46045e3a1ba05932b4a32f15864021d7e0178d5c2fdcc85e3",
+      "strategyType": "Looping",
+      "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+      "poolName": "NAVI-LOOP-SUI-VSUI",
+      "apr": {
+        "base_apr": "0.7379312339680013894400000000",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0.7406594036751812382135540246",
+        "last_autocompounded": "2026-08-30T00:21:16Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "166316.06327291639665",
+          "usdValue": "115368.92394986413512"
+        },
+        "parent": {
+          "tokenAmount": "16047813.92088650837",
+          "usdValue": "12682238.269580057"
+        }
+      }
+    },
+    {
+      "poolId": "0x6291da69d835e0824b76faa9bf7135f40588799ff6b590b84fb28d58e1aff34f",
+      "strategyType": "SingleAssetLooping",
+      "coinType": "0xdeeb7a4662eec9f2f3def03fb937a663dddaa2e215b8078a284d026b7946c270::deep::DEEP",
+      "poolName": "ALPHALEND-SINGLE-LOOP-DEEP",
+      "apr": {
+        "base_apr": "-0.5565334686078707481600000000",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "-0.5549883932470578429274610243",
+        "last_autocompounded": "2026-08-30T00:20:15Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "38474678.54773",
+          "usdValue": "530920.1689626212933"
+        },
+        "parent": {
+          "tokenAmount": "211828388.81858",
+          "usdValue": "2923064.4212692373218"
+        }
+      }
+    },
+    {
+      "poolId": "0x59ec4223043e2bbbcd519bf161088b81946193b0580d6ce94b48e9cb659c6efa",
+      "strategyType": "Lp",
+      "coinAType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+      "coinBType": "0x375f70cf2ae4c00bf37117d0c85a2c71545e6ee05c4a5c7d282cd66a4504b068::usdt::USDT",
+      "poolName": "USDC-SUIUSDT",
+      "apr": {
+        "base_apr": "17.460052663349343150720000000",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "19.076215307117671216019516571",
+        "last_autocompounded": "2026-08-30T00:21:00Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "0.002797",
+          "tokenAmountB": "0.002585",
+          "usdValue": "0.0053816711348"
+        },
+        "parent": {
+          "tokenAmountA": "121090.250891",
+          "tokenAmountB": "120600.212784",
+          "usdValue": "241675.59087489668392"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "0.002797",
+        "token2Amount": "0.002585",
+        "totalLiquidity": "0.053835132"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "121090.250891",
+        "token2Amount": "120600.212784",
+        "totalLiquidity": "2028212.982449257"
+      },
+      "currentLPPoolPrice": "0.999900009999000099917932213167294192212082960938421629212881981",
+      "positionRange": {
+        "lowerPrice": "0.999900009999000099917932213167294192212082960938421629212881981",
+        "upperPrice": "1.000099999999999999902859633818817792615271461456873343435799306"
+      }
+    },
+    {
+      "poolId": "0xea3c2a2d29144bf8f22e412ca5e2954c5d3021d3259ff276e3b62424a624ad1f",
+      "strategyType": "Lending",
+      "coinType": "0x960b531667636f39e85867775f52f6b1f220a058c4de786905bdf761e06a56bb::usdy::USDY",
+      "poolName": "NAVI-USDY",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:52:00.096093830Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "996.156527059",
+          "usdValue": "1139.451831462733647"
+        },
+        "parent": {
+          "tokenAmount": "1772496.4320932546748",
+          "usdValue": "2027466.8196699969"
+        }
+      }
+    },
+    {
+      "poolId": "0xb251e187a4e688dd3dbbf378e4aacfdd41de6a81e2a4bc10c7b80e056c1da630",
+      "strategyType": "Lp",
+      "coinAType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+      "coinBType": "0xe44df51c0b21a27ab915fa1fe2ca610cd3eaa6d9666fe5e62b988bf7f0bd8722::musd::MUSD",
+      "poolName": "BLUEFIN-STSUI-MUSD",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:52:00.323064755Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "0.163445884",
+          "tokenAmountB": "0",
+          "usdValue": "0.12555223230695404"
+        },
+        "parent": {
+          "tokenAmountA": "0.163936656",
+          "tokenAmountB": "0.001419121",
+          "usdValue": "0.12734127099876873569"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "0.163445884",
+        "token2Amount": "0",
+        "totalLiquidity": "1.605321362"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "0.163936656",
+        "token2Amount": "0.001419121",
+        "totalLiquidity": "0"
+      },
+      "currentLPPoolPrice": "2.999198492067082497937526862666523281538379019322438149724955417",
+      "positionRange": {
+        "lowerPrice": "2.999498411916289206214495146624736540609522205099556456380145925",
+        "upperPrice": "4.421264229449391348410631710191254367449868140672362128391967176"
+      }
+    },
+    {
+      "poolId": "0x8ebe04b51e8a272d4db107ad19cfbc184d1dafeeaab0b61c26e613b804e7777a",
+      "strategyType": "Lending",
+      "coinType": "0x2053d08c1e2bd02791056171aab0fd12bd7cd7efad2ab8f6b9c8902f14df2ff2::ausd::AUSD",
+      "poolName": "NAVI-AUSD",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:52:04.407383199Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "3.26567998",
+          "usdValue": "3.2659384398319452748"
+        },
+        "parent": {
+          "tokenAmount": "1421.757639533412966",
+          "usdValue": "1421.8701634925367"
+        }
+      }
+    },
+    {
+      "poolId": "0x95f0543f861584f1a3c3129c46901d5c5cc1d44e77eb57aab63eec55cd128f29",
+      "strategyType": "Lp",
+      "coinAType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+      "coinBType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+      "poolName": "BLUEFIN-STSUI-USDC",
+      "apr": {
+        "base_apr": "11.326546841212493334720000000",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "11.992591914884576098643265137",
+        "last_autocompounded": "2026-08-30T00:20:31Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "23812.681551092",
+          "tokenAmountB": "2172.465437",
+          "usdValue": "20464.254124242383829"
+        },
+        "parent": {
+          "tokenAmountA": "23960.364065743",
+          "tokenAmountB": "2192.992746",
+          "usdValue": "20598.223883906538903"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "23812.681551092",
+        "token2Amount": "2172.465437",
+        "totalLiquidity": "1734.884320965"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "23960.364065743",
+        "token2Amount": "2192.992746",
+        "totalLiquidity": "1734.888431599"
+      },
+      "currentLPPoolPrice": "0.7677538347190123316614788117809482995791865044660338289971342463",
+      "positionRange": {
+        "lowerPrice": "0.6999954071097475042977239362472985865089581093687781881890149725",
+        "upperPrice": "1.999637698233096949931310758883227927965270331383880454171861599"
+      }
+    },
+    {
+      "poolId": "0xa87297a4a8aa38848955195340ba40ba4eef476d4204c34a9297efcd37c21264",
+      "strategyType": "Lp",
+      "coinAType": "0x06864a6f921804860930db6ddbe2e16acdf8504495ea7481637a1c8b9a8fe54b::cetus::CETUS",
+      "coinBType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+      "poolName": "CETUS-SUI",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:51:59.509762798Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "0",
+          "tokenAmountB": "1485.984107941",
+          "usdValue": "1100.2249813744069468"
+        },
+        "parent": {
+          "tokenAmountA": "26858298.348665198",
+          "tokenAmountB": "515200.93228331",
+          "usdValue": "1014720.4056869672968"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "0",
+        "token2Amount": "1485.984107941",
+        "totalLiquidity": "41349.17890709"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "26858298.348665198",
+        "token2Amount": "515200.93228331",
+        "totalLiquidity": "253093761.85698095"
+      },
+      "currentLPPoolPrice": "0.03185287381103798605124474718567029011227892150907756833601974492",
+      "positionRange": {
+        "lowerPrice": "0.01490900756657177574978551475736441196232114129769485142719647855",
+        "upperPrice": "0.02497660949451643075909646297295546598564746030385192792478445066"
+      }
+    },
+    {
+      "poolId": "0x1124c5e7b1fb1f3cfa02cad5934dc27785e083f2b4a49bde3cc41ba66ff9113c",
+      "strategyType": "SlushLooping",
+      "coinType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+      "poolName": "ALPHALEND-SLUSH-STSUI-LOOP",
+      "apr": {
+        "base_apr": "2.7109906700924441419200000000",
+        "alpha_mining_apr": null,
+        "staking_apr": null,
+        "apy": "2.748055116871261915889590454",
+        "last_autocompounded": "2026-08-30T06:20:23Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "359413.171530573",
+          "usdValue": "276086.03472807930373"
+        },
+        "parent": {
+          "tokenAmount": "8506389.16700317",
+          "usdValue": "6534249.2735328793303"
+        }
+      }
+    },
+    {
+      "poolId": "0x2c5c14b9fb21f93f36cac0f363acf59ecb21f34c4c9b1a1b383f635ecdc7b507",
+      "strategyType": "Lending",
+      "coinType": "0xce7ff77a83ea0cb6fd39bd8748e2ec89a3f41e8efdc3f4eb123e0ca37b184db2::buck::BUCK",
+      "poolName": "BUCKET-BUCK",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:52:00.694744416Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "1256.083505559",
+          "usdValue": "1252.453540484743347"
+        },
+        "parent": {
+          "tokenAmount": "507146.9626850604535",
+          "usdValue": "505681.35490188776011"
+        }
+      }
+    },
+    {
+      "poolId": "0xdd886dd4828a44b7ae48bb7eaceca1cecedd1dcc06174f66ee398dc0feb71451",
+      "strategyType": "Looping",
+      "coinType": "0xc060006111016b8a020ad5b33834984a437aaa7d3c74c18e09a95d48aceab08c::coin::COIN",
+      "poolName": "NAVI-LOOP-USDT-USDC",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:51:59.514801238Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "997.47352440274624185",
+          "usdValue": "997.44332464794546378"
+        },
+        "parent": {
+          "tokenAmount": "44903.340966017052351",
+          "usdValue": "44901.98146137484"
+        }
+      }
+    },
+    {
+      "poolId": "0x430986b53a787362e54fa83d0ae046a984fb4285a1bc4fb1335af985f4fe019d",
+      "strategyType": "Lp",
+      "coinAType": "0xfe3afec26c59e874f3c1d60b8203cb3852d2bb2aa415df9548b8d688e6683f93::alpha::ALPHA",
+      "coinBType": "0x5d4b302506645c37ff133b98c4b50a5ae14841659738d6d733d59d0d217a93bf::coin::COIN",
+      "poolName": "ALPHA-WUSDC",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:52:00.076369574Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "159.677996279",
+          "tokenAmountB": "0",
+          "usdValue": "106.31461335713043082"
+        },
+        "parent": {
+          "tokenAmountA": "0.00008317",
+          "tokenAmountB": "0.021369",
+          "usdValue": "0.02142346846008060521"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "159.677996279",
+        "token2Amount": "0",
+        "totalLiquidity": "65.352031803"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "0.00008317",
+        "token2Amount": "0.021369",
+        "totalLiquidity": "0"
+      },
+      "currentLPPoolPrice": "4.54453297240518041025371801898839171052962003220904521658901838",
+      "positionRange": {
+        "lowerPrice": "4.544987425702420928699139950012546748730039693153410104577803566",
+        "upperPrice": "6.514346914583136681611533268720981400041846804647716232024996682"
+      }
+    },
+    {
+      "poolId": "0x41e33aea32a0436f11009dffe539585eeaddcca69dafa8ca94af822a40f13686",
+      "strategyType": "Lp",
+      "coinAType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+      "coinBType": "0xb7844e289a8410e50fb3ca48d69eb9cf29e27d223ef90353fe1bd8e27ff8f3f8::coin::COIN",
+      "poolName": "BLUEFIN-STSUI-WSOL",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:52:00.066438002Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "0.695802618",
+          "tokenAmountB": "0",
+          "usdValue": "0.53448621523514658"
+        },
+        "parent": {
+          "tokenAmountA": "15.173857642",
+          "tokenAmountB": "0.04563065",
+          "usdValue": "16.44261510199408852"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "0.695802618",
+        "token2Amount": "0",
+        "totalLiquidity": "0.24973157"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "15.173857642",
+        "token2Amount": "0.04563065",
+        "totalLiquidity": "0.24973157"
+      },
+      "currentLPPoolPrice": "0.01699058302242974031049213975108742466947824033652533088417739555",
+      "positionRange": {
+        "lowerPrice": "0.01699058302242974031049213975108742466947824033652533088417739555",
+        "upperPrice": "0.02168556976446009808814219715052661847417461130521513738081311467"
+      }
+    },
+    {
+      "poolId": "0x20f27f4b4e8de8e11aef5c59a4facc8367a92b24bd8302448bd97efbbaf9fec5",
+      "strategyType": "Lp",
+      "coinAType": "0x356a26eb9e012a68958082340d4c4116e7f55615cf27affcff209cf0ae544f59::wal::WAL",
+      "coinBType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+      "poolName": "BLUEFIN-WAL-STSUI",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-30T00:21:11Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "8882.01020253",
+          "tokenAmountB": "0",
+          "usdValue": "210.19277144287245"
+        },
+        "parent": {
+          "tokenAmountA": "30611.623048007",
+          "tokenAmountB": "39.707857214",
+          "usdValue": "754.92596006838459634"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "8882.01020253",
+        "token2Amount": "0",
+        "totalLiquidity": "12089.648990173"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "30611.623048007",
+        "token2Amount": "39.707857214",
+        "totalLiquidity": "0"
+      },
+      "currentLPPoolPrice": "0.06849010827151994085818858040815953114981372869198904808207642401",
+      "positionRange": {
+        "lowerPrice": "0.06849695728234709283292649137531477871177133897322478527801903783",
+        "upperPrice": "0.1049903006857554598235738786477440506982632035492311074838416249"
+      }
+    },
+    {
+      "poolId": "0xd50ec46c2514bc8c588760aa7ef1446dcd37993bc8a3f9e93563af5f31b43ffd",
+      "strategyType": "Lp",
+      "coinAType": "0xb7844e289a8410e50fb3ca48d69eb9cf29e27d223ef90353fe1bd8e27ff8f3f8::coin::COIN",
+      "coinBType": "0x5d4b302506645c37ff133b98c4b50a5ae14841659738d6d733d59d0d217a93bf::coin::COIN",
+      "poolName": "WSOL-WUSDC",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:52:00.344508817Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "2.60368222",
+          "tokenAmountB": "0",
+          "usdValue": "273.1286991386179446"
+        },
+        "parent": {
+          "tokenAmountA": "16.19989662",
+          "tokenAmountB": "318.419875",
+          "usdValue": "2017.7906662197933237"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "2.60368222",
+        "token2Amount": "0",
+        "totalLiquidity": "3.402080254"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "16.19989662",
+        "token2Amount": "318.419875",
+        "totalLiquidity": "0.121068144"
+      },
+      "currentLPPoolPrice": "106.0029868115359580572087949199807816567028493329428631917950512",
+      "positionRange": {
+        "lowerPrice": "198.1721283748267136925441098766293743220356017567038877117484056",
+        "upperPrice": "248.9182648660861018169023740785723611713647406288281512888760978"
+      }
+    },
+    {
+      "poolId": "0xb90c7250627e0113df2e60d020df477cac14ca78108e3c5968230f3e7d4d8846",
+      "strategyType": "Looping",
+      "coinType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+      "poolName": "NAVI-LOOP-USDC-USDT",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:52:00.679820318Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "40502.223442913",
+          "usdValue": "40500.19833174085435"
+        },
+        "parent": {
+          "tokenAmount": "5364355.4140246722336",
+          "usdValue": "5364087.196253971"
+        }
+      }
+    },
+    {
+      "poolId": "0x06a4922346ae433e9a2fff4db900d760e0cbfdef748f48385f430ef4d042a6f8",
+      "strategyType": "AlphaVault",
+      "coinType": "0xfe3afec26c59e874f3c1d60b8203cb3852d2bb2aa415df9548b8d688e6683f93::alpha::ALPHA",
+      "poolName": "ALPHA",
+      "apr": {
+        "base_apr": "17.909166666666667566687465291",
+        "alpha_mining_apr": null,
+        "staking_apr": null,
+        "apy": "17.909166666666667566687465291",
+        "last_autocompounded": "2026-08-23T14:00:00Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "5547091.808778197",
+          "usdValue": "3693288.5848362712992"
+        },
+        "parent": {
+          "tokenAmount": "5547091.808778197",
+          "usdValue": "3693288.5848362712992"
+        }
+      }
+    },
+    {
+      "poolId": "0x6be9a3cd74ea87af3efd4a1ed52315932bd04578c38294a39ca6da557bc688bf",
+      "strategyType": "SingleAssetLooping",
+      "coinType": "0x0041f9f9344cac094454cd574e333c4fdb132d7bcc9379bcd4aab485b2a63942::wbtc::WBTC",
+      "poolName": "ALPHALEND-SINGLE-LOOP-WBTC",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-30T00:20:26Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "0.00001664",
+          "usdValue": "1.3000830102003328"
+        },
+        "parent": {
+          "tokenAmount": "81.20063751",
+          "usdValue": "6344204.8824631524143"
+        }
+      }
+    },
+    {
+      "poolId": "0xc04f71f32a65ddf9ebf6fb69f39261457da28918bfda5d3760013f3ea782a594",
+      "strategyType": "Lp",
+      "coinAType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+      "coinBType": "0xd0e89b2af5e4910726fbcd8b8dd37bb79b29e5f83f7491bca830e94f7f226d29::eth::ETH",
+      "poolName": "USDC-ETH",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:52:00.096907089Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "264.485063",
+          "tokenAmountB": "0.18463243",
+          "usdValue": "717.9096691043472234"
+        },
+        "parent": {
+          "tokenAmountA": "287446.368046",
+          "tokenAmountB": "91.30239103",
+          "usdValue": "511661.06585950798349"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "264.485063",
+        "token2Amount": "0.18463243",
+        "totalLiquidity": "0.692382032"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "287446.368046",
+        "token2Amount": "91.30239103",
+        "totalLiquidity": "271.350601861"
+      },
+      "currentLPPoolPrice": "0.0004067100327576078002771214140456422735579265218647464817962655924",
+      "positionRange": {
+        "lowerPrice": "0.0003062845771168640161764604680301766444621282257275583165283679643",
+        "upperPrice": "0.0004774657653922581114162002421825554089959521103629680933004392696"
+      }
+    },
+    {
+      "poolId": "0x17743a10e89b108fd7c048e7737ce09082e3ef91f416ee93c2566c5dd3f438db",
+      "strategyType": "Lending",
+      "coinType": "0xaafb102dd0902f5055cadecd687fb5b71ca82ef0e0285d90afde828ec58ca96b::btc::BTC",
+      "poolName": "NAVI-SUIBTC",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:52:00.678970930Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "0.129586396",
+          "usdValue": "10124.583641387762353"
+        },
+        "parent": {
+          "tokenAmount": "15.248355467384781553",
+          "usdValue": "1191353.8387405234"
+        }
+      }
+    },
+    {
+      "poolId": "0xddecab961380225c95e6a6089660de2e6028170fbc2cd07ab79b8bf45e3c2645",
+      "strategyType": "Lp",
+      "coinAType": "0xe1b45a0e641b9955a20aa0ad1c1f4ad86aad8afb07296d4085e349a50e90bdca::blue::BLUE",
+      "coinBType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+      "poolName": "BLUEFIN-BLUE-SUI",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:52:00.611101264Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "41268.370392752",
+          "tokenAmountB": "0",
+          "usdValue": "373.086702535674456"
+        },
+        "parent": {
+          "tokenAmountA": "600856.464715647",
+          "tokenAmountB": "1280.074030381",
+          "usdValue": "6379.8117038728671055"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "41268.370392752",
+        "token2Amount": "0",
+        "totalLiquidity": "17493.205206539"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "600856.464715647",
+        "token2Amount": "1280.074030381",
+        "totalLiquidity": "35362.425349023"
+      },
+      "currentLPPoolPrice": "0.01217245612080349032001828530820742696314516295198012559031532215",
+      "positionRange": {
+        "lowerPrice": "0.01795657360753882215203356602157844434798605991680688487676710641",
+        "upperPrice": "0.03839465541923667439004528335321522055298937833167915356939669967"
+      }
+    },
+    {
+      "poolId": "0xcb8b3311b50c89edc2a0e51a0ffc591a651f8c8819ad000aa46f5974a619378d",
+      "strategyType": "SlushLending",
+      "coinType": "0x356a26eb9e012a68958082340d4c4116e7f55615cf27affcff209cf0ae544f59::wal::WAL",
+      "poolName": "ALPHALEND-SLUSH-LENDING-WAL",
+      "apr": {
+        "base_apr": "9.838059880587840135991874692",
+        "alpha_mining_apr": null,
+        "staking_apr": null,
+        "apy": "10.338021318901734701967143333",
+        "last_autocompounded": "2026-08-30T01:10:02Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "4511148.439792411",
+          "usdValue": "106756.32782768740632"
+        },
+        "parent": {
+          "tokenAmount": "105976680.187134037",
+          "usdValue": "2507938.1366285269856"
+        }
+      }
+    },
+    {
+      "poolId": "0x8ceca427f6fef09f7691eb2c9f1bf41e4854230f9e1bd21322b3ea7f76ee6975",
+      "strategyType": "Lending",
+      "coinType": "0x356a26eb9e012a68958082340d4c4116e7f55615cf27affcff209cf0ae544f59::wal::WAL",
+      "poolName": "NAVI-WAL",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:51:59.821803868Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "20984.407720151",
+          "usdValue": "496.596008697373415"
+        },
+        "parent": {
+          "tokenAmount": "64873195.750706414536",
+          "usdValue": "1535224.1774404673"
+        }
+      }
+    },
+    {
+      "poolId": "0x30d912a396974f458d531cef8dadf39e7ea6ba40f670d891422220e7e33659db",
+      "strategyType": "SingleAssetLooping",
+      "coinType": "0x356a26eb9e012a68958082340d4c4116e7f55615cf27affcff209cf0ae544f59::wal::WAL",
+      "poolName": "ALPHALEND-SINGLE-LOOP-WAL",
+      "apr": {
+        "base_apr": "-3.2546995594636591483200000000",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "-3.2023275998843470091514973305",
+        "last_autocompounded": "2026-08-30T00:20:22Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "2430579.063380138",
+          "usdValue": "57519.65353489096577"
+        },
+        "parent": {
+          "tokenAmount": "105976680.187134037",
+          "usdValue": "2507938.1366285269856"
+        }
+      }
+    },
+    {
+      "poolId": "0xd30d849bbddd0c1bc0e2eb552c2dacdf4ae998cc03cd485640eb3db7f456e295",
+      "strategyType": "Lp",
+      "coinAType": "0x3e8e9423d80e1774a7ca128fccd8bf5f1f7753be658c5e645929037f7c819040::lbtc::LBTC",
+      "coinBType": "0xaafb102dd0902f5055cadecd687fb5b71ca82ef0e0285d90afde828ec58ca96b::btc::BTC",
+      "poolName": "BLUEFIN-LBTC-SUIBTC",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:51:59.827868654Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "0",
+          "tokenAmountB": "0.00029216",
+          "usdValue": "22.8264574675558432"
+        },
+        "parent": {
+          "tokenAmountA": "0.04305673",
+          "tokenAmountB": "0.09263357",
+          "usdValue": "10601.481591285229431"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "0",
+        "token2Amount": "0.00029216",
+        "totalLiquidity": "0.097397504"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "0.04305673",
+        "token2Amount": "0.09263357",
+        "totalLiquidity": "18.595670685"
+      },
+      "currentLPPoolPrice": "1.004811297315475135235269074563844632122782747506219503347439391",
+      "positionRange": {
+        "lowerPrice": "0.9996000999800034993388536737191574807693815166461337387834632744",
+        "upperPrice": "1.00020000999999999998247754082192351177135095048860106030871396"
+      }
+    },
+    {
+      "poolId": "0x6fdf026be1d524112c62a8fd9211700fce94bb7e5fa5b7b0c146f1c5d8f0a8fa",
+      "strategyType": "AutobalanceLp",
+      "coinAType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+      "coinBType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+      "poolName": "BLUEFIN-AUTOBALANCE-SUI-USDC-175",
+      "apr": {
+        "base_apr": "53.807184383734221829920000000",
+        "alpha_mining_apr": null,
+        "staking_apr": null,
+        "apy": "71.25881322316720911658194379",
+        "last_autocompounded": "2026-08-30T06:43:46Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "321964.888106487",
+          "tokenAmountB": "241913.411007",
+          "usdValue": "480284.62719501583305"
+        },
+        "parent": {
+          "tokenAmountA": "795590.161799309",
+          "tokenAmountB": "372483.27992",
+          "usdValue": "961520.86858466802651"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "321964.888106487",
+        "token2Amount": "241913.411007",
+        "totalLiquidity": "78281.884370889"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "795590.161799309",
+        "token2Amount": "372483.27992",
+        "totalLiquidity": "28520706.257486616"
+      },
+      "currentLPPoolPrice": "0.7412003109553586488177376271736740582719856386335811133033833216",
+      "positionRange": {
+        "lowerPrice": "0.5825313234387195477994102617018980043145234628578866331506942874",
+        "upperPrice": "0.9399804101046481566513459724751953596422921294136347600441194506"
+      }
+    },
+    {
+      "poolId": "0x4540c5e7de64088c0c2c30abc51f7e6bbe6bc48703667c108aa1de23f6aa40e6",
+      "strategyType": "Lp",
+      "coinAType": "0xfe3afec26c59e874f3c1d60b8203cb3852d2bb2aa415df9548b8d688e6683f93::alpha::ALPHA",
+      "coinBType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+      "poolName": "BLUEFIN-ALPHA-USDC",
+      "apr": {
+        "base_apr": "3.3479766662536372219200000000",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "3.4046256680325015508969954665",
+        "last_autocompounded": "2026-08-30T00:20:54Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "4308.215271402",
+          "tokenAmountB": "3744.665861",
+          "usdValue": "6612.9154287179954158"
+        },
+        "parent": {
+          "tokenAmountA": "4471.252100323",
+          "tokenAmountB": "3747.005946",
+          "usdValue": "6723.8063419512033171"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "4308.215271402",
+        "token2Amount": "3744.665861",
+        "totalLiquidity": "175.409430007"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "4471.252100323",
+        "token2Amount": "3747.005946",
+        "totalLiquidity": "175.409430007"
+      },
+      "currentLPPoolPrice": "0.6684596786694533656233634175933248983612054757539717541200633943",
+      "positionRange": {
+        "lowerPrice": "0.02030872855983009536461233194606532620962148710707925242287742554",
+        "upperPrice": "5.017942611415322964377989401975222877691755661601327718878426305"
+      }
+    },
+    {
+      "poolId": "0x4c0e42f1826170ad9283b321a7f9a453ef9f65aaa626f7d9ee5837726664ecdc",
+      "strategyType": "Lp",
+      "coinAType": "0xfe3afec26c59e874f3c1d60b8203cb3852d2bb2aa415df9548b8d688e6683f93::alpha::ALPHA",
+      "coinBType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+      "poolName": "ALPHA-USDC",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:52:00.089358837Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "654.169216483",
+          "tokenAmountB": "0",
+          "usdValue": "435.54997520765890063"
+        },
+        "parent": {
+          "tokenAmountA": "0.004806567",
+          "tokenAmountB": "0.043248",
+          "usdValue": "0.046446080113610170071"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "654.169216483",
+        "token2Amount": "0",
+        "totalLiquidity": "132.624293478"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "0.004806567",
+        "token2Amount": "0.043248",
+        "totalLiquidity": "0"
+      },
+      "currentLPPoolPrice": "4.178821047591689509447661097846481980158453145610198569843371108",
+      "positionRange": {
+        "lowerPrice": "4.178821047591689509447661097846481980158453145610198569843371108",
+        "upperPrice": "9.006898315882733516258153950802337831206101391914971849517115465"
+      }
+    },
+    {
+      "poolId": "0x58c4a8c5d18c61156e1a5a82811fbf71963a4de3f5d52292504646611a308888",
+      "strategyType": "Lp",
+      "coinAType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+      "coinBType": "0xce7ff77a83ea0cb6fd39bd8748e2ec89a3f41e8efdc3f4eb123e0ca37b184db2::buck::BUCK",
+      "poolName": "BLUEFIN-SUI-BUCK",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:52:00.619213743Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "79.506088033",
+          "tokenAmountB": "0",
+          "usdValue": "58.86643319925229214"
+        },
+        "parent": {
+          "tokenAmountA": "139.947861327",
+          "tokenAmountB": "12.779364655",
+          "usdValue": "116.3600511180728423"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "79.506088033",
+        "token2Amount": "0",
+        "totalLiquidity": "218.763269503"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "139.947861327",
+        "token2Amount": "12.779364655",
+        "totalLiquidity": "0.016833566"
+      },
+      "currentLPPoolPrice": "0.832359512092300269858656672595269761419807959517144731516905695",
+      "positionRange": {
+        "lowerPrice": "1.399315517679903063894956156219819782556206831275304356241148748",
+        "upperPrice": "4.305645225725155503237050434601163558793261561254964686244457387"
+      }
+    },
+    {
+      "poolId": "0xee6f6392cbd9e1997f6e4cf71db0c1ae1611f1f5f7f23f90ad2c64b8f23cceab",
+      "strategyType": "Lp",
+      "coinAType": "0x5d4b302506645c37ff133b98c4b50a5ae14841659738d6d733d59d0d217a93bf::coin::COIN",
+      "coinBType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+      "poolName": "WUSDC-SUI",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:52:00.330133099Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "0",
+          "tokenAmountB": "1622.488404572",
+          "usdValue": "1201.2929782767880238"
+        },
+        "parent": {
+          "tokenAmountA": "58723.65046",
+          "tokenAmountB": "133607.859085968",
+          "usdValue": "157644.628887883314"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "0",
+        "token2Amount": "1622.488404572",
+        "totalLiquidity": "189.323123591"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "58723.65046",
+        "token2Amount": "133607.859085968",
+        "totalLiquidity": "2801.665788172"
+      },
+      "currentLPPoolPrice": "1.34552530754240990027187836197483706484960319742711847696628276",
+      "positionRange": {
+        "lowerPrice": "0.5126985347099980802026912842898614971249011047033367415732356263",
+        "upperPrice": "0.9742382883378296348075957258817895532831745224460836139271403743"
+      }
+    },
+    {
+      "poolId": "0x0b45d1e5889b524dc1a472f59651cdedb8e0a2678e745f27975a9b57c127acdd",
+      "strategyType": "FungibleLp",
+      "coinAType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+      "coinBType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+      "poolName": "BLUEFIN-FUNGIBLE-STSUI-SUI",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": null,
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:52:00.606802803Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "0",
+          "tokenAmountB": "208.879627062",
+          "usdValue": "154.65480590651555796"
+        },
+        "parent": {
+          "tokenAmountA": "12.409641117",
+          "tokenAmountB": "868.983092537",
+          "usdValue": "652.92901745100168223"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "0",
+        "token2Amount": "208.879627062",
+        "totalLiquidity": "822812.429579214"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "12.409641117",
+        "token2Amount": "868.983092537",
+        "totalLiquidity": "1084.030367008"
+      },
+      "currentLPPoolPrice": "1.036861321799135673835315772278967330377364652671507928838266709",
+      "positionRange": {
+        "lowerPrice": "1.030968317925704596181333394968149517319563745934380791524277704",
+        "upperPrice": "1.031483905191809439691524953148899355894443281991372825765982451"
+      }
+    },
+    {
+      "poolId": "0x35f7260fefe3dde7fa5b4bf1319f15554934a94c74acd4ba54161f99470c348f",
+      "strategyType": "Lending",
+      "coinType": "0xa99b8952d4f7d947ea77fe0ecdcc9e5fc0bcab2841d6e2a5aa00c3044e5544b5::navx::NAVX",
+      "poolName": "NAVI-NAVX",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:51:59.829250071Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "6460.345822561",
+          "usdValue": "64.766226586926657815"
+        },
+        "parent": {
+          "tokenAmount": "241964830.87948191003",
+          "usdValue": "2425744.610773109"
+        }
+      }
+    },
+    {
+      "poolId": "0x55b7ae7eb570d3d2ee89a92dd8d958794f1e39c4ee067b28655359c0a152b3aa",
+      "strategyType": "Lending",
+      "coinType": "0x5145494a5f5100e645e4b0aa950fa6b68f614e8c59e17bc5ded3495123a79178::ns::NS",
+      "poolName": "NAVI-NS",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:52:00.085924525Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "181127.356105119",
+          "usdValue": "2345.3213440931399019"
+        },
+        "parent": {
+          "tokenAmount": "7871659.3463671815823",
+          "usdValue": "101925.91045027376"
+        }
+      }
+    },
+    {
+      "poolId": "0xc37ec956fdef6c217505e62444ab93f833c20923755d67d1c8588c9b093ae00e",
+      "strategyType": "Lending",
+      "coinType": "0xd0e89b2af5e4910726fbcd8b8dd37bb79b29e5f83f7491bca830e94f7f226d29::eth::ETH",
+      "poolName": "NAVI-ETH",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:51:59.827095918Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "0.002662039",
+          "usdValue": "6.53768781836994482"
+        },
+        "parent": {
+          "tokenAmount": "753.40901274817622184",
+          "usdValue": "1850293.2995699455"
+        }
+      }
+    },
+    {
+      "poolId": "0x4db8dacf91a31daa296cd3a32a11a140aa44f4ede663798e92cb1cf2e157e6cb",
+      "strategyType": "SingleAssetLooping",
+      "coinType": "0x9d297676e7a4b771ab023291377b2adfaa4938fb9080b8d12430e4b108b836a9::xaum::XAUM",
+      "poolName": "ALPHALEND-SINGLE-LOOP-XAUM",
+      "apr": {
+        "base_apr": "-0.511575886086715612800000000",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "-0.5102701596741865408546345859",
+        "last_autocompounded": "2026-08-30T00:19:51Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "47.786262008",
+          "usdValue": "213905.310122576344"
+        },
+        "parent": {
+          "tokenAmount": "319.100708595",
+          "usdValue": "1428388.268178838335"
+        }
+      }
+    },
+    {
+      "poolId": "0xc38279f945d14b4ec7f8c7b6956d0485ee8fa31a6cf710e462d17714bff028a2",
+      "strategyType": "SingleAssetLooping",
+      "coinType": "0xaafb102dd0902f5055cadecd687fb5b71ca82ef0e0285d90afde828ec58ca96b::btc::BTC",
+      "poolName": "ALPHALEND-SINGLE-LOOP-SUIBTC",
+      "apr": {
+        "base_apr": "1.3519019418417660081600000000",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "1.3610772260148618073571924465",
+        "last_autocompounded": "2026-08-30T00:20:43Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "0.44497178",
+          "usdValue": "34765.640095949533811"
+        },
+        "parent": {
+          "tokenAmount": "2.28019206",
+          "usdValue": "178151.37963940491947"
+        }
+      }
+    },
+    {
+      "poolId": "0x727882553d1ab69b0cabad2984331e7e39445f91cb4046bf7113c36980685528",
+      "strategyType": "Lp",
+      "coinAType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+      "coinBType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+      "poolName": "USDC-SUI",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:52:00.616715649Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "0",
+          "tokenAmountB": "6613.818593086",
+          "usdValue": "4896.8817361542514759"
+        },
+        "parent": {
+          "tokenAmountA": "1958825.294087",
+          "tokenAmountB": "3304057.134248823",
+          "usdValue": "4405056.4754303963123"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "0",
+        "token2Amount": "6613.818593086",
+        "totalLiquidity": "814.454143868"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "1958825.294087",
+        "token2Amount": "3304057.134248823",
+        "totalLiquidity": "22412440.5771557"
+      },
+      "currentLPPoolPrice": "1.34889316048359956423043332520256399555837486711613773838475457",
+      "positionRange": {
+        "lowerPrice": "0.6064847727800647916550521053426779989896898109734383735173389372",
+        "upperPrice": "1.072396479205534061255057042364651465885717017327968699075124348"
+      }
+    },
+    {
+      "poolId": "0xed4302b0db5a1eabc2f8404222572892c0bf7c81004935b23e4f22808b52a0af",
+      "strategyType": "SlushLending",
+      "coinType": "0xdeeb7a4662eec9f2f3def03fb937a663dddaa2e215b8078a284d026b7946c270::deep::DEEP",
+      "poolName": "ALPHALEND-SLUSH-LENDING-DEEP",
+      "apr": {
+        "base_apr": "10.278638482215046323776838378",
+        "alpha_mining_apr": null,
+        "staking_apr": null,
+        "apy": "10.825197063094659455373403028",
+        "last_autocompounded": "2026-08-30T01:10:16Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "58856264.10146",
+          "usdValue": "812169.9481515078466"
+        },
+        "parent": {
+          "tokenAmount": "211828388.81858",
+          "usdValue": "2923064.4212692373218"
+        }
+      }
+    },
+    {
+      "poolId": "0x643f84e0a33b19e2b511be46232610c6eb38e772931f582f019b8bbfb893ddb3",
+      "strategyType": "Lending",
+      "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+      "poolName": "NAVI-SUI",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:52:00.074140141Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "18174.104572647",
+          "usdValue": "13456.135740673063582"
+        },
+        "parent": {
+          "tokenAmount": "4437492.1836544373663",
+          "usdValue": "3285526.2240153956"
+        }
+      }
+    },
+    {
+      "poolId": "0xa213f04c6049f842a7ffe7d39e0c6138a863dc6e25416df950d23ddb27d75661",
+      "strategyType": "Lp",
+      "coinAType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+      "coinBType": "0xc060006111016b8a020ad5b33834984a437aaa7d3c74c18e09a95d48aceab08c::coin::COIN",
+      "poolName": "USDC-USDT",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:51:59.508985333Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "3479.617169",
+          "tokenAmountB": "3983.705993",
+          "usdValue": "7463.0285694749305517"
+        },
+        "parent": {
+          "tokenAmountA": "4530.900301",
+          "tokenAmountB": "4647.905281",
+          "usdValue": "9178.4383158566298396"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "3479.617169",
+        "token2Amount": "3983.705993",
+        "totalLiquidity": "3733.705791572"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "4530.900301",
+        "token2Amount": "4647.905281",
+        "totalLiquidity": "4584.381123581"
+      },
+      "currentLPPoolPrice": "1.000099999999999999902859633818817792615271461456873343435799306",
+      "positionRange": {
+        "lowerPrice": "0.9980020984608850748758893542942814445300701662264027206328875504",
+        "upperPrice": "1.00200190114048465498384960635577984956453013909062282503436457"
+      }
+    },
+    {
+      "poolId": "0x15a537db45889267354a2576e1cf24e84ea7674a4e5691e71dd4c4592c9a8ce9",
+      "strategyType": "SlushLending",
+      "coinType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+      "poolName": "ALPHALEND-SLUSH-LENDING-USDC",
+      "apr": {
+        "base_apr": "7.0833943271520400920456872960",
+        "alpha_mining_apr": null,
+        "staking_apr": null,
+        "apy": "7.34017356885845462244333248",
+        "last_autocompounded": "2026-08-30T01:56:58Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "4217666.777204",
+          "usdValue": "4217455.8938651398"
+        },
+        "parent": {
+          "tokenAmount": "28140297.150423",
+          "usdValue": "28138890.13556547885"
+        }
+      }
+    },
+    {
+      "poolId": "0x16a5cc859b1af17b7478c79ff43e67cc5f5e5d257fba21839060dd398a9eb958",
+      "strategyType": "Lending",
+      "coinType": "0xdeeb7a4662eec9f2f3def03fb937a663dddaa2e215b8078a284d026b7946c270::deep::DEEP",
+      "poolName": "NAVI-DEEP",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:51:59.815971984Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "155594.83373152",
+          "usdValue": "2147.0857855763280992"
+        },
+        "parent": {
+          "tokenAmount": "173186115.6250692902",
+          "usdValue": "2389831.5785946124"
+        }
+      }
+    },
+    {
+      "poolId": "0xce921f354d7eb15f356b274c55834f9098290f08e1e7f1f49f056a2eecb02cf6",
+      "strategyType": "AutobalanceLp",
+      "coinAType": "0x375f70cf2ae4c00bf37117d0c85a2c71545e6ee05c4a5c7d282cd66a4504b068::usdt::USDT",
+      "coinBType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+      "poolName": "BLUEFIN-AUTOBALANCE-SUIUSDT-USDC-ZERO-ZERO",
+      "apr": {
+        "base_apr": "10.330223235644835378720000000",
+        "alpha_mining_apr": null,
+        "staking_apr": null,
+        "apy": "10.882378024271698535585528586",
+        "last_autocompounded": "2026-08-30T06:20:14Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "110251.815394",
+          "tokenAmountB": "108737.725024",
+          "usdValue": "218976.04191900719072"
+        },
+        "parent": {
+          "tokenAmountA": "174623.514145",
+          "tokenAmountB": "173799.955519",
+          "usdValue": "348402.0111948697676"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "110251.815394",
+        "token2Amount": "108737.725024",
+        "totalLiquidity": "2190059.642356852"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "174623.514145",
+        "token2Amount": "173799.955519",
+        "totalLiquidity": "3298937.883941036"
+      },
+      "currentLPPoolPrice": "0.999900009999000099917932213167294192212082960938421629212881981",
+      "positionRange": {
+        "lowerPrice": "0.999900009999000099917932213167294192212082960938421629212881981",
+        "upperPrice": "1.000099999999999999902859633818817792615271461456873343435799306"
+      }
+    },
+    {
+      "poolId": "0xafc0dc5166233af565e30e24755c401ff8958a28a8fdfdbbf407236b67725695",
+      "strategyType": "AutobalanceLp",
+      "coinAType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+      "coinBType": "0x3e8e9423d80e1774a7ca128fccd8bf5f1f7753be658c5e645929037f7c819040::lbtc::LBTC",
+      "poolName": "BLUEFIN-AUTOBALANCE-SUI-LBTC",
+      "apr": {
+        "base_apr": "6.2427588551015245185600000000",
+        "alpha_mining_apr": null,
+        "staking_apr": null,
+        "apy": "6.44164330513843363945625242",
+        "last_autocompounded": "2026-08-30T00:21:05Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "5473.970672764",
+          "tokenAmountB": "0.0224985",
+          "usdValue": "5810.7440833650629121"
+        },
+        "parent": {
+          "tokenAmountA": "36695.260883367",
+          "tokenAmountB": "0.15864911",
+          "usdValue": "39564.482291268884565"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "5473.970672764",
+        "token2Amount": "0.0224985",
+        "totalLiquidity": "6.844678576"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "36695.260883367",
+        "token2Amount": "0.15864911",
+        "totalLiquidity": "1440.73994857"
+      },
+      "currentLPPoolPrice": "0.000009460158992330205629976356926349413444718663630694214931051935058",
+      "positionRange": {
+        "lowerPrice": "0.000004146772940173254703088314501192416019477337922249969527813279375",
+        "upperPrice": "0.0001917397032066221532816868184654962007699305975480658766139962299"
+      }
+    },
+    {
+      "poolId": "0x6ae707d20a057d48100539c716072725e068aa1bc13ea9fe39700ec6e75401ee",
+      "strategyType": "FungibleLending",
+      "coinType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+      "poolName": "ALPHALEND-DEEPBOOK-USDC",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": null,
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:52:00.694752072Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "209.305778",
+          "usdValue": "209.2953127111"
+        },
+        "parent": {
+          "tokenAmount": "0",
+          "usdValue": "0"
+        }
+      }
+    },
+    {
+      "poolId": "0x8d9220587b2969429c517e76b3695f01cb3749849d69937c4140a6715bf14c7f",
+      "strategyType": "Lp",
+      "coinAType": "0xc060006111016b8a020ad5b33834984a437aaa7d3c74c18e09a95d48aceab08c::coin::COIN",
+      "coinBType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+      "poolName": "BLUEFIN-USDT-USDC",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:52:00.700110826Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "677.945979",
+          "tokenAmountB": "581.394431",
+          "usdValue": "1259.2908146185371392"
+        },
+        "parent": {
+          "tokenAmountA": "21092.206508",
+          "tokenAmountB": "12845.395951",
+          "usdValue": "33936.321596348438785"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "677.945979",
+        "token2Amount": "581.394431",
+        "totalLiquidity": "839.915275718"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "21092.206508",
+        "token2Amount": "12845.395951",
+        "totalLiquidity": "85602.145761778"
+      },
+      "currentLPPoolPrice": "0.9998000299960004999020458317327527668405236364665165217285301827",
+      "positionRange": {
+        "lowerPrice": "0.9985011993203058833757742785380850593826110421561738382362083749",
+        "upperPrice": "1.001501050455136529945538736706068965224527404887024486987985246"
+      }
+    },
+    {
+      "poolId": "0x99b9bd1d07690a658b9723509278b83715f7c4bec2bc5983316c002b597dfabd",
+      "strategyType": "Lp",
+      "coinAType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+      "coinBType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+      "poolName": "BLUEFIN-SUI-USDC",
+      "apr": {
+        "base_apr": "28.542979110809373592320000000",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "33.03089283678259846510627539",
+        "last_autocompounded": "2026-08-30T00:21:09Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "15128.662005726",
+          "tokenAmountB": "2000.809669",
+          "usdValue": "13201.994880842049447"
+        },
+        "parent": {
+          "tokenAmountA": "299097.139394079",
+          "tokenAmountB": "45626.947217",
+          "usdValue": "267076.66045049548424"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "15128.662005726",
+        "token2Amount": "2000.809669",
+        "totalLiquidity": "1383.894556148"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "299097.139394079",
+        "token2Amount": "45626.947217",
+        "totalLiquidity": "3842.283116025"
+      },
+      "currentLPPoolPrice": "0.7417193068510373050343037691014366678188371621586936398497381839",
+      "positionRange": {
+        "lowerPrice": "0.6650593824453587501251492889146323595789822761556388869234844677",
+        "upperPrice": "1.503927857541614692909808014367185171568654422452113854037592022"
+      }
+    },
+    {
+      "poolId": "0x1d30d1b07d78341810a604ad34734001b3b70362c6502de2220999074429a641",
+      "strategyType": "Lending",
+      "coinType": "0x375f70cf2ae4c00bf37117d0c85a2c71545e6ee05c4a5c7d282cd66a4504b068::usdt::USDT",
+      "poolName": "NAVI-SUIUSDT",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:51:59.515605746Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "64.318346982",
+          "usdValue": "64.31364402446867616"
+        },
+        "parent": {
+          "tokenAmount": "735571.52042855613602",
+          "usdValue": "735517.7354389824"
+        }
+      }
+    },
+    {
+      "poolId": "0xd1125035ab6e2889239442031c130c641b75b430b71057bb79710ad578cc2867",
+      "strategyType": "Lending",
+      "coinType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+      "poolName": "NAVI-STSUI",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:51:59.510531879Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "1342.789044458",
+          "usdValue": "1031.473891682849917"
+        },
+        "parent": {
+          "tokenAmount": "11864.033323756699161",
+          "usdValue": "9113.449855743967"
+        }
+      }
+    },
+    {
+      "poolId": "0x89793208211927a4d1458a59d34b775aaec17af8c98a59a1ba97f7b005c0e587",
+      "strategyType": "Lp",
+      "coinAType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+      "coinBType": "0x2053d08c1e2bd02791056171aab0fd12bd7cd7efad2ab8f6b9c8902f14df2ff2::ausd::AUSD",
+      "poolName": "BLUEFIN-SUI-AUSD",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:52:04.408293267Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "190.389317668",
+          "tokenAmountB": "0",
+          "usdValue": "140.96455161650911544"
+        },
+        "parent": {
+          "tokenAmountA": "313.112894702",
+          "tokenAmountB": "83.362636",
+          "usdValue": "315.19851563003902379"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "190.389317668",
+        "token2Amount": "0",
+        "totalLiquidity": "21.983331099"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "313.112894702",
+        "token2Amount": "83.362636",
+        "totalLiquidity": "1.487308759"
+      },
+      "currentLPPoolPrice": "0.7416451423368036261139215085270693236743681889974772462058802765",
+      "positionRange": {
+        "lowerPrice": "0.9971050045517726505396383887529870388280089048588764904469244408",
+        "upperPrice": "1.889040178621719855325973543843627931740058441052818554091726107"
+      }
+    },
+    {
+      "poolId": "0x139d3ed6292b4ac8978b31adb3415bfa5cdb1d1a6b8f364adbe3317158792413",
+      "strategyType": "Lyf",
+      "coinAType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+      "coinBType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+      "poolName": "BLUEFIN-LYF-STSUI-SUI",
+      "apr": {
+        "base_apr": "-0.1009460271475710244800000000",
+        "alpha_mining_apr": "0",
+        "staking_apr": "1.2217683717880501283",
+        "apy": "1.1271241908372697793083716528",
+        "last_autocompounded": "2026-08-30T00:20:10Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "1.6632600087015590568",
+          "tokenAmountB": "7.6921302321160739084",
+          "usdValue": "6.9729115431692784139"
+        },
+        "parent": {
+          "tokenAmountA": "5227.9700635",
+          "tokenAmountB": "24079.152037784",
+          "usdValue": "21844.148248559214234"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "1.6632600087015590568",
+        "token2Amount": "7.6921302321160739084",
+        "totalLiquidity": "235023.695721669"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "5227.9700635",
+        "token2Amount": "24079.152037784",
+        "totalLiquidity": "288801618.705790283"
+      },
+      "currentLPPoolPrice": "1.036965007931315587435558486940601581433196482205550818338914994",
+      "positionRange": {
+        "lowerPrice": "1.036861321799135673835315772278967330377364652671507928838266709",
+        "upperPrice": "1.037068704432108718959805484611850588601103620972750983861876095"
+      }
+    },
+    {
+      "poolId": "0x18db5470cc2da4f74b1b957891f274d896764d08c56c3941788cef84d2a1362e",
+      "strategyType": "SlushLending",
+      "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+      "poolName": "ALPHALEND-SLUSH-LENDING-SUI",
+      "apr": {
+        "base_apr": "2.8659365535794394352064474028",
+        "alpha_mining_apr": null,
+        "staking_apr": null,
+        "apy": "2.9073803720978785847250946962",
+        "last_autocompounded": "2026-08-30T06:53:59Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "6634376.242594636",
+          "usdValue": "4912102.6523315317939"
+        },
+        "parent": {
+          "tokenAmount": "15394166.159012783",
+          "usdValue": "11397864.946915595773"
+        }
+      }
+    },
+    {
+      "poolId": "0xd601c2d1f451a1493e8d071482272a83e6dafbcdb82b249ca5b3ac909c4138f3",
+      "strategyType": "Lp",
+      "coinAType": "0xfe3afec26c59e874f3c1d60b8203cb3852d2bb2aa415df9548b8d688e6683f93::alpha::ALPHA",
+      "coinBType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+      "poolName": "BLUEFIN-ALPHA-STSUI",
+      "apr": {
+        "base_apr": "0.1457340576396780744000000000",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0.1458402527459767838990956079",
+        "last_autocompounded": "2026-08-30T06:20:21Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "216492.07230276",
+          "tokenAmountB": "110426.120948419",
+          "usdValue": "228966.46943435622471"
+        },
+        "parent": {
+          "tokenAmountA": "217495.698012885",
+          "tokenAmountB": "111267.985184696",
+          "usdValue": "230281.37432711068472"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "216492.07230276",
+        "token2Amount": "110426.120948419",
+        "totalLiquidity": "345249.948135758"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "217495.698012885",
+        "token2Amount": "111267.985184696",
+        "totalLiquidity": "345249.948135758"
+      },
+      "currentLPPoolPrice": "0.8666735984362685647777408788532688651086269046867902696420078325",
+      "positionRange": {
+        "lowerPrice": "0.3734576180454011849209166369907002178200167537992664917497970005",
+        "upperPrice": "5.002408544583291681681730578776971107907645487120484524713567845"
+      }
+    },
+    {
+      "poolId": "0xbc0de037958d7988710c40f4e7317f8f3ffca4fa3cc9e1c18bc1ebd7ec65cd6e",
+      "strategyType": "Lp",
+      "coinAType": "0x027792d9fed7f9844eb4839566001bb6f6cb4804f66aa2da6fe1ee242d896881::coin::COIN",
+      "coinBType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+      "poolName": "BLUEFIN-WBTC-USDC",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:51:59.824194408Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "0.00002052",
+          "tokenAmountB": "0",
+          "usdValue": "1.6017537955898120508"
+        },
+        "parent": {
+          "tokenAmountA": "0.0067799",
+          "tokenAmountB": "83.495377",
+          "usdValue": "612.71783764632381692"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "0.00002052",
+        "token2Amount": "0",
+        "totalLiquidity": "0.000569375"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "0.0067799",
+        "token2Amount": "83.495377",
+        "totalLiquidity": "0.000162507"
+      },
+      "currentLPPoolPrice": "79398.62567802418537962981696798112212770289450263100650686867778",
+      "positionRange": {
+        "lowerPrice": "95304.01404531806254264427433708350300823369812970696785279945597",
+        "upperPrice": "120670.0704196543147091983334084737303034546309651249049802531002"
+      }
+    },
+    {
+      "poolId": "0xf495b997ae10b8bb0996c1ee56a1cc7832daec36a9380e0932e41256d97cabad",
+      "strategyType": "Lp",
+      "coinAType": "0xa99b8952d4f7d947ea77fe0ecdcc9e5fc0bcab2841d6e2a5aa00c3044e5544b5::navx::NAVX",
+      "coinBType": "0x549e8b69270defbfafd4f94e17ec44cdbdd99820b33bda2278dea3b9a32d3f55::cert::CERT",
+      "poolName": "BLUEFIN-NAVX-VSUI",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:51:59.512166841Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "8376.810277332",
+          "tokenAmountB": "0",
+          "usdValue": "83.979156441242897521"
+        },
+        "parent": {
+          "tokenAmountA": "12520.581283508",
+          "tokenAmountB": "113.72559966",
+          "usdValue": "215.39613643206635267"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "8376.810277332",
+        "token2Amount": "0",
+        "totalLiquidity": "4952.386324641"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "12520.581283508",
+        "token2Amount": "113.72559966",
+        "totalLiquidity": "12559.999685983"
+      },
+      "currentLPPoolPrice": "0.01260853473287149620995342339400251776331289576659881598199205916",
+      "positionRange": {
+        "lowerPrice": "0.01831930213861008131523919327180592420033413082615664124104747971",
+        "upperPrice": "0.03081277163125906485879599416159204219211125611867426133754986896"
+      }
+    },
+    {
+      "poolId": "0xec9a1b3aad68c7993750c322f349cdf716f4ee4ec6932d9d876460b056f2319f",
+      "strategyType": "Lp",
+      "coinAType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+      "coinBType": "0xd0e89b2af5e4910726fbcd8b8dd37bb79b29e5f83f7491bca830e94f7f226d29::eth::ETH",
+      "poolName": "BLUEFIN-STSUI-ETH",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:52:00.346068532Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "0.589633915",
+          "tokenAmountB": "0",
+          "usdValue": "0.45293189684812615"
+        },
+        "parent": {
+          "tokenAmountA": "340.155095082",
+          "tokenAmountB": "0.00197856",
+          "usdValue": "266.15192817412754322"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "0.589633915",
+        "token2Amount": "0",
+        "totalLiquidity": "0.055219632"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "340.155095082",
+        "token2Amount": "0.00197856",
+        "totalLiquidity": "0"
+      },
+      "currentLPPoolPrice": "0.0000000000000000005421214630269581920957857536925546182025993520985902159004757999",
+      "positionRange": {
+        "lowerPrice": "0.001103841028546963015211451304874717429361938764613257740174860759",
+        "upperPrice": "0.001400436596151127213942007089711247540582627045490431270820312492"
+      }
+    },
+    {
+      "poolId": "0x4b22c2fc59c7697eea08c1cc1eadf231415d66b842875ba4730a8619efa38ced",
+      "strategyType": "Looping",
+      "coinType": "0xbde4ba4c2e274a60ce15c1cfff9e5c42e41654ac8b6d906a57efa4bd3c29f47d::hasui::HASUI",
+      "poolName": "NAVI-LOOP-HASUI-SUI",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:52:00.067404526Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "2600.6279909279999999",
+          "usdValue": "2082.2412564535790043"
+        },
+        "parent": {
+          "tokenAmount": "21136989.63844563784",
+          "usdValue": "16923724.58342191"
+        }
+      }
+    },
+    {
+      "poolId": "0x723124191b04adb8222eda0c93f5b3e950b27416c27bf67556aa8e449eff091b",
+      "strategyType": "FungibleLending",
+      "coinType": "0x44f838219cf67b058f3b37907b655f226153c18e33dfcd0da559a844fea9b1c1::usdsui::USDSUI",
+      "poolName": "ALPHALEND-DEEPBOOK-USDSUI",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": null,
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:52:00.689572267Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "1091.676406",
+          "usdValue": "1092.61276960371838"
+        },
+        "parent": {
+          "tokenAmount": "0",
+          "usdValue": "0"
+        }
+      }
+    },
+    {
+      "poolId": "0xbdf4f673b34274f36be284bca3f765083380fefb29141f971db289294bf679c6",
+      "strategyType": "Lp",
+      "coinAType": "0xaf8cd5edc19c4512f4259f0bee101a40d41ebed738ade5874359610ef8eeced5::coin::COIN",
+      "coinBType": "0x5d4b302506645c37ff133b98c4b50a5ae14841659738d6d733d59d0d217a93bf::coin::COIN",
+      "poolName": "WETH-WUSDC",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:52:00.609469270Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "0",
+          "tokenAmountB": "0",
+          "usdValue": "0"
+        },
+        "parent": {
+          "tokenAmountA": "1.84761086",
+          "tokenAmountB": "2317.362487",
+          "usdValue": "6856.5683451994692822"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "0",
+        "token2Amount": "0",
+        "totalLiquidity": "0"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "1.84761086",
+        "token2Amount": "2317.362487",
+        "totalLiquidity": "4.71859075"
+      },
+      "currentLPPoolPrice": "2464.908464401565709111215009046915196706660309735239559271780467",
+      "positionRange": {
+        "lowerPrice": "2094.390996134472891907237749932734181880197947480296449442564995",
+        "upperPrice": "2930.713820980037791732056858635218349926053331140049167504182641"
+      }
+    },
+    {
+      "poolId": "0x185c2124971c44836ce303ed5cdf8a3f614105a4d8948bb98c81a816d087dba9",
+      "strategyType": "SingleAssetLooping",
+      "coinType": "0x77045f1b9f811a7a8fb9ebd085b5b0c55c5cb0d1520ff55f7037f89b5da9f5f1::TBTC::TBTC",
+      "poolName": "ALPHALEND-SINGLE-LOOP-TBTC",
+      "apr": {
+        "base_apr": "-0.1954014406348986201600000000",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "-0.1952107432964700350908060499",
+        "last_autocompounded": "2026-08-30T00:20:38Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "0.0084668300000000000001",
+          "usdValue": "661.51333132538964911"
+        },
+        "parent": {
+          "tokenAmount": "46.71484878",
+          "usdValue": "3649830.6023410904001"
+        }
+      }
+    },
+    {
+      "poolId": "0x5b975bf7d0f0e3784a5b2db8f0a3e0b45cdcc31b39a222e680716a6ad7eba67f",
+      "strategyType": "Lp",
+      "coinAType": "0x375f70cf2ae4c00bf37117d0c85a2c71545e6ee05c4a5c7d282cd66a4504b068::usdt::USDT",
+      "coinBType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+      "poolName": "BLUEFIN-SUIUSDT-USDC",
+      "apr": {
+        "base_apr": "10.634565075642143642880000000",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "11.220337332380836414813529697",
+        "last_autocompounded": "2026-08-30T00:20:01Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "1716.388407",
+          "tokenAmountB": "1692.817211",
+          "usdValue": "3408.99547481913016"
+        },
+        "parent": {
+          "tokenAmountA": "174623.514145",
+          "tokenAmountB": "173799.955519",
+          "usdValue": "348402.0111948697676"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "1716.388407",
+        "token2Amount": "1692.817211",
+        "totalLiquidity": "34094.61302892"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "174623.514145",
+        "token2Amount": "173799.955519",
+        "totalLiquidity": "3298937.883941036"
+      },
+      "currentLPPoolPrice": "0.999900009999000099917932213167294192212082960938421629212881981",
+      "positionRange": {
+        "lowerPrice": "0.999900009999000099917932213167294192212082960938421629212881981",
+        "upperPrice": "1.000099999999999999902859633818817792615271461456873343435799306"
+      }
+    },
+    {
+      "poolId": "0xf5e643282e76af102aada38c67aae7eaec1ba2fe3301871f9fcca482893f96f2",
+      "strategyType": "Lp",
+      "coinAType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+      "coinBType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+      "poolName": "BLUEFIN-STSUI-SUI",
+      "apr": {
+        "base_apr": "0.9305470011609989539200000000",
+        "alpha_mining_apr": "0",
+        "staking_apr": "1.2217683717880501283",
+        "apy": "2.1756339471714625233289552845",
+        "last_autocompounded": "2026-08-30T00:20:03Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "5189.804093073",
+          "tokenAmountB": "24001.44820753",
+          "usdValue": "21757.298721607371747"
+        },
+        "parent": {
+          "tokenAmountA": "5227.9700635",
+          "tokenAmountB": "24079.152037784",
+          "usdValue": "21844.148248559214234"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "5189.804093073",
+        "token2Amount": "24001.44820753",
+        "totalLiquidity": "288565014.672149999"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "5227.9700635",
+        "token2Amount": "24079.152037784",
+        "totalLiquidity": "288801618.705790283"
+      },
+      "currentLPPoolPrice": "1.036965007931315587435558486940601581433196482205550818338914994",
+      "positionRange": {
+        "lowerPrice": "1.036861321799135673835315772278967330377364652671507928838266709",
+        "upperPrice": "1.037068704432108718959805484611850588601103620972750983861876095"
+      }
+    },
+    {
+      "poolId": "0x46de57bfaa096c674492c3892caa261cf34cc46a2e539ece91f0db3e46e3f6c3",
+      "strategyType": "Lp",
+      "coinAType": "0xdeeb7a4662eec9f2f3def03fb937a663dddaa2e215b8078a284d026b7946c270::deep::DEEP",
+      "coinBType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+      "poolName": "BLUEFIN-DEEP-SUI",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-27T17:28:47Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "45868.321573",
+          "tokenAmountB": "0",
+          "usdValue": "632.94660173335733"
+        },
+        "parent": {
+          "tokenAmountA": "573946.498425",
+          "tokenAmountB": "1865.272828643",
+          "usdValue": "9301.0592099895907059"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "45868.321573",
+        "token2Amount": "0",
+        "totalLiquidity": "1127.300991295"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "573946.498425",
+        "token2Amount": "1865.272828643",
+        "totalLiquidity": "2458.823944569"
+      },
+      "currentLPPoolPrice": "0.01862032618612427811282960853154488942623033154682620050197298659",
+      "positionRange": {
+        "lowerPrice": "0.03080967029832305642389457742704163945854546769881152415500276065",
+        "upperPrice": "0.05140847350887142785312931452898441243697389674926924349537325132"
+      }
+    },
+    {
+      "poolId": "0x4b28663453af487a81d4fb2ba7c96cccd63978b83f950d3dcf60dd88116e3e91",
+      "strategyType": "Lp",
+      "coinAType": "0xe1b45a0e641b9955a20aa0ad1c1f4ad86aad8afb07296d4085e349a50e90bdca::blue::BLUE",
+      "coinBType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+      "poolName": "BLUEFIN-BLUE-USDC",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:52:00.324722623Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "1909.683960254",
+          "tokenAmountB": "0",
+          "usdValue": "17.264497842676287"
+        },
+        "parent": {
+          "tokenAmountA": "1695468.788117684",
+          "tokenAmountB": "6335.464393",
+          "usdValue": "21663.033198758272202"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "1909.683960254",
+        "token2Amount": "0",
+        "totalLiquidity": "29.506194052"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "1695468.788117684",
+        "token2Amount": "6335.464393",
+        "totalLiquidity": "16.144304736"
+      },
+      "currentLPPoolPrice": "0.009004202738099449197652629729236525464130686935368322829438651038",
+      "positionRange": {
+        "lowerPrice": "0.02700539127437416393806959133167522849540290695824240168211790148",
+        "upperPrice": "0.06131322277488112775391247808025417520298372482540728949619031709"
+      }
+    },
+    {
+      "poolId": "0xe4eef7d4d8cafa3ef90ea486ff7d1eec347718375e63f1f778005ae646439aad",
+      "strategyType": "Lending",
+      "coinType": "0xaf8cd5edc19c4512f4259f0bee101a40d41ebed738ade5874359610ef8eeced5::coin::COIN",
+      "poolName": "NAVI-WETH",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:52:00.660337624Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "0.03230894",
+          "usdValue": "79.378244391542680501"
+        },
+        "parent": {
+          "tokenAmount": "84.349518957893552097",
+          "usdValue": "207234.18131788715"
+        }
+      }
+    },
+    {
+      "poolId": "0x0d9598006d37077b4935400f6525d7f1070784e2d6f04765d76ae0a4880f7d0a",
+      "strategyType": "Lending",
+      "coinType": "0x549e8b69270defbfafd4f94e17ec44cdbdd99820b33bda2278dea3b9a32d3f55::cert::CERT",
+      "poolName": "NAVI-VSUI",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:51:59.512666275Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "347.654619226",
+          "usdValue": "274.74388338998743219"
+        },
+        "parent": {
+          "tokenAmount": "16047813.92088650837",
+          "usdValue": "12682238.269580057"
+        }
+      }
+    },
+    {
+      "poolId": "0xc4caf2d31693974b838ffb83b0c8ae880a6b09ca251a07062cf66453bf3e3ce0",
+      "strategyType": "Looping",
+      "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+      "poolName": "ALPHALEND-LOOP-SUI-STSUI",
+      "apr": {
+        "base_apr": "1.5927145865486995276800000000",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "1.6054600080791070482177929075",
+        "last_autocompounded": "2026-08-30T00:20:36Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "42545.537802957260541",
+          "usdValue": "30362.549863203452872"
+        },
+        "parent": {
+          "tokenAmount": "8506389.16700317",
+          "usdValue": "6534249.2735328793303"
+        }
+      }
+    },
+    {
+      "poolId": "0x045e4e3ccd383bedeb8fda54c39a7a1b1a6ed6a9f66aec4998984373558f96a0",
+      "strategyType": "Lp",
+      "coinAType": "0xa99b8952d4f7d947ea77fe0ecdcc9e5fc0bcab2841d6e2a5aa00c3044e5544b5::navx::NAVX",
+      "coinBType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+      "poolName": "NAVX-SUI",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:51:59.826263543Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "1849.669193589",
+          "tokenAmountB": "83.351738128",
+          "usdValue": "80.257052942142563546"
+        },
+        "parent": {
+          "tokenAmountA": "10116746.477390685",
+          "tokenAmountB": "98561.488527789",
+          "usdValue": "174397.437953597586"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "1849.669193589",
+        "token2Amount": "83.351738128",
+        "totalLiquidity": "4565.224940066"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "10116746.477390685",
+        "token2Amount": "98561.488527789",
+        "totalLiquidity": "1456610.748241921"
+      },
+      "currentLPPoolPrice": "0.01353623812439265345304447008308781686244773947149170986535685385",
+      "positionRange": {
+        "lowerPrice": "0.009621377671341173800591863690800508850414682181637808980807960893",
+        "upperPrice": "0.01490900756657177574978551475736441196232114129769485142719647855"
+      }
+    },
+    {
+      "poolId": "0x31cc72ec8a332d5e0ecd65c8d5d778333e1c8432a8826a88a8c51eb4e7dc6fac",
+      "strategyType": "Lp",
+      "coinAType": "0x027792d9fed7f9844eb4839566001bb6f6cb4804f66aa2da6fe1ee242d896881::coin::COIN",
+      "coinBType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+      "poolName": "BLUEFIN-WBTC-SUI",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:51:59.516358234Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "0",
+          "tokenAmountB": "461.841350518",
+          "usdValue": "341.94806563286101844"
+        },
+        "parent": {
+          "tokenAmountA": "0.0011179",
+          "tokenAmountB": "7655.630343722",
+          "usdValue": "5755.5020386494005207"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "0",
+        "token2Amount": "461.841350518",
+        "totalLiquidity": "2.303198207"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "0.0011179",
+        "token2Amount": "7655.630343722",
+        "totalLiquidity": "2.303228442"
+      },
+      "currentLPPoolPrice": "82177.26468133138211664990431997091987719041845206738475586258582",
+      "positionRange": {
+        "lowerPrice": "49849.26099647702190530023297583716827035301464193099822956604991",
+        "upperPrice": "82185.48240779951525486311379453728570713374370132466335238174689"
+      }
+    },
+    {
+      "poolId": "0x0c81278074f114f2a02f27edc05f6c02f40d7644973ef6bddb803f9fc73725b8",
+      "strategyType": "AutobalanceLp",
+      "coinAType": "0xdeeb7a4662eec9f2f3def03fb937a663dddaa2e215b8078a284d026b7946c270::deep::DEEP",
+      "coinBType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+      "poolName": "BLUEFIN-AUTOBALANCE-DEEP-SUI-175",
+      "apr": {
+        "base_apr": "44.805678004632322702080000000",
+        "alpha_mining_apr": null,
+        "staking_apr": null,
+        "apy": "56.519583734972144384300918305",
+        "last_autocompounded": "2026-08-30T03:04:42Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "3007519.135131",
+          "tokenAmountB": "1628.398304916",
+          "usdValue": "42707.056802520174677"
+        },
+        "parent": {
+          "tokenAmountA": "4938286.714601",
+          "tokenAmountB": "31945.404857833",
+          "usdValue": "91796.883645468493786"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "3007519.135131",
+        "token2Amount": "1628.398304916",
+        "totalLiquidity": "84347.594126996"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "4938286.714601",
+        "token2Amount": "31945.404857833",
+        "totalLiquidity": "34217415.083096636"
+      },
+      "currentLPPoolPrice": "0.01860543662625898087622786353044444872730883409672294006513858446",
+      "positionRange": {
+        "lowerPrice": "0.01844059113292968209950283002495022486501580254555964191488358201",
+        "upperPrice": "0.02598545935124138062611422111640497004117072188079375152290552336"
+      }
+    },
+    {
+      "poolId": "0x4043b9e628d0cc6c2e3f322e6a7bddf603a3bcc084992355b55f4c23516bb6ba",
+      "strategyType": "Lp",
+      "coinAType": "0xaafb102dd0902f5055cadecd687fb5b71ca82ef0e0285d90afde828ec58ca96b::btc::BTC",
+      "coinBType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+      "poolName": "BLUEFIN-SUIBTC-USDC",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:52:00.330872268Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "0.00018083",
+          "tokenAmountB": "0",
+          "usdValue": "14.1282458374114291"
+        },
+        "parent": {
+          "tokenAmountA": "0.6770053",
+          "tokenAmountB": "4869.004079",
+          "usdValue": "57763.176995717886981"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "0.00018083",
+        "token2Amount": "0",
+        "totalLiquidity": "0.006607745"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "0.6770053",
+        "token2Amount": "4869.004079",
+        "totalLiquidity": "2.279526563"
+      },
+      "currentLPPoolPrice": "78169.67926743215089350920830894319698096330582668553913598002439",
+      "positionRange": {
+        "lowerPrice": "81783.83266243842542882059799678928978603524791581229358093915385",
+        "upperPrice": "96261.78718256827157627598061035233678733312931252944738956114173"
+      }
+    },
+    {
+      "poolId": "0x708a0b66b17407ae46ec80c20899b0c86fbf5865cb31f5b6c1e0847b997426ad",
+      "strategyType": "Lyf",
+      "coinAType": "0x375f70cf2ae4c00bf37117d0c85a2c71545e6ee05c4a5c7d282cd66a4504b068::usdt::USDT",
+      "coinBType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+      "poolName": "BLUEFIN-LYF-SUIUSDT-USDC",
+      "apr": {
+        "base_apr": "5.8669800088929651892800000000",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "6.0424197323571959827859245685",
+        "last_autocompounded": "2026-08-30T00:20:45Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "19.707140688412981123",
+          "tokenAmountB": "19.436502407354353749",
+          "usdValue": "39.141230284519830397"
+        },
+        "parent": {
+          "tokenAmountA": "174623.514145",
+          "tokenAmountB": "173799.955519",
+          "usdValue": "348402.0111948697676"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "19.707140688412981123",
+        "token2Amount": "19.436502407354353749",
+        "totalLiquidity": "810.449554251"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "174623.514145",
+        "token2Amount": "173799.955519",
+        "totalLiquidity": "3298937.883941036"
+      },
+      "currentLPPoolPrice": "0.999900009999000099917932213167294192212082960938421629212881981",
+      "positionRange": {
+        "lowerPrice": "0.999900009999000099917932213167294192212082960938421629212881981",
+        "upperPrice": "1.000099999999999999902859633818817792615271461456873343435799306"
+      }
+    },
+    {
+      "poolId": "0x30066d9879374276dc01177fbd239a9377b497bcd347c82811d75fcda35b18e5",
+      "strategyType": "Lp",
+      "coinAType": "0xc060006111016b8a020ad5b33834984a437aaa7d3c74c18e09a95d48aceab08c::coin::COIN",
+      "coinBType": "0x5d4b302506645c37ff133b98c4b50a5ae14841659738d6d733d59d0d217a93bf::coin::COIN",
+      "poolName": "USDT-WUSDC",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T12:58:17Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "9927.394202",
+          "tokenAmountB": "0",
+          "usdValue": "9927.0936377610738801"
+        },
+        "parent": {
+          "tokenAmountA": "13434.611845",
+          "tokenAmountB": "41045.671713",
+          "usdValue": "54478.135313707081728"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "9927.394202",
+        "token2Amount": "0",
+        "totalLiquidity": "54465.012823964"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "13434.611845",
+        "token2Amount": "41045.671713",
+        "totalLiquidity": "5436.610543395"
+      },
+      "currentLPPoolPrice": "1.00110055016503300458644489833070717228550204314633218612872862",
+      "positionRange": {
+        "lowerPrice": "2979.765921746221306474285575546238500453367207290965554347968972",
+        "upperPrice": "3039.958146574538494511190226198354187249052907827201555173007601"
+      }
+    },
+    {
+      "poolId": "0x005a2ebeb982a1e569a54795bce1eeb4d88900b674440f8487c2846da1706182",
+      "strategyType": "Lp",
+      "coinAType": "0x76cb819b01abed502bee8a702b4c2d547532c12f25001c9dea795a5e631c26f1::fud::FUD",
+      "coinBType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+      "poolName": "FUD-SUI",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:51:59.828575710Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "308970786718.08316",
+          "tokenAmountB": "0",
+          "usdValue": "2004.2934934402054589"
+        },
+        "parent": {
+          "tokenAmountA": "629607204554.70145",
+          "tokenAmountB": "2276.05768592",
+          "usdValue": "5769.4586427726600598"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "308970786718.08316",
+        "token2Amount": "0",
+        "totalLiquidity": "608693.077837611"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "629607204554.70145",
+        "token2Amount": "2276.05768592",
+        "totalLiquidity": "248015.985250303"
+      },
+      "currentLPPoolPrice": "0.00000000869538968383156115521113267745072389483187174755855398206046855",
+      "positionRange": {
+        "lowerPrice": "0.00000002693257276595170218974810240293657579556701293256179054398306326",
+        "upperPrice": "0.0000009659938323919579467994641559764800439976277583449432605267110919"
+      }
+    },
+    {
+      "poolId": "0xccda433a3324dc743478c7f79cce584628f6303501281167a3f4b386187c8c63",
+      "strategyType": "SlushLooping",
+      "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+      "poolName": "ALPHALEND-SLUSH-STSUI-SUI-LOOP",
+      "apr": {
+        "base_apr": "4.1502120913162807689600000000",
+        "alpha_mining_apr": null,
+        "staking_apr": null,
+        "apy": "4.237496272985330492133471124",
+        "last_autocompounded": "2026-08-30T01:25:47Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "748114.71099540314095",
+          "usdValue": "553905.3140422398583"
+        },
+        "parent": {
+          "tokenAmount": "15394166.159012783",
+          "usdValue": "11397864.946915595773"
+        }
+      }
+    },
+    {
+      "poolId": "0xd5757d9f00db3f21a0fa38a86a5c1d52ae44828cc59f1798550e2ccf260b2a34",
+      "strategyType": "Lp",
+      "coinAType": "0xb45fcfcc2cc07ce0702cc2d229621e046c906ef14d9b25e8e4d25f6e8763fef7::send::SEND",
+      "coinBType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+      "poolName": "BLUEFIN-SEND-USDC",
+      "apr": {
+        "base_apr": "0",
+        "alpha_mining_apr": "0",
+        "staking_apr": null,
+        "apy": "0",
+        "last_autocompounded": "2026-08-29T07:52:00.674754947Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "4187.038516",
+          "tokenAmountB": "0",
+          "usdValue": "213.43378219876195482"
+        },
+        "parent": {
+          "tokenAmountA": "7093.355054",
+          "tokenAmountB": "19.134099",
+          "usdValue": "380.71605868538094216"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "4187.038516",
+        "token2Amount": "0",
+        "totalLiquidity": "5.507588783"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "7093.355054",
+        "token2Amount": "19.134099",
+        "totalLiquidity": "0.030144119"
+      },
+      "currentLPPoolPrice": "0.05014931794450828311105017890626544389820846420870748688106415636",
+      "positionRange": {
+        "lowerPrice": "0.3012122829023184755677042227335434697513065821652846579766955678",
+        "upperPrice": "0.8869257579009987203414807029443431294155544314292343449957753279"
+      }
+    },
+    {
+      "poolId": "0x0bca47c53d57d203d19611af98a4e723c52cbf1bc58312360bfb5dcba0286de9",
+      "strategyType": "SlushSingleAssetLooping",
+      "coinType": "0x356a26eb9e012a68958082340d4c4116e7f55615cf27affcff209cf0ae544f59::wal::WAL",
+      "poolName": "ALPHALEND-SLUSH-WAL-SINGLE-LOOP",
+      "apr": {
+        "base_apr": "20.086125536346695166240000000",
+        "alpha_mining_apr": null,
+        "staking_apr": null,
+        "apy": "22.244389136992136712933643132",
+        "last_autocompounded": "2026-08-30T06:20:04Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmount": "76732122.209664503",
+          "usdValue": "1815865.6720917104635"
+        },
+        "parent": {
+          "tokenAmount": "105976680.187134037",
+          "usdValue": "2507938.1366285269856"
+        }
+      }
+    },
+    {
+      "poolId": "0x82938703e493c5759c4fa1218d7b7f82fd0356714dfc32eae457479f1f71c225",
+      "strategyType": "AutobalanceLp",
+      "coinAType": "0x356a26eb9e012a68958082340d4c4116e7f55615cf27affcff209cf0ae544f59::wal::WAL",
+      "coinBType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+      "poolName": "BLUEFIN-AUTOBALANCE-WAL-USDC",
+      "apr": {
+        "base_apr": "51.465401568889072346880000000",
+        "alpha_mining_apr": null,
+        "staking_apr": null,
+        "apy": "67.29583944091443470369995336",
+        "last_autocompounded": "2026-08-30T00:20:13Z"
+      },
+      "tvl": {
+        "alphafi": {
+          "tokenAmountA": "178419.884511297",
+          "tokenAmountB": "1664.583483",
+          "usdValue": "5886.806820785693505"
+        },
+        "parent": {
+          "tokenAmountA": "4238437.787086041",
+          "tokenAmountB": "10942.505559",
+          "usdValue": "111244.58866511321027"
+        }
+      },
+      "lpBreakdown": {
+        "token1Amount": "178419.884511297",
+        "token2Amount": "1664.583483",
+        "totalLiquidity": "2172.244670746"
+      },
+      "parentLpBreakdown": {
+        "token1Amount": "4238437.787086041",
+        "token2Amount": "10942.505559",
+        "totalLiquidity": "7563099.205895506"
+      },
+      "currentLPPoolPrice": "0.02365898924057816571328758069405777347624669792645684664389017192",
+      "positionRange": {
+        "lowerPrice": "0.01679296882220926627655389686012340569807617872103408411826834936",
+        "upperPrice": "0.06562076141471724693547196326268127237605432200816358409421602662"
+      }
+    }
+  ],
+  "coins": [
+    {
+      "coinType": "0x44f838219cf67b058f3b37907b655f226153c18e33dfcd0da559a844fea9b1c1::usdsui::USDSUI",
+      "symbol": "USDSUI",
+      "decimals": 6
+    },
+    {
+      "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+      "symbol": "SUI",
+      "decimals": 9
+    },
+    {
+      "coinType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+      "symbol": "USDC",
+      "decimals": 6
+    },
+    {
+      "coinType": "0x5d4b302506645c37ff133b98c4b50a5ae14841659738d6d733d59d0d217a93bf::coin::COIN",
+      "symbol": "wUSDC",
+      "decimals": 6
+    },
+    {
+      "coinType": "0x027792d9fed7f9844eb4839566001bb6f6cb4804f66aa2da6fe1ee242d896881::coin::COIN",
+      "symbol": "WBTC",
+      "decimals": 8
+    },
+    {
+      "coinType": "0xdeeb7a4662eec9f2f3def03fb937a663dddaa2e215b8078a284d026b7946c270::deep::DEEP",
+      "symbol": "DEEP",
+      "decimals": 6
+    },
+    {
+      "coinType": "0xe1b45a0e641b9955a20aa0ad1c1f4ad86aad8afb07296d4085e349a50e90bdca::blue::BLUE",
+      "symbol": "BLUE",
+      "decimals": 9
+    },
+    {
+      "coinType": "0x2053d08c1e2bd02791056171aab0fd12bd7cd7efad2ab8f6b9c8902f14df2ff2::ausd::AUSD",
+      "symbol": "AUSD",
+      "decimals": 6
+    },
+    {
+      "coinType": "0xc060006111016b8a020ad5b33834984a437aaa7d3c74c18e09a95d48aceab08c::coin::COIN",
+      "symbol": "USDT",
+      "decimals": 6
+    },
+    {
+      "coinType": "0xce7ff77a83ea0cb6fd39bd8748e2ec89a3f41e8efdc3f4eb123e0ca37b184db2::buck::BUCK",
+      "symbol": "BUCK",
+      "decimals": 9
+    },
+    {
+      "coinType": "0x356a26eb9e012a68958082340d4c4116e7f55615cf27affcff209cf0ae544f59::wal::WAL",
+      "symbol": "WAL",
+      "decimals": 9
+    },
+    {
+      "coinType": "0x375f70cf2ae4c00bf37117d0c85a2c71545e6ee05c4a5c7d282cd66a4504b068::usdt::USDT",
+      "symbol": "suiUSDT",
+      "decimals": 6
+    },
+    {
+      "coinType": "0x876a4b7bce8aeaef60464c11f4026903e9afacab79b9b142686158aa86560b50::xbtc::XBTC",
+      "symbol": "xBTC",
+      "decimals": 8
+    },
+    {
+      "coinType": "0xaafb102dd0902f5055cadecd687fb5b71ca82ef0e0285d90afde828ec58ca96b::btc::BTC",
+      "symbol": "wBTC",
+      "decimals": 8
+    },
+    {
+      "coinType": "0xfe3afec26c59e874f3c1d60b8203cb3852d2bb2aa415df9548b8d688e6683f93::alpha::ALPHA",
+      "symbol": "ALPHA",
+      "decimals": 9
+    },
+    {
+      "coinType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+      "symbol": "stSUI",
+      "decimals": 9
+    },
+    {
+      "coinType": "0x960b531667636f39e85867775f52f6b1f220a058c4de786905bdf761e06a56bb::usdy::USDY",
+      "symbol": "USDY",
+      "decimals": 6
+    },
+    {
+      "coinType": "0xe44df51c0b21a27ab915fa1fe2ca610cd3eaa6d9666fe5e62b988bf7f0bd8722::musd::MUSD",
+      "symbol": "mUSD",
+      "decimals": 9
+    },
+    {
+      "coinType": "0x06864a6f921804860930db6ddbe2e16acdf8504495ea7481637a1c8b9a8fe54b::cetus::CETUS",
+      "symbol": "CETUS",
+      "decimals": 9
+    },
+    {
+      "coinType": "0xb7844e289a8410e50fb3ca48d69eb9cf29e27d223ef90353fe1bd8e27ff8f3f8::coin::COIN",
+      "symbol": "SOL",
+      "decimals": 8
+    },
+    {
+      "coinType": "0x0041f9f9344cac094454cd574e333c4fdb132d7bcc9379bcd4aab485b2a63942::wbtc::WBTC",
+      "symbol": "WBTC",
+      "decimals": 8
+    },
+    {
+      "coinType": "0xd0e89b2af5e4910726fbcd8b8dd37bb79b29e5f83f7491bca830e94f7f226d29::eth::ETH",
+      "symbol": "suiETH",
+      "decimals": 8
+    },
+    {
+      "coinType": "0x3e8e9423d80e1774a7ca128fccd8bf5f1f7753be658c5e645929037f7c819040::lbtc::LBTC",
+      "symbol": "LBTC",
+      "decimals": 8
+    },
+    {
+      "coinType": "0xa99b8952d4f7d947ea77fe0ecdcc9e5fc0bcab2841d6e2a5aa00c3044e5544b5::navx::NAVX",
+      "symbol": "NAVX",
+      "decimals": 9
+    },
+    {
+      "coinType": "0x5145494a5f5100e645e4b0aa950fa6b68f614e8c59e17bc5ded3495123a79178::ns::NS",
+      "symbol": "NS",
+      "decimals": 6
+    },
+    {
+      "coinType": "0x9d297676e7a4b771ab023291377b2adfaa4938fb9080b8d12430e4b108b836a9::xaum::XAUM",
+      "symbol": "XAUm",
+      "decimals": 9
+    },
+    {
+      "coinType": "0x549e8b69270defbfafd4f94e17ec44cdbdd99820b33bda2278dea3b9a32d3f55::cert::CERT",
+      "symbol": "vSUI",
+      "decimals": 9
+    },
+    {
+      "coinType": "0xbde4ba4c2e274a60ce15c1cfff9e5c42e41654ac8b6d906a57efa4bd3c29f47d::hasui::HASUI",
+      "symbol": "haSUI",
+      "decimals": 9
+    },
+    {
+      "coinType": "0xaf8cd5edc19c4512f4259f0bee101a40d41ebed738ade5874359610ef8eeced5::coin::COIN",
+      "symbol": "WETH",
+      "decimals": 8
+    },
+    {
+      "coinType": "0x77045f1b9f811a7a8fb9ebd085b5b0c55c5cb0d1520ff55f7037f89b5da9f5f1::TBTC::TBTC",
+      "symbol": "tBTC",
+      "decimals": 8
+    },
+    {
+      "coinType": "0x76cb819b01abed502bee8a702b4c2d547532c12f25001c9dea795a5e631c26f1::fud::FUD",
+      "symbol": "FUD",
+      "decimals": 5
+    },
+    {
+      "coinType": "0xb45fcfcc2cc07ce0702cc2d229621e046c906ef14d9b25e8e4d25f6e8763fef7::send::SEND",
+      "symbol": "SEND",
+      "decimals": 6
+    }
+  ]
+}

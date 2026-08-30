@@ -124,6 +124,69 @@ test("vault_deposit_guards (through deposit.mjs): an insufficient second-leg bal
   assert.match(both.envelope.errors[1].message, /leg B/);
 });
 
+const FUNGIBLE_LP_ARGV = [
+  "--json",
+  "--address",
+  SENDER,
+  "--pool-name",
+  "BLUEFIN-FUNGIBLE-STSUI-SUI",
+  "--amount",
+  "0.001",
+  "--is-amount-a",
+];
+const STSUI = "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI";
+
+test("vault_deposit_guards (through deposit.mjs, FungibleLp — Q-IMPL-ASK-166): the two-leg balance guard applies — a short derived SUI leg aborts E_GUARD_BALANCE naming leg B (SUI) with the gas headroom, a short stSUI leg names leg A (stSUI), no build either way; a side flag on the single-leg FungibleLending pool still exits 2 (REQ-ASK-031, 064)", async () => {
+  const s = await sdkFor();
+  const shortB = await runVaultsScript(deposit, FUNGIBLE_LP_ARGV, {
+    sdk: s.sdk,
+    context: s.context,
+    coins: s.coins,
+    getBalance: balanceOf({
+      ...RICH,
+      [STSUI]: "5000000000",
+      [SUI_LONG]: "100000000",
+      [SUI]: "100000000",
+    }),
+  });
+  assert.equal(shortB.exitCode, 5, shortB.stdout);
+  assert.equal(shortB.envelope.errors[0].code, "E_GUARD_BALANCE");
+  assert.match(shortB.envelope.errors[0].message, /leg B \(SUI\) amount 0\.0025 SUI/);
+  assert.match(shortB.envelope.errors[0].message, /gas headroom 0\.1 SUI/);
+  assert.equal(s.built.length, 0);
+  const s2 = await sdkFor();
+  const shortA = await runVaultsScript(deposit, FUNGIBLE_LP_ARGV, {
+    sdk: s2.sdk,
+    context: s2.context,
+    coins: s2.coins,
+    getBalance: balanceOf({ ...RICH, [STSUI]: "999999" }),
+  });
+  assert.equal(shortA.exitCode, 5, shortA.stdout);
+  assert.match(shortA.envelope.errors[0].message, /leg A \(stSUI\)/);
+  assert.equal(s2.built.length, 0);
+  // FungibleLending stays single-leg: the flag is rejected before any estimate or build.
+  const s3 = await sdkFor();
+  const fungibleLending = [...s3.pools.values()].find((p) => p.strategyType === "FungibleLending");
+  assert.ok(fungibleLending, "fixture has a FungibleLending pool");
+  const single = await runVaultsScript(
+    deposit,
+    [
+      "--json",
+      "--address",
+      SENDER,
+      "--pool-id",
+      fungibleLending.poolId,
+      "--amount",
+      "0.01",
+      "--is-amount-a",
+    ],
+    { sdk: s3.sdk, context: s3.context, coins: s3.coins },
+  );
+  assert.equal(single.exitCode, 2, single.stdout);
+  assert.match(single.envelope.errors[0].message, /single-asset FungibleLending pool/);
+  assert.equal(s3.built.length, 0);
+});
+
 test("vault_deposit_guards (through deposit.mjs): TVL 9,999 USD ⇒ W_LOW_TVL, 10,000 ⇒ none; APY 0 and 1500 ⇒ W_APY_IMPLAUSIBLE, 1000 ⇒ none; both together; warnings never abort; the gas line is in SUI (REQ-ASK-064)", async () => {
   const sim = await loadFixture("simulation-lending-64069780.json");
   const run = async (/** @type {{ apy?: string, usd?: string }} */ navi) => {

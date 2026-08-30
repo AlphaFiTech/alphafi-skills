@@ -150,7 +150,7 @@ export function withdrawJourney({ rt, vaults, ref }) {
   }
   if (!lp && side !== undefined) {
     throw usageError(
-      `E_USAGE: ${ref.poolName} is a single-asset ${ref.strategyType} pool (${ref.legs[0].symbol}); --is-amount-a / --is-amount-b apply to Lp / AutobalanceLp pools only`,
+      `E_USAGE: ${ref.poolName} is a single-asset ${ref.strategyType} pool (${ref.legs[0].symbol}); --is-amount-a / --is-amount-b apply to two-leg pools (Lp / AutobalanceLp / FungibleLp) only`,
     );
   }
   const coin = lp && side === false ? ref.legs[1] : ref.legs[0];

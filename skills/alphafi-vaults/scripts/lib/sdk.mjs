@@ -44,9 +44,18 @@ export const V1_TYPES = Object.freeze([
   "FungibleLp",
 ]);
 
-/** The LP types that need a side flag and spend a derived second leg. @param {string} strategyType */
+/**
+ * The two-leg strategy types: a side flag is required and a derived second
+ * leg is spent / credited. `FungibleLp` belongs here — its `deposit` and
+ * `withdraw` throw `isAmountA is required` and size both coins exactly like
+ * `AutobalanceLp` (`strategies/fungibleLp.js`; Q-IMPL-ASK-166).
+ * @type {readonly string[]}
+ */
+export const LP_TYPES = Object.freeze(["Lp", "AutobalanceLp", "FungibleLp"]);
+
+/** Whether a strategy type needs a side flag and spends a derived second leg. @param {string} strategyType */
 export function isLpType(strategyType) {
-  return strategyType === "Lp" || strategyType === "AutobalanceLp";
+  return LP_TYPES.includes(strategyType);
 }
 
 /** Canonical coin-type key (`normalizeStructTag`; falls back on a malformed tag). @param {string} coinType */

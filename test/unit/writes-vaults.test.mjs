@@ -325,6 +325,147 @@ test("lp_legs: estimateLpAmounts ['1000000','2500000'] ⇒ both legs shown with 
   });
 });
 
+const FUNGIBLE_LP_ID = "0x0b45d1e5889b524dc1a472f59651cdedb8e0a2678e745f27975a9b57c127acdd";
+const STSUI = "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI";
+const RICH_STSUI = { ...RICH, [STSUI]: "5000000000" };
+
+/** FungibleLp simulation: stSUI leg −1,000,000 and SUI leg −(derived + gas). @param {bigint} derived */
+async function fungibleLpSimulation(derived = 2500000n) {
+  const base = await loadFixture("simulation-14657220.json");
+  return withChange(withChange(base, SUI, -(derived + 14657220n)), STSUI, "-1000000", {
+    symbol: "stSUI",
+    decimals: 9,
+  });
+}
+
+test("lp_side_flag + lp_legs (FungibleLp, Q-IMPL-ASK-166): BLUEFIN-FUNGIBLE-STSUI-SUI is two-leg — no side flag ⇒ exit 2 before any estimate/build; --is-amount-a ⇒ estimateLpAmounts + deposit({ …, isAmountA: true }), both legs echoed, LP_SECOND_LEG, derived SUI leg at 100 bps; withdraw --is-amount-b ⇒ withdraw({ …, isAmountA: false }) against tokenBAmount (REQ-ASK-031, 032, 035)", async () => {
+  const s = await vaultsSdk();
+  const none = await runVaultsScript(
+    deposit,
+    ["--json", "--address", SENDER, "--pool-id", FUNGIBLE_LP_ID, "--amount", "0.001"],
+    { sdk: s.sdk, context: s.context, coins: s.coins, getBalance: balanceOf(RICH_STSUI) },
+  );
+  assert.equal(none.exitCode, 2, none.stdout);
+  assert.equal(none.envelope.errors[0].code, "E_USAGE");
+  assert.match(
+    none.envelope.errors[0].message,
+    /FungibleLp pool — pass exactly one of --is-amount-a \(stSUI\) \/ --is-amount-b \(SUI\)/,
+  );
+  assertNoBuildOrEstimate(none, s);
+  // Deposit with the side flag: both legs sized, both balance-checked, both expected debits.
+  const s2 = await vaultsSdk();
+  const r = await runVaultsScript(
+    deposit,
+    [
+      "--json",
+      "--address",
+      SENDER,
+      "--pool-id",
+      FUNGIBLE_LP_ID,
+      "--amount",
+      "0.001",
+      "--is-amount-a",
+    ],
+    {
+      sdk: s2.sdk,
+      context: s2.context,
+      coins: s2.coins,
+      getBalance: balanceOf(RICH_STSUI),
+      simulation: await fungibleLpSimulation(),
+    },
+  );
+  assert.equal(r.exitCode, 0, r.stdout);
+  const e = r.envelope;
+  assert.match(e.summary.action.targets.pool, /^BLUEFIN-FUNGIBLE-STSUI-SUI \(FungibleLp, /);
+  assert.equal(e.params.legA, "0.001 stSUI (1000000 base units)");
+  assert.equal(e.params.legB, "0.0025 SUI (2500000 base units)");
+  assert.deepEqual(r.sdkCalls.find((c) => c.method === "estimateLpAmounts")?.args[0], {
+    poolId: FUNGIBLE_LP_ID,
+    amount: "1000000",
+    isAmountA: true,
+  });
+  assert.equal(s2.built.length, 1);
+  assert.deepEqual(s2.built[0].params, {
+    poolId: FUNGIBLE_LP_ID,
+    address: SENDER,
+    amount: 1000000n,
+    isAmountA: true,
+  });
+  assert.equal(
+    e.summary.sideEffects.find((/** @type {any} */ x) => x.code === "LP_SECOND_LEG")?.text,
+    "The other LP leg (0.0025 SUI) is also spent from your wallet.",
+  );
+  const balanceCalls = r.calls.filter((c) => c.method === "core.getBalance");
+  assert.deepEqual(
+    balanceCalls.map((c) => /** @type {any} */ (c.args[0]).coinType),
+    [STSUI, SUI_LONG],
+  );
+  assert.equal(e.summary.expectedVsSimulated.symbol, "SUI");
+  assert.equal(e.summary.expectedVsSimulated.maxDeviationBps, 100);
+  assert.match(
+    e.summary.guardrails.find((/** @type {any} */ g) => g.name === "outflow").message,
+    /10 bps exact legs.*100 bps derived legs/,
+  );
+  // The derived leg at +101 bps refuses under the 100 bps default (two-leg tolerance, not 10 bps).
+  const s3 = await vaultsSdk();
+  const drift = await runVaultsScript(
+    deposit,
+    [
+      "--json",
+      "--address",
+      SENDER,
+      "--pool-id",
+      FUNGIBLE_LP_ID,
+      "--amount",
+      "0.001",
+      "--is-amount-a",
+    ],
+    {
+      sdk: s3.sdk,
+      context: s3.context,
+      coins: s3.coins,
+      getBalance: balanceOf(RICH_STSUI),
+      simulation: await fungibleLpSimulation(2525250n),
+    },
+  );
+  assert.equal(drift.exitCode, 5, drift.stdout);
+  assert.equal(drift.envelope.errors[0].code, "E_GUARD_DEVIATION");
+  // Withdraw: the side flag is required and names the compared PoolBalance side (tokenBAmount for B).
+  const s4 = await vaultsSdk({
+    overrides: {
+      getUserSinglePoolBalance: { tokenAAmount: "0.5", tokenBAmount: "2", usdValue: "2.5" },
+    },
+  });
+  const noSide = await runVaultsScript(
+    withdraw,
+    ["--json", "--address", SENDER, "--pool-id", FUNGIBLE_LP_ID, "--amount", "1"],
+    { sdk: s4.sdk, context: s4.context, coins: s4.coins },
+  );
+  assert.equal(noSide.exitCode, 2, noSide.stdout);
+  assert.match(noSide.envelope.errors[0].message, /FungibleLp pool — pass exactly one of/);
+  assert.equal(s4.built.length, 0);
+  const sideB = await runVaultsScript(
+    withdraw,
+    ["--json", "--address", SENDER, "--pool-id", FUNGIBLE_LP_ID, "--amount", "1", "--is-amount-b"],
+    {
+      sdk: s4.sdk,
+      context: s4.context,
+      coins: s4.coins,
+      simulation: await creditSimulation(SUI, 1000000000n),
+    },
+  );
+  assert.equal(sideB.exitCode, 0, sideB.stdout);
+  assert.equal(sideB.envelope.params.position, "2 SUI (2000000000 base units)");
+  assert.deepEqual(s4.built[0].params, {
+    poolId: FUNGIBLE_LP_ID,
+    address: SENDER,
+    amount: "1000000000",
+    withdrawMax: false,
+    isAmountA: false,
+  });
+  assert.equal(sideB.envelope.summary.expectedVsSimulated.symbol, "SUI");
+});
+
 test("deposit_warnings: TVL 9,999 ⇒ W_LOW_TVL, 10,000 ⇒ none; APY 0 and 1500 ⇒ W_APY_IMPLAUSIBLE; a Lending pool ⇒ NAVI_ORACLE_GAS and a gas line in SUI, deposit() without isAmountA; a Hermes failure during build ⇒ exit 4 naming hermes.pyth.network (REQ-ASK-057, 064)", async () => {
   const lendingSim = await loadFixture("simulation-lending-64069780.json");
   const run = async (/** @type {Record<string, any>} */ apr, /** @type {string} */ usd) => {

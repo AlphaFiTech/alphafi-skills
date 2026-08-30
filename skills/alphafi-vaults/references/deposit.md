@@ -6,21 +6,21 @@
 
 ## Parameters (runtime-verified)
 
-| Param       | Type / unit                | Where it comes from                                                                                                                                                               |
-| ----------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `poolId`    | object id                  | pool ref (`--pool-id` / `--pool-name`) resolved against `getPoolsData(V1_TYPES)`                                                                                                  |
-| `address`   | sender                     | `--address` / `SUI_ADDRESS` (key-derived only in `--execute`)                                                                                                                     |
-| `amount`    | **base units**, `bigint`   | `--amount <human>` × 10^decimals of the deposited coin (decimals from `api.alphalend.xyz` coin info)                                                                              |
-| `isAmountA` | boolean, **LP pools only** | `--is-amount-a` / `--is-amount-b`; **required in practice** for `Lp` / `AutobalanceLp` (`strategies/lp.js`, `autobalanceLp.js` throw without it); rejected for single-asset pools |
-| `coinType`  | never passed               | `DepositOptions.coinType` is **never read** by any strategy (G-V9)                                                                                                                |
+| Param       | Type / unit                | Where it comes from                                                                                                                                                                                                                       |
+| ----------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `poolId`    | object id                  | pool ref (`--pool-id` / `--pool-name`) resolved against `getPoolsData(V1_TYPES)`                                                                                                                                                          |
+| `address`   | sender                     | `--address` / `SUI_ADDRESS` (key-derived only in `--execute`)                                                                                                                                                                             |
+| `amount`    | **base units**, `bigint`   | `--amount <human>` × 10^decimals of the deposited coin (decimals from `api.alphalend.xyz` coin info)                                                                                                                                      |
+| `isAmountA` | boolean, **LP pools only** | `--is-amount-a` / `--is-amount-b`; **required in practice** for `Lp` / `AutobalanceLp` / `FungibleLp` (`strategies/lp.js`, `autobalanceLp.js`, `fungibleLp.js` throw `isAmountA is required` without it); rejected for single-asset pools |
+| `coinType`  | never passed               | `DepositOptions.coinType` is **never read** by any strategy (G-V9)                                                                                                                                                                        |
 
 No slippage or `minOut` exists on `deposit` (G-V4; only the out-of-scope `zapDepositTxb` has `slippage`).
 
 ## Dispatch by `strategyType`
 
 - Per-leg wallet balance: read through the script-side gRPC client (`client.core.getBalance({ owner, coinType })` — address balance + coin objects), never `getWalletBalances`; SUI is checked minus the `--max-gas` headroom.
-- `Lp` / `AutobalanceLp`: exactly one side flag is required. Missing or both ⇒ exit 2 **before any `estimateLpAmounts`, build or simulation** — the only SDK call before that check is the pool-resolution read (the pool type is only knowable from `api.alphafi.xyz/public/config`, so "before any network call" is not attainable at the 2.2.0 pin).
-- `Lending`, `FungibleLending`, `AlphaVault`, `FungibleLp`: single leg; a side flag ⇒ exit 2.
+- `Lp` / `AutobalanceLp` / `FungibleLp` (two-leg): exactly one side flag is required. Missing or both ⇒ exit 2 **before any `estimateLpAmounts`, build or simulation** — the only SDK call before that check is the pool-resolution read (the pool type is only knowable from `api.alphafi.xyz/public/config`, so "before any network call" is not attainable at the 2.2.0 pin).
+- `Lending`, `FungibleLending`, `AlphaVault`: single leg; a side flag ⇒ exit 2. (`FungibleLp` is **two-leg**: `fungibleLp.js` `deposit` sizes both coins from `getOtherAmount(amount, isAmountA)` and spends both, exactly as `AutobalanceLp` — verified against the pinned 2.2.0 build; the spec's earlier single-leg listing was an inherited error, Q-IMPL-ASK-166.)
 
 ## LP legs — `estimateLpAmounts` side semantics (T34, verified in `strategies/lp.ts` / `autobalanceLp.ts`)
 

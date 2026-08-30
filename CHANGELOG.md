@@ -19,6 +19,14 @@ propagation checks.
 
 ### Fixed
 
+- `alphafi-vaults`: `FungibleLp` pools (`BLUEFIN-FUNGIBLE-STSUI-SUI`) are
+  two-leg — `deposit.mjs` / `withdraw.mjs` now require the side flag, size
+  both legs with `estimateLpAmounts`, balance-check both and admit the derived
+  leg at `--max-deviation-bps`, exactly as `Lp` / `AutobalanceLp`; before,
+  both journeys exited 4 on the SDK's `isAmountA is required` throw
+  (Q-IMPL-ASK-166). This is a behaviour change relative to the specified
+  single-leg dispatch, folded into `1.0.0` without a further bump because
+  `1.0.0` is unreleased (SPEC-ASK-001 §D8).
 - `alphafi-stsui`: `SUI_GRAPHQL_URL` now reaches the SDK — 2.0.3 does not
   re-export `setGraphQLUrl`, so the scripts import its internal
   `common/graphql.js` by file URL (a missing function is a clear exit 4, never

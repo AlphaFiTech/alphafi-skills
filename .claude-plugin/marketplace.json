@@ -1,0 +1,12 @@
+{
+  "name": "alphafi-skills",
+  "owner": { "name": "AlphaFi" },
+  "description": "AlphaFi DeFi skills: AlphaLend, vaults, stSUI",
+  "plugins": [
+    {
+      "name": "alphafi-skills",
+      "source": "./",
+      "description": "Four alphafi-* skills over the public AlphaFi JS SDKs"
+    }
+  ]
+}

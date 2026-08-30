@@ -217,3 +217,176 @@ test("supply_summary: with caps the D4-selected (oldest) cap is passed explicitl
   assert.equal(help.constructed, 0);
   assert.match(help.stdout, /--position-cap-id/);
 });
+
+// ---------------------------------------------------------------------------
+// V004-7 claim_flags (T31c; REQ-ASK-030, 057) and the SPEC-ASK-003 V14
+// address_balance_text real-script instances for W2/W3/W5 (REQ-ASK-067)
+// ---------------------------------------------------------------------------
+import * as withdraw from "../../skills/alphafi-alphalend/scripts/withdraw.mjs";
+import * as borrow from "../../skills/alphafi-alphalend/scripts/borrow.mjs";
+import * as claimRewards from "../../skills/alphafi-alphalend/scripts/claim-rewards.mjs";
+import { ADDRESS_BALANCE_SENTENCE } from "../../skills/alphafi-sui-setup/scripts/lib/summary.mjs";
+import { makeThrowawayEd25519 } from "../helpers/index.mjs";
+
+const gasOnly = async (/** @type {string} */ address = SENDER) =>
+  withChange(await loadFixture("simulation-14657220.json"), SUI, "-14657220", { address });
+
+test("claim_flags: the default call has both deposit flags false and never passes the deprecated claimAlpha/claimAll; each flag maps; rewardsToClaim printed; the stSUI-mint line varies with --claim-and-deposit-all; the ~2 s progress line (REQ-ASK-030, 057)", async () => {
+  const s = await alphalendSdk({ portfolio: "two-cap" });
+  const r = await runAlphalendScript(claimRewards, ["--json", "--address", SENDER], {
+    sdk: s.sdk,
+    caps: s.caps,
+    simulation: await gasOnly(),
+  });
+  assert.equal(r.exitCode, 0, r.stdout);
+  assert.equal(r.envelope.journey, "W5");
+  assert.equal(s.built.length, 1);
+  assert.equal(s.built[0].name, "claimRewards");
+  assert.deepEqual(s.built[0].params, {
+    positionCapId: CAP_OLD,
+    address: SENDER,
+    claimAndDepositAlpha: false,
+    claimAndDepositAll: false,
+  });
+  assert.equal("claimAlpha" in s.built[0].params, false);
+  assert.equal("claimAll" in s.built[0].params, false);
+  // rewardsToClaim[] and rewardsToClaimUsd are printed before the dry-run.
+  assert.equal(r.envelope.params.rewardsToClaimUsd, "1.5");
+  assert.match(r.envelope.params.rewardsToClaim, /10 ALPHA/);
+  assert.match(r.stderr, /≈ 2 s|~2 s/);
+  const mint = r.envelope.summary.sideEffects.find(
+    (/** @type {any} */ x) => x.code === "STSUI_MINT_FROM_REWARDS",
+  );
+  assert.equal(mint.text, "On mainnet, SUI rewards ≥ 3 MIST are minted to stSUI.");
+  assert.ok(
+    r.envelope.summary.sideEffects.some(
+      (/** @type {any} */ x) => x.code === "ADDRESS_BALANCE_PROCEEDS",
+    ),
+  );
+  // Expected debits {}: only the gas debit is allowed (outflow runs on every write).
+  assert.equal(
+    r.envelope.summary.guardrails.find((/** @type {any} */ g) => g.name === "outflow").passed,
+    true,
+  );
+  const s2 = await alphalendSdk({ portfolio: "two-cap" });
+  const alpha = await runAlphalendScript(
+    claimRewards,
+    ["--json", "--address", SENDER, "--claim-and-deposit-alpha"],
+    { sdk: s2.sdk, caps: s2.caps, simulation: await gasOnly() },
+  );
+  assert.equal(alpha.exitCode, 0, alpha.stdout);
+  assert.equal(s2.built[0].params.claimAndDepositAlpha, true);
+  assert.equal(s2.built[0].params.claimAndDepositAll, false);
+  const s3 = await alphalendSdk({ portfolio: "two-cap" });
+  const all = await runAlphalendScript(
+    claimRewards,
+    ["--json", "--address", SENDER, "--claim-and-deposit-all"],
+    { sdk: s3.sdk, caps: s3.caps, simulation: await gasOnly() },
+  );
+  assert.equal(all.exitCode, 0, all.stdout);
+  assert.equal(s3.built[0].params.claimAndDepositAll, true);
+  assert.equal(s3.built[0].params.claimAndDepositAlpha, false);
+  const mintAll = all.envelope.summary.sideEffects.find(
+    (/** @type {any} */ x) => x.code === "STSUI_MINT_FROM_REWARDS",
+  );
+  assert.equal(
+    mintAll.text,
+    "On mainnet, SUI rewards ≥ 3 MIST are minted to stSUI, and re-supplied when --claim-and-deposit-all.",
+  );
+  const human = await runAlphalendScript(claimRewards, ["--address", SENDER], {
+    sdk: (await alphalendSdk({ portfolio: "two-cap" })).sdk,
+    caps: s.caps,
+    simulation: await gasOnly(),
+  });
+  assert.match(
+    human.stdout,
+    /STSUI_MINT_FROM_REWARDS: On mainnet, SUI rewards ≥ 3 MIST are minted to stSUI\./,
+  );
+  // Zero caps ⇒ E_GUARD_NO_POSITION; --help constructs nothing.
+  const s4 = await alphalendSdk();
+  const none = await runAlphalendScript(claimRewards, ["--json", "--address", SENDER], {
+    sdk: s4.sdk,
+    caps: [],
+  });
+  assert.equal(none.exitCode, 5);
+  assert.equal(none.envelope.errors[0].code, "E_GUARD_NO_POSITION");
+  const help = await runAlphalendScript(claimRewards, ["--help"], {});
+  assert.equal(help.exitCode, 0);
+  assert.equal(help.constructed, 0);
+  assert.match(help.stdout, /--claim-and-deposit-alpha/);
+  assert.match(help.stdout, /--claim-and-deposit-all/);
+});
+
+test("address_balance_text (real scripts): withdraw.mjs, borrow.mjs and claim-rewards.mjs executed against the stubs read the proceeds coin's total balance once and print the D7 sentence + total-balance line in JSON and human output (REQ-ASK-067)", async () => {
+  const key = makeThrowawayEd25519();
+  const cases = [
+    {
+      script: withdraw,
+      argv: ["--symbol", "SUI", "--amount", "1"],
+      symbol: "SUI",
+      coinType: SUI,
+      decimals: 9,
+    },
+    {
+      script: borrow,
+      argv: ["--symbol", "SUI", "--amount", "1"],
+      symbol: "SUI",
+      coinType: SUI,
+      decimals: 9,
+    },
+    // W5: the proceeds coin is the first reward coin (ALPHA in the two-cap fixture).
+    { script: claimRewards, argv: [], symbol: "ALPHA", coinType: "", decimals: 9 },
+  ];
+  for (const c of cases) {
+    for (const json of [true, false]) {
+      const s = await alphalendSdk({ portfolio: c.script === claimRewards ? "two-cap" : "borrow" });
+      const coinType = c.coinType || s.fx.markets.find((m) => m.marketId === "12").coinType;
+      const sim = await gasOnly(key.address);
+      const r = await runAlphalendScript(
+        c.script,
+        [...(json ? ["--json"] : []), "--address", key.address, ...c.argv, "--execute", "--yes"],
+        {
+          sdk: s.sdk,
+          caps: s.caps,
+          simulations: [sim],
+          execution: {
+            $kind: "Transaction",
+            Transaction: {
+              digest: "ExecDigest" + "1".repeat(34),
+              effects: { status: { success: true }, gasUsed: sim.gas.gasUsed },
+              balanceChanges: [],
+            },
+          },
+          getBalance: (/** @type {any} */ o) => ({
+            balance: {
+              coinType: o.coinType,
+              balance: "123456789",
+              coinBalance: "0",
+              addressBalance: "123456789",
+            },
+          }),
+          envVars: { SUI_PRIVATE_KEY: key.secretKey },
+        },
+      );
+      assert.equal(r.exitCode, 0, `${c.script.SPEC.script}: ${r.stdout}`);
+      const getBalanceCalls = r.calls.filter((x) => x.method === "core.getBalance");
+      assert.equal(getBalanceCalls.length, 1, `${c.script.SPEC.script} getBalance once`);
+      assert.deepEqual(getBalanceCalls[0].args[0], { owner: key.address, coinType });
+      assert.ok(r.stdout.includes(ADDRESS_BALANCE_SENTENCE), `${c.script.SPEC.script} sentence`);
+      assert.ok(
+        r.stdout.includes(
+          `Total ${c.symbol} balance now: 0.123456789 ${c.symbol} (123456789 base units)`,
+        ),
+        `${c.script.SPEC.script} total line: ${r.stdout}`,
+      );
+      if (json) {
+        assert.equal(r.envelope.execution.addressBalance.coinType, coinType);
+        assert.equal(r.envelope.execution.addressBalance.totalBalanceBase, "123456789");
+        assert.equal(r.envelope.execution.confirmation.method, "flag");
+      }
+      // The key never surfaces.
+      assert.equal(r.stdout.includes(key.secretKey), false);
+      assert.equal(r.stderr.includes(key.secretKey), false);
+    }
+  }
+});

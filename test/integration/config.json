@@ -1,0 +1,14 @@
+{
+  "$comment": "SPEC-ASK-007 §D2 integration inputs — public mainnet data only, no key. INTEGRATION_ADDRESS is a fixed public address chosen from public on-chain data (an AlphaLend PositionCap holder with supplied + borrowed markets, vault positions and an stSUI balance at selection time, 2026-08-30); it is queried read-only. The funded sender for the dry-runs is selected at run time from the latest mainnet transactions (> 2 SUI, no stSUI) and never fixed here.",
+  "INTEGRATION_ADDRESS": "0x94e31851047fd988a1e595bc17de11c13a8144c07ecfd870819a1b29e922b474",
+  "senderMinSuiBase": "2000000000",
+  "senderSampleSize": 50,
+  "dryRunAmount": "0.01",
+  "alphalendSuiMarketId": "1",
+  "stsuiCoinType": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+  "jsonRpcUrls": [
+    "https://sui-mainnet.public.blastapi.io",
+    "https://sui-mainnet-endpoint.blockvision.com"
+  ],
+  "wallClock": { "warnSeconds": 60, "failSeconds": 120 }
+}

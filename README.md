@@ -272,6 +272,39 @@ v1 deliberately does not include:
 - testnet verification (best-effort only) and any degraded mode when an
   AlphaFi host is unreachable.
 
+## Development and CI
+
+- `npm test` — the offline unit suite (`node:test`, SDK and client stubbed;
+  no network); `npm run test:coverage` adds the coverage summary and writes
+  `coverage/lcov.info`; `npm run lint` — ESLint, Prettier and `tsc --noEmit`
+  over the JSDoc-typed `.mjs` files.
+- Repo checks (also run by CI): `npm run validate:skills`,
+  `check:frontmatter`, `check:skill-size`, `check:sdk-map`,
+  `validate:plugin` (the `claude` CLI when on `PATH`, else an offline
+  JSON-schema check — the log says which), `check:test-names` (every
+  SPEC-ASK-007 matrix row and REQ id has a named test; with
+  `--lcov coverage/lcov.info` every `lib/` module is in the coverage
+  report) and `check:versions` (the lockstep; on a pull request that touches
+  `skills/` all five version fields must change together with a new
+  `CHANGELOG.md` entry).
+- CI (`.github/workflows/ci.yml`, every push and pull request, GitHub-hosted
+  Ubuntu, Node 22): `install`, `lint`, `unit` (behind an HTTP-proxy sinkhole so
+  the offline suite cannot reach the network), `skills`, `plugin`, `versions`
+  and `secrets` (gitleaks over the whole history with `.gitleaks.toml`, the
+  same rules as the pre-commit hook). CI holds no secrets, never signs and
+  never executes a transaction.
+- `npm run test:integration` — on demand, from a networked machine, **with no
+  key in the environment** (the suite aborts if one is set): read-only calls
+  and `simulateTransaction` dry-runs against mainnet public endpoints for the
+  fixed public address in `test/integration/config.json` and a funded public
+  sender selected at run time; about 1–2 minutes; per script > 60 s warns and
+  > 120 s fails; set `INTEGRATION_LOG=<file>` to save the run as JSON. If your
+  > environment routes egress through a proxy, set `NODE_USE_ENV_PROXY=1` so
+  > Node's `fetch` honours `https_proxy`; if egress is denied altogether,
+  > dispatch the `integration` workflow instead
+  > (`gh workflow run integration.yml`) and read the run log — it is the same
+  > suite on a GitHub-hosted runner. Runs are recorded under `docs/evidence/`.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).

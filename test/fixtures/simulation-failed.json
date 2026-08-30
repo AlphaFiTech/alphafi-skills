@@ -1,0 +1,21 @@
+{
+  "success": false,
+  "error": "MoveAbort(MoveLocation { module: ModuleId { address: 0x5f2ea9c9b9ae5d3a4d3d4c9e6f1f2e3d4c5b6a7980f1e2d3c4b5a69788796a5b, name: Identifier(\"lending\") }, function: 12, instruction: 42, function_name: Some(\"withdraw\") }, 7) in command 2",
+  "gas": {
+    "referenceGasPrice": "100",
+    "gasUsed": {
+      "computationCost": "115000",
+      "storageCost": "4568000",
+      "storageRebate": "2140104",
+      "nonRefundableStorageFee": "21617"
+    },
+    "netGasMist": "2542896",
+    "netGasSui": "0.002542896",
+    "gasBudgetBuilder": "2643896",
+    "gasBudget": "2643896",
+    "gasMargin": 0,
+    "maxGasSui": "0.1",
+    "withinCap": true
+  },
+  "balanceChanges": []
+}

@@ -18,3 +18,12 @@ exercises.
 
 `keys/` is **never** committed (git-ignored): throwaway keypairs are generated
 in-test by `test/helpers/keys.mjs` and live only in memory.
+
+`simulation-*.json` set (Chunk 1, T13a): `simulation-ok.json` (stSUI mint,
+178,508 MIST net / 278,508 budget), `simulation-failed.json` (verbatim Move
+abort, `success: false`), `simulation-14657220.json` /
+`simulation-14757220.json` (the SPEC-ASK-002 V4 budget pair: 14,657,220
+simulated with builder 14,757,220, and 14,757,220 simulated with builder
+14,857,220), `simulation-lending-64069780.json` (`Lending`/Navi deposit,
+64,069,780 budget) and `simulation-foreign-debit.json` (two-address
+`balanceChanges` for the foreign-debit refusals). Addresses are synthetic.

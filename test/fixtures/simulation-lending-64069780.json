@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "gas": {
+    "referenceGasPrice": "100",
+    "gasUsed": {
+      "computationCost": "1500000",
+      "storageCost": "88357200",
+      "storageRebate": "25887420",
+      "nonRefundableStorageFee": "261489"
+    },
+    "netGasMist": "63969780",
+    "netGasSui": "0.06396978",
+    "gasBudgetBuilder": "64069780",
+    "gasBudget": "64069780",
+    "gasMargin": 0,
+    "maxGasSui": "0.1",
+    "withinCap": true
+  },
+  "balanceChanges": [
+    {
+      "address": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "coinType": "0x2::sui::SUI",
+      "symbol": "SUI",
+      "decimals": 9,
+      "amountBase": "-73969780",
+      "amountHuman": "-0.07396978",
+      "isSender": true
+    }
+  ]
+}

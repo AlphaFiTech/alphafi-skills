@@ -1,0 +1,192 @@
+# CI — SPEC-ASK-007 §D4 jobs 1–7 (REQ-ASK-071, 076, 077).
+# Runs on every push and every pull request on GitHub-hosted runners. Node is
+# the `engines` floor major (22.x). No job carries a secret, signs anything or
+# talks to a key: the unit job runs behind an http proxy sinkhole so the
+# offline suite cannot reach the network, and the only live workflow is the
+# separate, workflow_dispatch-only integration.yml (read-only + simulate).
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: 22
+
+jobs:
+  # 1. install — `npm ci` from the committed lockfile (fails on lockfile drift).
+  install:
+    name: install
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Lockfile unchanged by npm ci
+        run: git diff --exit-code -- package-lock.json
+
+  # 2. lint — ESLint flat config + Prettier check + `tsc --noEmit` (checkJs).
+  lint:
+    name: lint
+    needs: install
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+
+  # 3. unit — the offline suite with a coverage summary, network disabled via an
+  #    http proxy sinkhole (127.0.0.1:9 is the discard port; nothing listens), then
+  #    the SPEC-ASK-007 §D1 matrix/coverage audit (V007-1 unit_offline).
+  unit:
+    name: unit
+    needs: install
+    runs-on: ubuntu-latest
+    env:
+      http_proxy: http://127.0.0.1:9
+      https_proxy: http://127.0.0.1:9
+      HTTP_PROXY: http://127.0.0.1:9
+      HTTPS_PROXY: http://127.0.0.1:9
+      no_proxy: ""
+      NO_PROXY: ""
+      NODE_USE_ENV_PROXY: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: npm ci (proxy sinkhole lifted for the install only)
+        run: npm ci
+        env:
+          http_proxy: ""
+          https_proxy: ""
+          HTTP_PROXY: ""
+          HTTPS_PROXY: ""
+      - name: Sinkhole proves the network is off
+        run: |
+          set +e
+          node -e 'fetch("https://graphql.mainnet.sui.io/graphql").then(() => { console.error("network reachable — sinkhole not in effect"); process.exit(1); }, (e) => { console.log("network off:", e.cause?.code ?? e.message); })'
+          status=$?
+          set -e
+          test "$status" -eq 0
+      - name: npm test with coverage (offline)
+        run: npm run test:coverage
+      - name: Matrix + coverage audit (V007-1)
+        run: node test/checks/test-name-audit.mjs --lcov coverage/lcov.info
+
+  # 4. skills — skills-ref validate, frontmatter key-set, SKILL.md size/links/
+  #    restatements/references set, ${CLAUDE_ grep, SDK import map.
+  skills:
+    name: skills
+    needs: install
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run validate:skills
+      - run: npm run check:frontmatter
+      - run: npm run check:skill-size
+      - run: npm run check:sdk-map
+      - name: No harness-specific variables under skills/
+        run: |
+          if grep -rn '${CLAUDE_' skills/; then echo '${CLAUDE_ found under skills/'; exit 1; fi
+          echo 'no ${CLAUDE_ under skills/'
+
+  # 5. plugin — `claude plugin validate --strict` through `npm run validate:plugin`
+  #    (T53 spike: the CLI installs on hosted runners, so the CLI path runs; if the
+  #    install ever fails the same command falls back to the Q-SPEC-ASK-N JSON-schema
+  #    check and logs `path=schema`). The job log states which path ran.
+  plugin:
+    name: plugin
+    needs: install
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Install the claude CLI (best effort — absence selects the schema path)
+        continue-on-error: true
+        run: npm install -g @anthropic-ai/claude-code && claude --version
+      - name: validate:plugin (logs path=cli or path=schema)
+        run: npm run validate:plugin
+
+  # 6. versions — on pull requests touching skills/**: the five version fields
+  #    (plugin.json + four metadata.version) changed together and CHANGELOG.md
+  #    has a new entry for the new version. On pushes the gate only re-asserts
+  #    the lockstep (nothing to compare against).
+  versions:
+    name: versions
+    needs: install
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Version-bump gate
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            node test/checks/version-gate.mjs --base "origin/${{ github.base_ref }}"
+          else
+            node test/checks/version-gate.mjs
+          fi
+
+  # 7. secrets — gitleaks over the whole git history with the repo config
+  #    (defaults + the bech32 Sui key rule + the test-tree base64 rule). The
+  #    pinned release binary is verified by sha256; findings are reported as
+  #    rule/file/line only — never the matched content.
+  secrets:
+    name: secrets
+    runs-on: ubuntu-latest
+    env:
+      GITLEAKS_VERSION: 8.30.0
+      GITLEAKS_SHA256: 79a3ab579b53f71efd634f3aaf7e04a0fa0cf206b7ed434638d1547a2470a66e
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks ${{ env.GITLEAKS_VERSION }} (sha256-verified)
+        run: |
+          curl -sSfL -o gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/gitleaks" && tar -xzf gitleaks.tar.gz -C "$RUNNER_TEMP/gitleaks" gitleaks
+          rm gitleaks.tar.gz
+          "$RUNNER_TEMP/gitleaks/gitleaks" version
+      - name: gitleaks (full history, redacted, rule/file/line only)
+        run: |
+          set +e
+          "$RUNNER_TEMP/gitleaks/gitleaks" git --config .gitleaks.toml --redact --no-banner \
+            --exit-code 1 --report-format json --report-path "$RUNNER_TEMP/gitleaks-report.json" .
+          status=$?
+          set -e
+          if [ "$status" -ne 0 ]; then
+            echo "gitleaks found secrets (exit $status):"
+            node -e 'const r = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")); for (const f of r) console.log(`  ${f.RuleID}  ${f.File}:${f.StartLine}  commit ${String(f.Commit).slice(0, 12)}`)' "$RUNNER_TEMP/gitleaks-report.json"
+            exit "$status"
+          fi
+          echo "gitleaks: no leaks"

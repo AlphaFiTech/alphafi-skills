@@ -1,0 +1,29 @@
+# Integration — SPEC-ASK-007 §D2 (REQ-ASK-070, 079). workflow_dispatch only,
+# never part of the default CI: mainnet public endpoints, reads and
+# `simulateTransaction` dry-runs from public addresses, no secrets, no key and
+# no on-chain write. The suite itself aborts if a private-key variable is set
+# in its environment. Egress from GitHub-hosted runners to the AlphaFi hosts
+# is expected but not guaranteed (SPEC-ASK-007 §D4 allows an optional job); a
+# run is recorded under docs/evidence/ either way.
+name: integration
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    name: integration (mainnet read-only + simulate)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: npm run test:integration (no key in the environment)
+        run: npm run test:integration

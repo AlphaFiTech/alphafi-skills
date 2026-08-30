@@ -57,12 +57,10 @@ jobs:
     needs: install
     runs-on: ubuntu-latest
     env:
+      # Actions env keys are case-insensitive: the lowercase names cover HTTP_PROXY too.
       http_proxy: http://127.0.0.1:9
       https_proxy: http://127.0.0.1:9
-      HTTP_PROXY: http://127.0.0.1:9
-      HTTPS_PROXY: http://127.0.0.1:9
       no_proxy: ""
-      NO_PROXY: ""
       NODE_USE_ENV_PROXY: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -75,8 +73,6 @@ jobs:
         env:
           http_proxy: ""
           https_proxy: ""
-          HTTP_PROXY: ""
-          HTTPS_PROXY: ""
       - name: Sinkhole proves the network is off
         run: |
           set +e

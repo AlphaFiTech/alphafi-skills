@@ -318,3 +318,144 @@ test("unknown_vs_empty: [] ⇒ exit 0 status empty; a value ⇒ status ok; secti
   ]);
   assert.deepEqual(envelope.errors, []);
 });
+
+// ---------------------------------------------------------------------------
+// V8 probe_mapping — check-env half (T23, Chunk 3): `check-env.mjs` runs the
+// probe eagerly and prints the reference gas price on the stub; a JSON-RPC
+// answer ⇒ exit 3 with the gRPC hint; `--help` never constructs a client.
+// ---------------------------------------------------------------------------
+import { run as runCheckEnv, HOSTS } from "../../skills/alphafi-sui-setup/scripts/check-env.mjs";
+import { captureOutput } from "../helpers/index.mjs";
+
+/**
+ * @param {string[]} argv
+ * @param {Record<string, string | undefined>} envVars
+ * @param {import("../helpers/client-stub.mjs").ClientStubResults} results
+ */
+async function runCheck(argv, envVars, results) {
+  const { client: stub, calls } = makeClientStub(results);
+  /** @type {unknown[]} */
+  const constructed = [];
+  const captured = await captureOutput((ctx) =>
+    runCheckEnv({
+      argv,
+      envVars,
+      stdout: ctx.stdout,
+      stderr: ctx.stderr,
+      stdoutIsTTY: false,
+      clientFactory: (opts) => {
+        constructed.push(opts);
+        return stub;
+      },
+    }),
+  );
+  return {
+    exitCode: captured.result,
+    stdout: captured.stdout,
+    stderr: captured.stderr,
+    calls,
+    constructed,
+  };
+}
+
+test("probe_mapping (check-env): --help exits 0 and constructs no client (REQ-ASK-043, 049)", async () => {
+  const r = await runCheck(["--help"], {}, {});
+  assert.equal(r.exitCode, 0);
+  assert.equal(r.constructed.length, 0);
+  assert.equal(r.calls.length, 0);
+  assert.match(r.stdout, /Usage: node skills\/alphafi-sui-setup\/scripts\/check-env\.mjs/);
+  assert.match(r.stdout, /SUI_RPC_URL/);
+  assert.match(r.stdout, /Exit codes:/);
+});
+
+test("probe_mapping (check-env): prints the reference gas price, presence-only key/address flags, Node version and the §D3.2 host list (REQ-ASK-042, 043)", async () => {
+  const fakeKey = "suipriv" + "key1" + "q".repeat(50);
+  const r = await runCheck(
+    ["--json"],
+    { SUI_PRIVATE_KEY: fakeKey, SUI_ADDRESS: ADDR },
+    { getReferenceGasPrice: { referenceGasPrice: "100" } },
+  );
+  assert.equal(r.exitCode, 0, r.stdout + r.stderr);
+  const envelope = JSON.parse(r.stdout);
+  assert.equal(envelope.ok, true);
+  assert.equal(envelope.skill, "alphafi-sui-setup");
+  assert.equal(envelope.script, "check-env.mjs");
+  assert.equal(envelope.mode, "read");
+  const e = envelope.sections.environment;
+  assert.equal(e.status, "ok");
+  assert.equal(e.network, "mainnet");
+  assert.equal(e.rpcUrl, MAINNET_GRPC_URL);
+  assert.equal(e.referenceGasPrice, "100");
+  assert.equal(e.nodeVersion, process.version);
+  assert.equal(e.suiAddressSet, true);
+  assert.equal(e.suiPrivateKeySet, true);
+  // The probe ran eagerly, exactly once, on a client built with the env.
+  assert.equal(r.calls.filter((c) => c.method === "core.getReferenceGasPrice").length, 1);
+  assert.deepEqual(r.constructed, [{ network: "mainnet", baseUrl: MAINNET_GRPC_URL }]);
+  // Presence only: the key value never appears anywhere in the output.
+  assert.equal((r.stdout + r.stderr).includes("key1"), false);
+  // Host list per SPEC-ASK-001 §D3.2, keyed by skill.
+  const hosts = envelope.sections.hosts;
+  assert.equal(hosts.status, "ok");
+  assert.deepEqual(Object.keys(HOSTS), [
+    "alphafi-sui-setup",
+    "alphafi-alphalend",
+    "alphafi-vaults",
+    "alphafi-stsui",
+  ]);
+  for (const [skill, list] of Object.entries(HOSTS)) assert.equal(hosts[skill], list.join(", "));
+  assert.match(hosts["alphafi-sui-setup"], /fullnode\.mainnet\.sui\.io:443/);
+  assert.match(
+    hosts["alphafi-alphalend"],
+    /graphql\.mainnet\.sui\.io.*api\.alphalend\.xyz.*api\.alphafi\.xyz/,
+  );
+  assert.match(hosts["alphafi-vaults"], /hermes\.pyth\.network/);
+  assert.match(hosts["alphafi-stsui"], /api\.alphafi\.xyz/);
+  assert.equal(hosts["alphafi-stsui"].includes("alphalend"), false);
+
+  // Human rendering carries the same fields; unset variables are reported as absent.
+  const h = await runCheck([], {}, { getReferenceGasPrice: { referenceGasPrice: "100" } });
+  assert.equal(h.exitCode, 0);
+  assert.match(h.stdout, /referenceGasPrice: 100/);
+  assert.match(h.stdout, /suiAddressSet: false/);
+  assert.match(h.stdout, /suiPrivateKeySet: false/);
+  assert.match(h.stdout, /nodeVersion: v\d+/);
+  assert.match(h.stdout, /fullnode\.mainnet\.sui\.io:443/);
+  assert.match(h.stderr, /… probing/);
+});
+
+test("probe_mapping (check-env): a JSON-RPC URL ⇒ exit 3 E_RPC_NOT_GRPC with the gRPC hint; unreachable ⇒ E_RPC_UNREACHABLE (REQ-ASK-043)", async () => {
+  const url = "https://fullnode.mainnet.sui.io:443";
+  const json = await runCheck(
+    ["--json"],
+    { SUI_RPC_URL: url },
+    {
+      getReferenceGasPrice: new RpcErrorLike(
+        "unexpected response content type: application/json",
+        "INTERNAL",
+      ),
+    },
+  );
+  assert.equal(json.exitCode, 3);
+  const envelope = JSON.parse(json.stdout);
+  assert.equal(envelope.ok, false);
+  assert.equal(envelope.exitCode, 3);
+  assert.equal(envelope.errors[0].code, "E_RPC_NOT_GRPC");
+  assert.match(envelope.errors[0].message, /SUI_RPC_URL must be a gRPC endpoint/);
+  assert.match(envelope.errors[0].message, /public fullnode JSON-RPC is deprecated/);
+  assert.ok(envelope.errors[0].message.includes(url));
+  assert.equal(envelope.sections?.environment?.referenceGasPrice, undefined);
+
+  const down = await runCheck(
+    [],
+    { SUI_RPC_URL: "https://grpc.invalid:443" },
+    {
+      getReferenceGasPrice: Object.assign(new Error("getaddrinfo ENOTFOUND grpc.invalid"), {
+        code: "ENOTFOUND",
+      }),
+    },
+  );
+  assert.equal(down.exitCode, 3);
+  assert.match(down.stdout, /E_RPC_UNREACHABLE/);
+  assert.match(down.stdout, /grpc\.invalid:443/);
+});

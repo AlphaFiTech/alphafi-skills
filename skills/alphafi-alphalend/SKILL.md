@@ -13,8 +13,9 @@ description: >-
 compatibility: >-
   Claude Code, opencode, Kilo. Requires Node >= 22.14 and network access to
   the gRPC fullnode, Sui GraphQL (graphql.mainnet.sui.io), api.alphalend.xyz
-  (reads + Lazer price updates for withdraw/borrow) and api.alphafi.xyz. No
-  degraded mode when these hosts are blocked.
+  (reads + Lazer price updates for withdraw/borrow), api.alphafi.xyz and
+  ws.stsui.com (best-effort stSUI staking APR on markets.mjs; unreachable
+  gives stakingApr 0). No degraded mode when the other hosts are blocked.
 license: MIT
 metadata:
   author: AlphaFi

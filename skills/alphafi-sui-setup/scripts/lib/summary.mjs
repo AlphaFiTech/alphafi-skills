@@ -36,6 +36,8 @@ export const SIDE_EFFECTS = Object.freeze({
     text: (p) =>
       `No PositionCap found: this transaction creates one and transfers it to ${p.sender ?? "<sender>"}.`,
   },
+  // W4 is the repay refund: the SDK's repay() credits the remaining coin to
+  // the address balance (Q-IMPL-ASK-169; SPEC-ASK-003 §D5 table amended).
   ADDRESS_BALANCE_PROCEEDS: {
     journeys: ["W2", "W3", "W4", "W5", "W7", "W9"],
     text: () =>

@@ -55,7 +55,8 @@ exit 3 `E_RPC_NOT_GRPC`. Use `--help` on any script for the same table.
 
 Before the first run, install the dependencies once in the repository
 root — `npm install` (or `npm ci`) inside the clone or the installed plugin
-directory. Claude Code does not install a plugin's dependencies, and no
+directory. Claude Code may not install a plugin's dependencies (older
+versions do not; run `npm install` anyway — it is idempotent), and no
 script runs without the root `node_modules`: each one fails with
 `E_DEPS_MISSING: dependencies not installed; run "npm install" (or "npm ci")
 in <repository root>` (exit 3) until you do. Scripts locate the repository

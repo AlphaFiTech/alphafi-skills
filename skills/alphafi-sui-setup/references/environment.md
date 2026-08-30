@@ -86,3 +86,13 @@ resolved `network` and `rpcUrl`, the `referenceGasPrice` from a live probe,
 printed), `nodeVersion`, any `graphqlUrl` / `alphafiApiUrl` override, and
 the per-skill host list. Its exit code is the probe's: 0, or 3 with the
 mapped error.
+
+The per-skill host list it prints (the normative list of each skill's
+`compatibility` field; only the gRPC fullnode is probed):
+
+| Skill               | Hosts                                                                                                                                                                                                                                          |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `alphafi-sui-setup` | Sui mainnet gRPC fullnode (`fullnode.mainnet.sui.io:443`)                                                                                                                                                                                      |
+| `alphafi-alphalend` | gRPC fullnode, Sui GraphQL (`graphql.mainnet.sui.io`), `api.alphalend.xyz` (reads + Lazer price updates for withdraw/borrow), `api.alphafi.xyz`, `ws.stsui.com` (best-effort stSUI staking APR on `markets.mjs`; unreachable ⇒ `stakingApr` 0) |
+| `alphafi-vaults`    | gRPC fullnode, Sui GraphQL, `api.alphalend.xyz`, `api.alphafi.xyz`, `hermes.pyth.network` (only for `Lending`/Navi deposits)                                                                                                                   |
+| `alphafi-stsui`     | gRPC fullnode, Sui GraphQL, `api.alphafi.xyz` (USD TVL only)                                                                                                                                                                                   |

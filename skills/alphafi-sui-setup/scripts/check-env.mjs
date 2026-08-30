@@ -39,6 +39,7 @@ export const HOSTS = Object.freeze({
     "Sui GraphQL (graphql.mainnet.sui.io)",
     "api.alphalend.xyz (reads + Lazer price updates for withdraw/borrow)",
     "api.alphafi.xyz",
+    "ws.stsui.com (best-effort stSUI staking APR on markets.mjs; unreachable ⇒ stakingApr 0)",
   ],
   "alphafi-vaults": [
     "gRPC fullnode",

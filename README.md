@@ -38,12 +38,12 @@ cross-SDK script, no swaps/looping/zaps, no MCP server, no key management.
   there is **no degraded mode** when a host is blocked; reads report
   `status: "unknown"` and exit 4, writes fail):
 
-| Skill               | Hosts                                                                                                                                           |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `alphafi-sui-setup` | Sui mainnet gRPC fullnode (`fullnode.mainnet.sui.io:443`)                                                                                       |
-| `alphafi-alphalend` | gRPC fullnode, Sui GraphQL (`graphql.mainnet.sui.io`), `api.alphalend.xyz` (reads + Lazer price updates for withdraw/borrow), `api.alphafi.xyz` |
-| `alphafi-vaults`    | gRPC fullnode, Sui GraphQL, `api.alphalend.xyz`, `api.alphafi.xyz`, `hermes.pyth.network` (only for `Lending`/Navi deposits)                    |
-| `alphafi-stsui`     | gRPC fullnode, Sui GraphQL, `api.alphafi.xyz` (USD TVL only)                                                                                    |
+| Skill               | Hosts                                                                                                                                                                                                                                          |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `alphafi-sui-setup` | Sui mainnet gRPC fullnode (`fullnode.mainnet.sui.io:443`)                                                                                                                                                                                      |
+| `alphafi-alphalend` | gRPC fullnode, Sui GraphQL (`graphql.mainnet.sui.io`), `api.alphalend.xyz` (reads + Lazer price updates for withdraw/borrow), `api.alphafi.xyz`, `ws.stsui.com` (best-effort stSUI staking APR on `markets.mjs`; unreachable ⇒ `stakingApr` 0) |
+| `alphafi-vaults`    | gRPC fullnode, Sui GraphQL, `api.alphalend.xyz`, `api.alphafi.xyz`, `hermes.pyth.network` (only for `Lending`/Navi deposits)                                                                                                                   |
+| `alphafi-stsui`     | gRPC fullnode, Sui GraphQL, `api.alphafi.xyz` (USD TVL only)                                                                                                                                                                                   |
 
 - **Mainnet supported, testnet best-effort**: `SUI_NETWORK=testnet` is
   accepted (with an explicit `SUI_RPC_URL`) and mapped into the SDKs, but
@@ -99,9 +99,10 @@ resolve the clone through them and work once `npm ci` has run there.
 ```
 
 Then install the dependencies **inside the installed plugin directory** —
-Claude Code does not run `npm install` for a plugin (the cache copy holds
-`package.json` but no `node_modules`), and every script refuses to run until
-you do:
+Claude Code may not run `npm install` for a plugin (older versions leave the
+cache copy with `package.json` but no `node_modules`; 2.1.251 installed them
+itself), so run it anyway — it is idempotent — and every script refuses to run
+until the directory has its `node_modules`:
 
 ```sh
 cd ~/.claude/plugins/cache/alphafi-skills/alphafi-skills/<version>   # the versioned cache dir

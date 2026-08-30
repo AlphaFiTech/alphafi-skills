@@ -496,6 +496,7 @@ test("readme_headings (V001-11): README has every §D7 heading in order, the thr
     "api.alphalend.xyz",
     "api.alphafi.xyz",
     "hermes.pyth.network",
+    "ws.stsui.com",
   ])
     assert.ok(prereq.includes(host), host);
   const env = sectionOf(readme, "Environment variables") ?? "";

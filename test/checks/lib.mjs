@@ -45,7 +45,12 @@ export const NAME_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
  */
 export const HOSTS_BY_SKILL = Object.freeze({
   "alphafi-sui-setup": ["fullnode.mainnet.sui.io:443"],
-  "alphafi-alphalend": ["graphql.mainnet.sui.io", "api.alphalend.xyz", "api.alphafi.xyz"],
+  "alphafi-alphalend": [
+    "graphql.mainnet.sui.io",
+    "api.alphalend.xyz",
+    "api.alphafi.xyz",
+    "ws.stsui.com",
+  ],
   "alphafi-vaults": [
     "graphql.mainnet.sui.io",
     "api.alphalend.xyz",

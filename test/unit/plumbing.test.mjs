@@ -168,3 +168,103 @@ test("shared_plumbing (W2): withdraw.mjs imports position-plumbing.mjs, passes t
   assert.equal(both.exitCode, 2);
   assert.equal(both.sdkCalls.length, 0);
 });
+
+import * as borrow from "../../skills/alphafi-alphalend/scripts/borrow.mjs";
+
+test("shared_plumbing (W3): borrow.mjs imports position-plumbing.mjs (one implementation with W2), passes the union + D4 cap, the harness sets the sender before build; the four pre-flight inputs and MaxBorrow are printed; --max selects the HF-bounded maximum (REQ-ASK-028, 041, 061)", async () => {
+  const src = await readFile(new URL("borrow.mjs", SCRIPTS), "utf8");
+  assert.match(src, /from "\.\/lib\/position-plumbing\.mjs"/);
+  assert.match(src, /health-factor\.mjs/);
+  // Market 1 patched to price 1 USD, borrowWeight 1: headroom 300 USD ⇒ 300 SUI by headroom.
+  const patch = (/** @type {any} */ fx) =>
+    fx.markets.map((/** @type {any} */ m) =>
+      m.marketId === "1" ? { ...m, price: "1", borrowWeight: "1", borrowFee: "0.1" } : m,
+    );
+  const s = await plumbingSdk();
+  s.sdk.getAllMarkets = patch(s.fx);
+  const r = await runAlphalendScript(
+    borrow,
+    ["--json", "--address", SENDER, "--symbol", "SUI", "--amount", "10"],
+    { sdk: s.sdk, caps: s.caps, simulation: await gasOnly() },
+  );
+  assert.equal(r.exitCode, 0, r.stdout);
+  assert.equal(s.built.length, 1);
+  assert.equal(s.built[0].name, "borrow");
+  const p = s.built[0].params;
+  assert.deepEqual(Object.keys(p).sort(), [
+    "address",
+    "amount",
+    "coinType",
+    "marketId",
+    "positionCapId",
+    "priceUpdateCoinTypes",
+  ]);
+  assert.equal(p.marketId, "1");
+  assert.equal(p.amount, 10000000000n);
+  assert.equal(p.positionCapId, CAP_OLD);
+  const byId = (/** @type {string} */ id) => s.fx.markets.find((m) => m.marketId === id).coinType;
+  assert.deepEqual(p.priceUpdateCoinTypes, [byId("1"), byId("6"), byId("5")]);
+  assert.equal(s.txCalls[0].method, "setSenderIfNotSet");
+  assert.deepEqual(s.txCalls[0].args, [SENDER]);
+  // The four pre-flight inputs + MaxBorrow with its binding component are in params and the risk line.
+  const params = r.envelope.params;
+  assert.equal(params.headroomUsd, "300");
+  assert.equal(params.borrowFeePct, "0.1");
+  assert.equal(
+    params.availableLiquidity,
+    s.sdk.getAllMarkets.find((m) => m.marketId === "1").availableLiquidity,
+  );
+  assert.equal(
+    params.allowedBorrowAmount,
+    s.sdk.getAllMarkets.find((m) => m.marketId === "1").allowedBorrowAmount,
+  );
+  assert.equal(params.maxBorrow, "300");
+  assert.equal(params.maxBorrowBinding, "headroom");
+  const risk = r.envelope.summary.risk;
+  assert.equal(risk.maxBorrow.value, "300");
+  assert.equal(risk.maxBorrow.binding, "headroom");
+  assert.equal(risk.maxBorrow.borrowFeePct, "0.1");
+  assert.equal(risk.after.hf, "1.485149"); // 1500 / (1000 + 10)
+  assert.ok(
+    r.envelope.summary.sideEffects.some(
+      (/** @type {any} */ x) => x.code === "ADDRESS_BALANCE_PROCEEDS",
+    ),
+  );
+  assert.match(r.stderr, /availableLiquidity/);
+  // --max: maxBorrow 300 would project 1500 / 1300 = 1.15 < 1.2 ⇒ reduced to (1500 / 1.2 − 1000) = 250.
+  const s2 = await plumbingSdk();
+  s2.sdk.getAllMarkets = patch(s2.fx);
+  const max = await runAlphalendScript(
+    borrow,
+    ["--json", "--address", SENDER, "--symbol", "SUI", "--max"],
+    { sdk: s2.sdk, caps: s2.caps, simulation: await gasOnly() },
+  );
+  assert.equal(max.exitCode, 0, max.stdout);
+  assert.equal(max.envelope.params.max, "true");
+  assert.equal(max.envelope.params.amount, "250");
+  assert.equal(max.envelope.params.amountBase, "250000000000");
+  assert.equal(s2.built[0].params.amount, 250000000000n);
+  assert.equal(max.envelope.summary.risk.after.hf, "1.2");
+  assert.equal(max.envelope.summary.risk.maxBorrow.value, "250");
+  assert.equal(max.envelope.summary.risk.maxBorrow.binding, "headroom");
+  assert.ok(
+    max.envelope.warnings.some((/** @type {string} */ w) => /reduced .*--min-hf/.test(w)),
+    JSON.stringify(max.envelope.warnings),
+  );
+  // Usage: --amount with --max, or neither ⇒ exit 2 before any read; zero caps ⇒ E_GUARD_NO_POSITION.
+  const both = await runAlphalendScript(
+    borrow,
+    ["--json", "--address", SENDER, "--symbol", "SUI", "--amount", "1", "--max"],
+    { sdk: s2.sdk, caps: s2.caps },
+  );
+  assert.equal(both.exitCode, 2);
+  assert.equal(both.sdkCalls.length, 0);
+  const s3 = await plumbingSdk();
+  const none = await runAlphalendScript(
+    borrow,
+    ["--json", "--address", SENDER, "--symbol", "SUI", "--amount", "1"],
+    { sdk: s3.sdk, caps: [] },
+  );
+  assert.equal(none.exitCode, 5);
+  assert.equal(none.envelope.errors[0].code, "E_GUARD_NO_POSITION");
+});

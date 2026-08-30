@@ -13,7 +13,7 @@ There is no symbol lookup in the SDK. The script intersects `fetchCoinMetadataMa
 
 ## Return shape
 
-The coin-type field is `MarketData.coinType` (long form; normalise before comparing — `units-and-types.md`); the numeric id is `MarketData.marketId`.
+The coin-type field is `MarketData.coinType` **as the SDK spells it** — SUI is the short form `0x2::sui::SUI` (recorded fixture `test/fixtures/markets-34.json` and the live runs), other coins their full package address; normalise before comparing — `units-and-types.md`; the numeric id is `MarketData.marketId`.
 — `MarketRow` (human-unit decimal strings)
 
 | Field                                                | Runtime unit                                                                                                                                                | Source                                              |

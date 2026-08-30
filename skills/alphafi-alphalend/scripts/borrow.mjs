@@ -23,7 +23,7 @@ import { pathToFileURL } from "node:url";
 const [
   { progress, runScript }, // from "../../alphafi-sui-setup/scripts/lib/output.mjs"
   { sideEffect }, // from "../../alphafi-sui-setup/scripts/lib/summary.mjs"
-  { toBase }, // from "../../alphafi-sui-setup/scripts/lib/units.mjs"
+  { toBaseFloor }, // from "../../alphafi-sui-setup/scripts/lib/units.mjs"
   { healthFactor, hfBoundedMaxBorrow, maxBorrow, maxBorrowGuardrail, projectRisk }, // from "./lib/health-factor.mjs"
   { MARKET_REF_FLAGS, coinInfo, marketRisk }, // from "./lib/market-resolve.mjs"
   { POSITION_CAP_FLAG, hfInputs, positionPlumbing, priceUpdateCoinTypes }, // from "./lib/position-plumbing.mjs"
@@ -107,7 +107,8 @@ export function borrowJourney({ rt, alphalend, rows, ref: maybeRef }) {
           );
         }
         const human = bounded.maxBorrow.value;
-        w.amount = { human, base: toBase(human, ref.decimals) };
+        // A maximum floors at the base-unit conversion (never rounds up; Q-IMPL-ASK-173).
+        w.amount = { human, base: toBaseFloor(human, ref.decimals) };
       }
       const amountHuman = w.amount?.human ?? "0";
       w.envelope.params = {

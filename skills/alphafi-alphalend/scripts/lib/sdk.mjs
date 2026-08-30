@@ -41,12 +41,16 @@ export const SUI_GRAPHQL_HOST = "Sui GraphQL (graphql.mainnet.sui.io)";
 export function createAlphalendHandle(env, options = {}) {
   /** @type {Promise<{ client: any, sdk: any }> | undefined} */
   let loaded;
+  /** The package module once imported (its root exports, e.g. `MAX_U64`). @type {any} */
+  let sdkModule;
   const load = () => {
     loaded ??= (async () => {
       const sdk = await (options.load ? options.load() : importSdk("@alphafi/alphalend-sdk"));
+      sdkModule = sdk;
       const opts = sdkOptions(env);
       const client = new sdk.AlphalendClient(opts.network, opts.graphqlUrl, {
         grpcUrl: opts.grpcUrl,
+        ...(opts.grpcToken !== undefined ? { grpcToken: opts.grpcToken } : {}),
       });
       return { client, sdk };
     })();
@@ -85,7 +89,18 @@ export function createAlphalendHandle(env, options = {}) {
         `E_UPSTREAM: ${SUI_GRAPHQL_HOST} gave no usable answer for the PositionCap list of ${address} (getUserPositionCapIds returned undefined with ${Array.isArray(raw) ? raw.length : "unknown"} cap object(s) found)${captured.length ? " — " + captured.join(" | ") : ""}`,
       );
     },
-    MAX_U64: 18446744073709551615n,
+    // The withdraw-all sentinel is the SDK's own root export (`core/types.js`),
+    // read after the first `get()` (Q-IMPL-ASK-174) — never re-declared here.
+    get MAX_U64() {
+      const v = sdkModule?.MAX_U64;
+      if (typeof v !== "bigint") {
+        throw new ScriptError(
+          "E_UPSTREAM",
+          "E_UPSTREAM: @alphafi/alphalend-sdk did not export MAX_U64 (or the SDK is not loaded yet); cannot build a withdraw-all",
+        );
+      }
+      return v;
+    },
   };
 }
 

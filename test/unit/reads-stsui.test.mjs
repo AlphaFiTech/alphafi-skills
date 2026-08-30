@@ -144,7 +144,11 @@ test('info_fields: "Infinity" / undefined / a throw / a missing FeeConfig each m
   assert.deepEqual(section.info.unavailable, ["aprPct", "totalStakedSui", "fees"]);
   assert.equal(section.info.exchangeRate, s.fx.exchangeRate);
   assert.equal(section.info.apyPct, s.fx.apyPct);
-  assert.match(r.envelope.errors[0].message, /aprPct, totalStakedSui, fees/);
+  // Worded by cause (review m5, Q-IMPL-ASK-176): Infinity / throw / undefined are not "returned 0".
+  assert.match(
+    r.envelope.errors[0].message,
+    /returned "Infinity" for aprPct; threw for totalStakedSui; returned undefined for fees/,
+  );
   assert.match(String(r.envelope.errors[0].cause ?? ""), /502/);
   const graphqlOverride = await runStsuiScript(info, ["--json"], {
     sdk: (await lstInfoSdk({ stSuiExchangeRate: undefined })).sdk,

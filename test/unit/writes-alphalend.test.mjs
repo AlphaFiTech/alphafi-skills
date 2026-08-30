@@ -225,6 +225,7 @@ test("supply_summary: with caps the D4-selected (oldest) cap is passed explicitl
 import * as withdraw from "../../skills/alphafi-alphalend/scripts/withdraw.mjs";
 import * as borrow from "../../skills/alphafi-alphalend/scripts/borrow.mjs";
 import * as claimRewards from "../../skills/alphafi-alphalend/scripts/claim-rewards.mjs";
+import * as repay from "../../skills/alphafi-alphalend/scripts/repay.mjs";
 import { ADDRESS_BALANCE_SENTENCE } from "../../skills/alphafi-sui-setup/scripts/lib/summary.mjs";
 import { makeThrowawayEd25519 } from "../helpers/index.mjs";
 
@@ -317,7 +318,7 @@ test("claim_flags: the default call has both deposit flags false and never passe
   assert.match(help.stdout, /--claim-and-deposit-all/);
 });
 
-test("address_balance_text (real scripts): withdraw.mjs, borrow.mjs and claim-rewards.mjs executed against the stubs read the proceeds coin's total balance once and print the D7 sentence + total-balance line in JSON and human output (REQ-ASK-067)", async () => {
+test("address_balance_text (real scripts): withdraw.mjs (W2), borrow.mjs (W3) and claim-rewards.mjs executed against the stubs read the proceeds coin's total balance once and print the D7 sentence + total-balance line in JSON and human output (REQ-ASK-027, 028, 067)", async () => {
   const key = makeThrowawayEd25519();
   const cases = [
     {
@@ -442,5 +443,35 @@ test("supply_summary: a balance change carrying the long-form SUI type (as gRPC 
     r.envelope.warnings.some((/** @type {string} */ w) => w.startsWith("W_COIN_META_UNKNOWN")),
     false,
     JSON.stringify(r.envelope.warnings),
+  );
+});
+
+test("repay_summary (through repay.mjs, W4): a 1 USDC repay against the borrow fixture calls repay({ marketId, amount: bigint, coinType, positionCapId, address }) once, lists REPAY_REFUND + ADDRESS_BALANCE_PROCEEDS (Q-IMPL-ASK-169), declares no proceeds coin and shows the debt in params (REQ-ASK-029, 067)", async () => {
+  const s = await alphalendSdk({ portfolio: "borrow" });
+  const usdc = s.fx.markets.find((/** @type {any} */ m) => m.marketId === "6").coinType;
+  s.pf.portfolio.borrowedAmounts = new Map([[6, "50"]]);
+  const sim = withChange(await gasOnly(), usdc, "-1000000", { symbol: "USDC", decimals: 6 });
+  const r = await runAlphalendScript(
+    repay,
+    ["--json", "--address", SENDER, "--symbol", "USDC", "--amount", "1"],
+    { sdk: s.sdk, caps: s.caps, simulation: sim, getBalance: balanceOf("100000000") },
+  );
+  assert.equal(r.exitCode, 0, r.stdout);
+  assert.equal(r.envelope.journey, "W4");
+  assert.equal(r.envelope.params.debt, "50");
+  assert.equal(s.built.length, 1);
+  assert.equal(s.built[0].name, "repay");
+  assert.deepEqual(Object.keys(s.built[0].params).sort(), [
+    "address",
+    "amount",
+    "coinType",
+    "marketId",
+    "positionCapId",
+  ]);
+  assert.equal(s.built[0].params.amount, 1000000n);
+  assert.equal(s.built[0].params.marketId, "6");
+  assert.deepEqual(
+    r.envelope.summary.sideEffects.map((/** @type {any} */ x) => x.code),
+    ["REPAY_REFUND", "ADDRESS_BALANCE_PROCEEDS"],
   );
 });

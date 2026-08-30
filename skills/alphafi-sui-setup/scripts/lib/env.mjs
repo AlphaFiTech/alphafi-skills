@@ -2,7 +2,9 @@
 // Environment contract → `RuntimeEnv` (SPEC-ASK-002 §D2; REQ-ASK-042, 044,
 // 045, 046, 050, 051). Reads only the documented variables; `SUI_PRIVATE_KEY`
 // is checked for presence and never copied (keys.mjs is its only reader);
-// `SUI_RPC_TOKEN` and `SUI_KEYSTORE_PATH` are reserved and not read.
+// `SUI_KEYSTORE_PATH` is reserved and not read; `SUI_RPC_TOKEN` is never
+// copied into `RuntimeEnv` — `sdkOptions` passes it through as `grpcToken`
+// (inert at the v1 pins; Q-IMPL-ASK-174).
 import "./root.mjs";
 import { isValidSuiAddress, normalizeSuiAddress } from "@mysten/sui/utils";
 
@@ -98,18 +100,23 @@ export function resolveEnv(vars = process.env, flags = {}) {
  * @returns {{
  *   network: "mainnet" | "testnet",
  *   grpcUrl: string,
+ *   grpcToken?: string,
  *   graphqlUrl?: string,
  *   apiBaseUrl?: string,
  *   stsuiConf: "mainnet" | "testing",
  * }}
  */
-export function sdkOptions(env) {
+export function sdkOptions(env, vars = process.env) {
   /** @type {ReturnType<typeof sdkOptions>} */
   const opts = {
     network: env.network,
     grpcUrl: env.rpcUrl,
     stsuiConf: env.network === "testnet" ? "testing" : "mainnet",
   };
+  // `SUI_RPC_TOKEN` → `grpcToken` (SPEC-ASK-004 §D1/§D6: accepted but inert at
+  // the v1 pins); read here, never stored on RuntimeEnv or printed.
+  const token = readVar(vars, "SUI_RPC_TOKEN");
+  if (token !== undefined) opts.grpcToken = token;
   if (env.graphqlUrl !== undefined) opts.graphqlUrl = env.graphqlUrl;
   if (env.alphafiApiUrl !== undefined) opts.apiBaseUrl = env.alphafiApiUrl;
   return opts;

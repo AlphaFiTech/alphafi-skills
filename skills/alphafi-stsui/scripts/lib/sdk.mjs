@@ -260,7 +260,7 @@ async function attempt(name, read, noise) {
  * cause text for the unavailable fields.
  * @param {StsuiHandle} stsui
  * @param {number} days
- * @returns {Promise<{ info: StSuiInfo, causes: string[] }>}
+ * @returns {Promise<{ info: StSuiInfo, causes: string[], reasons: Record<string, string> }>}
  */
 export async function fetchStSuiInfo(stsui, days) {
   const [mod, conf] = await Promise.all([stsui.get(), stsui.conf()]);
@@ -286,10 +286,13 @@ export async function fetchStSuiInfo(stsui, days) {
   };
   /** @type {string[]} */
   const causes = [];
+  /** @type {Record<string, string>} */
+  const reasons = {};
   for (const o of outcomes) {
     const field = /** @type {keyof StSuiInfo} */ (o.name);
     if (info[field] !== null) continue;
     info.unavailable.push(o.name);
+    reasons[o.name] = reasonOf(o);
     causes.push(
       o.error !== undefined
         ? `${o.name}: threw ${o.error}`
@@ -297,14 +300,41 @@ export async function fetchStSuiInfo(stsui, days) {
     );
   }
   causes.push(...noise);
-  return { info, causes };
+  return { info, causes, reasons };
+}
+
+/**
+ * Why a field is unavailable, worded by cause: `threw`, `returned "Infinity"`,
+ * `returned "0"`, `returned undefined` … (Q-IMPL-ASK-176).
+ * @param {{ value: unknown, error?: string }} o
+ */
+function reasonOf(o) {
+  if (o.error !== undefined) return "threw";
+  if (o.value === undefined || o.value === null) return "returned undefined";
+  return `returned ${JSON.stringify(String(o.value))}`;
+}
+
+/**
+ * `stsui-sdk <reason> for <field>[; <reason> for <field>]` — one clause per
+ * distinct reason, fields grouped under it.
+ * @param {string[]} unavailable
+ * @param {Record<string, string>} reasons
+ */
+export function unavailableText(unavailable, reasons) {
+  /** @type {Map<string, string[]>} */
+  const byReason = new Map();
+  for (const f of unavailable) {
+    const r = reasons[f] ?? 'returned "0"';
+    byReason.set(r, [...(byReason.get(r) ?? []), f]);
+  }
+  return [...byReason].map(([r, fields]) => `${r} for ${fields.join(", ")}`).join("; ");
 }
 
 /**
  * The fresh rate and fees a write pre-flight needs (§D4/§D5), or the names
  * of what came back unavailable.
  * @param {StsuiHandle} stsui
- * @returns {Promise<{ exchangeRate: string | null, fees: StSuiFees | null, unavailable: string[], causes: string[] }>}
+ * @returns {Promise<{ exchangeRate: string | null, fees: StSuiFees | null, unavailable: string[], causes: string[], reasons: Record<string, string> }>}
  */
 export async function fetchRateAndFees(stsui) {
   const [mod, conf] = await Promise.all([stsui.get(), stsui.conf()]);
@@ -321,12 +351,15 @@ export async function fetchRateAndFees(stsui) {
   const unavailable = [];
   /** @type {string[]} */
   const causes = [];
+  /** @type {Record<string, string>} */
+  const reasons = {};
   for (const [o, v] of /** @type {const} */ ([
     [rate, out.exchangeRate],
     [fees, out.fees],
   ])) {
     if (v !== null) continue;
     unavailable.push(o.name);
+    reasons[o.name] = reasonOf(o);
     causes.push(
       o.error !== undefined
         ? `${o.name}: threw ${o.error}`
@@ -334,7 +367,7 @@ export async function fetchRateAndFees(stsui) {
     );
   }
   causes.push(...noise);
-  return { ...out, unavailable, causes };
+  return { ...out, unavailable, causes, reasons };
 }
 
 /**

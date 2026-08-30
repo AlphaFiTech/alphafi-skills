@@ -26,6 +26,17 @@ export function toBase(human, decimals) {
 }
 
 /**
+ * `toBase` that floors instead of rounding half-up — for maxima (`--max`),
+ * which must never exceed the bound they were derived from.
+ * @param {string} human
+ * @param {number} decimals
+ * @returns {string} integer base amount
+ */
+export function toBaseFloor(human, decimals) {
+  return new D(human).mul(new D(10).pow(decimals)).toFixed(0, Decimal.ROUND_DOWN);
+}
+
+/**
  * Convert a base amount to human units, trailing zeros trimmed.
  * @param {string | bigint | number} base integer base amount (may be negative)
  * @param {number} decimals coin decimals

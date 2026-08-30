@@ -61,10 +61,12 @@ function usdOf(market, amountHuman) {
 /** @param {HealthFactorInputs} inputs @param {Decimal} lt @param {Decimal} blu @param {Decimal} sbl @returns {HealthFactorInputs} */
 function toInputs(inputs, lt, blu, sbl) {
   void inputs;
+  // Exact strings (no 6 dp rounding) so the projected HF divides the exact
+  // projection (Q-IMPL-ASK-035(a) "all values are exact"; review m6).
   return {
-    liquidationThresholdUsd: fmt(lt),
-    borrowLimitUsedUsd: fmt(blu.lt(0) ? new D(0) : blu),
-    safeBorrowLimitUsd: fmt(sbl),
+    liquidationThresholdUsd: lt.toFixed(),
+    borrowLimitUsedUsd: (blu.lt(0) ? new D(0) : blu).toFixed(),
+    safeBorrowLimitUsd: sbl.toFixed(),
   };
 }
 
@@ -204,8 +206,13 @@ export function hfBoundedMaxBorrow(input) {
       : D.max(0, lt.div(minHf).minus(blu).div(perUnit));
   const current = new D(input.maxBorrow.value);
   if (bound.gte(current)) return { maxBorrow: input.maxBorrow, reducedByHf: false };
+  // A maximum is floored, never rounded up (review m1; Q-IMPL-ASK-173).
   return {
-    maxBorrow: { ...input.maxBorrow, value: fmt(bound), binding: "headroom" },
+    maxBorrow: {
+      ...input.maxBorrow,
+      value: bound.toDecimalPlaces(DISPLAY_DP, D.ROUND_DOWN).toString(),
+      binding: "headroom",
+    },
     reducedByHf: true,
   };
 }

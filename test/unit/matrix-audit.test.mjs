@@ -91,7 +91,7 @@ test("name_parsing (V007-1): testNames extracts the first string of every test()
   assert.deepEqual([...reqIdsIn("no ids here")], []);
 });
 
-test("matrix_reconciliation (V007-1, Q-PLAN-ASK-H): on the real tree every §D1 row maps to ≥ 1 file in its family (zero unassigned rows), every matrix REQ is cited by ≥ 1 unit-test name, and the only in-family gaps are the five documented relocations (027–029 → plumbing, 035 → reads-alphalend, 048 → writes-vaults) (REQ-ASK-069)", () => {
+test("matrix_reconciliation (V007-1, Q-PLAN-ASK-H): on the real tree every §D1 row maps to ≥ 1 file in its family (zero unassigned rows), every matrix REQ is cited by ≥ 1 unit-test name, and the only in-family gaps are the two documented relocations (035 → reads-alphalend, 048 → writes-vaults; 027–029 cited in writes-alphalend since T71) (REQ-ASK-069)", () => {
   const { findings, rows, uncited } = auditMatrix();
   assert.deepEqual(findings, []);
   assert.deepEqual(uncited, []);
@@ -108,12 +108,12 @@ test("matrix_reconciliation (V007-1, Q-PLAN-ASK-H): on the real tree every §D1 
   const gaps = Object.fromEntries(
     rows.filter((r) => r.missingInFamily.length).map((r) => [r.row, r.missingInFamily]),
   );
+  // REQ-ASK-027/028/029 are cited in-family since T71 (writes-alphalend through-script cases).
   assert.deepEqual(gaps, {
     "plumbing.test.mjs": ["035"],
     "env-and-probe.test.mjs": ["048"],
-    "writes-*.test.mjs": ["027", "028", "029"],
   });
-  assert.deepEqual(Object.keys(RELOCATED).sort(), ["027", "028", "029", "035", "048"]);
+  assert.deepEqual(Object.keys(RELOCATED).sort(), ["035", "048"]);
 });
 
 test("matrix_negatives (V007-1): a scratch unit directory missing a family file, or citing no test for a matrix REQ, or whose test names cite a REQ only outside the family and its relocation, fails with a finding naming the row / id (REQ-ASK-069)", () => {

@@ -22,7 +22,7 @@ const [{ ScriptError, applyError, progress, runScript, usageError }, sdk] = awai
   import("../../alphafi-sui-setup/scripts/lib/output.mjs"),
   import("./lib/sdk.mjs"),
 ]);
-const { fetchStSuiInfo, graphqlHost, handleFrom, testnetWarning } = sdk;
+const { fetchStSuiInfo, graphqlHost, handleFrom, testnetWarning, unavailableText } = sdk;
 
 /** The APR/APY window flag (SPEC-ASK-006 §D1). @type {import("../../alphafi-sui-setup/scripts/lib/cli.mjs").FlagDef} */
 export const DAYS_FLAG = {
@@ -66,7 +66,7 @@ export async function main({ flags, env, envelope, ctx }, stsui) {
   if (testnet) envelope.warnings.push(testnet);
   const host = graphqlHost(env);
   progress(ctx, `reading stSUI info from ${host} (window ${days} days)`);
-  const { info, causes } = await fetchStSuiInfo(stsui, days);
+  const { info, causes, reasons } = await fetchStSuiInfo(stsui, days);
   envelope.sections ??= {};
   envelope.sections.stsui = { status: info.unavailable.length === 0 ? "ok" : "unknown", info };
   if (info.unavailable.length > 0) {
@@ -75,7 +75,7 @@ export async function main({ flags, env, envelope, ctx }, stsui) {
       envelope,
       new ScriptError(
         "E_UPSTREAM",
-        `E_UPSTREAM: stsui-sdk returned "0" for ${info.unavailable.join(", ")} — ${host}`,
+        `E_UPSTREAM: stsui-sdk ${unavailableText(info.unavailable, reasons)} — ${host}`,
         { cause: causes.join(" | ") },
       ),
     );

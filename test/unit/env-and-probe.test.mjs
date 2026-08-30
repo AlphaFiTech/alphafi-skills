@@ -83,6 +83,11 @@ test("env_semantics: override values reach the SDK constructor options (REQ-ASK-
   assert.equal(opts.stsuiConf, "testing");
   assert.equal(sdkOptions(resolveEnv({})).stsuiConf, "mainnet");
   assert.equal(sdkOptions(resolveEnv({})).graphqlUrl, undefined);
+  // SUI_RPC_TOKEN → grpcToken (accepted but inert at the v1 pins; Q-IMPL-ASK-174), read
+  // straight from the variables — never stored on RuntimeEnv (see env_semantics).
+  assert.equal(sdkOptions(resolveEnv({}), {}).grpcToken, undefined);
+  assert.equal(sdkOptions(resolveEnv({}), { SUI_RPC_TOKEN: "tok" }).grpcToken, "tok");
+  assert.equal(sdkOptions(resolveEnv({}), { SUI_RPC_TOKEN: "" }).grpcToken, undefined);
 });
 
 test("env_semantics: sender is --address > SUI_ADDRESS, normalized; key presence only, value never stored (REQ-ASK-046, 051)", () => {

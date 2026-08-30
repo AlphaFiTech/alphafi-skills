@@ -119,18 +119,9 @@ export const MATRIX = Object.freeze([
  * @type {Readonly<Record<string, { family: RegExp, why: string }>>}
  */
 export const RELOCATED = Object.freeze({
-  "027": {
-    family: /^plumbing\.test\.mjs$/,
-    why: "SPEC-ASK-004 V5/V6 moved from writes-alphalend to plumbing (Q-PLAN-ASK-H decision 1)",
-  },
-  "028": {
-    family: /^plumbing\.test\.mjs$/,
-    why: "SPEC-ASK-004 V5/V6 moved from writes-alphalend to plumbing (Q-PLAN-ASK-H decision 1)",
-  },
-  "029": {
-    family: /^plumbing\.test\.mjs$/,
-    why: "SPEC-ASK-004 V5/V6 moved from writes-alphalend to plumbing (Q-PLAN-ASK-H decision 1)",
-  },
+  // 027–029 (SPEC-ASK-004 V5/V6, moved to plumbing by Q-PLAN-ASK-H decision 1) are
+  // also cited by the writes-alphalend through-script cases since T71, so they
+  // are no longer relocations.
   "035": {
     family: /^reads-alphalend\.test\.mjs$/,
     why: "SPEC-ASK-004 V2 is shared between plumbing and reads-alphalend; the named test is in reads-alphalend",

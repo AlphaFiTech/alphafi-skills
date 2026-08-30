@@ -378,6 +378,15 @@ test("max_borrow: --max under a binding HF threshold reduces the amount to the l
   });
   assert.equal(bounded.reducedByHf, true);
   assert.equal(bounded.maxBorrow.value, "100");
+  // A maximum floors, never rounds up (review m1, Q-IMPL-ASK-173): minHf 1.4 ⇒
+  // x ≤ (1800 / 1.4 − 1000) / 2 = 142.857142857… ⇒ "142.857142", not "142.857143".
+  const floored = hfBoundedMaxBorrow({
+    inputs: HEALTHY,
+    market: MARKET,
+    minHf: "1.4",
+    maxBorrow: mb,
+  });
+  assert.equal(floored.maxBorrow.value, "142.857142");
   assert.equal(bounded.maxBorrow.binding, "headroom");
   assert.deepEqual(bounded.maxBorrow.components, mb.components);
   assert.equal(healthFactor(projectBorrow(HEALTHY, MARKET, bounded.maxBorrow.value)).hf, "1.5");

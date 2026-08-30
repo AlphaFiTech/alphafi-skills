@@ -538,6 +538,59 @@ test("raw gRPC SimulateTransactionResult is converted to SimulationResult with c
   );
 });
 
+test("coin_meta_normalised (review m6, Q-IMPL-ASK-177): a balance change carrying the canonical long-form SUI type resolves to SUI / 9 decimals through the harness fallback (no journey coins map) and a journey coin keyed in the short form, with no W_COIN_META_UNKNOWN (REQ-ASK-049, 056)", async () => {
+  const longSui = "0x" + "0".repeat(63) + "2::sui::SUI";
+  // gRPC-raw shape: the runtime shapes the rows itself, so coinMeta decides symbol/decimals.
+  const withLong = {
+    $kind: "Transaction",
+    Transaction: {
+      effects: {
+        status: { success: true, error: null },
+        gasUsed: {
+          computationCost: "115000",
+          storageCost: "40462400",
+          storageRebate: "25920180",
+          nonRefundableStorageFee: "261820",
+        },
+      },
+      balanceChanges: [{ coinType: longSui, address: SENDER, amount: "-24657220" }],
+    },
+  };
+  // (a) no coins map at all: the SUI fallback fires on the normalised type.
+  const { tx } = makeTxStub();
+  const bare = makeJourney(tx);
+  delete bare.coins;
+  bare.coin = { coinType: "0x999::x::X", symbol: "X", decimals: 3 };
+  const a = await runWriteScript(["--json", "--address", SENDER], {
+    journey: bare,
+    simulation: withLong,
+  });
+  assert.equal(a.exitCode, 0, a.stdout);
+  const rowA = a.envelope.summary.balanceChanges.find(
+    (/** @type {any} */ c) => c.coinType === longSui,
+  );
+  assert.equal(rowA.symbol, "SUI");
+  assert.equal(rowA.decimals, 9);
+  assert.equal(rowA.amountHuman, "-0.02465722");
+  assert.equal(
+    a.envelope.warnings.some((/** @type {string} */ w) => w.startsWith("W_COIN_META_UNKNOWN")),
+    false,
+  );
+  // (b) the journey coin is keyed in the short form and matched on the normalised form.
+  const short = makeJourney(makeTxStub().tx);
+  delete short.coins;
+  short.coin = { coinType: "0x2::sui::SUI", symbol: "SUI", decimals: 9 };
+  const b = await runWriteScript(["--json", "--address", SENDER], {
+    journey: short,
+    simulation: withLong,
+  });
+  assert.equal(b.exitCode, 0, b.stdout);
+  assert.equal(
+    b.envelope.warnings.some((/** @type {string} */ w) => w.startsWith("W_COIN_META_UNKNOWN")),
+    false,
+  );
+});
+
 test("pre-flight abort ⇒ exit 5 E_GUARD_<NAME>, no build, no simulation; all guardrails are reported (REQ-ASK-037)", async () => {
   const { tx, calls: txCalls } = makeTxStub();
   const journey = makeJourney(tx, {

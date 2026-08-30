@@ -467,7 +467,8 @@ test("max_borrow (through borrow.mjs): each component binding in turn; maxBorrow
   });
   assert.equal(atCap.exitCode, 0, atCap.stdout);
   // --max under a binding HF: headroom 12,000 would project 14399 / 13000 = 1.1076 < 1.2,
-  // so the amount is lowered to 14399 / 1.2 − 1000 = 10,999.166667 (binding "headroom", HF 1.2).
+  // so the amount is lowered to 14399 / 1.2 − 1000 = 10,999.1666… floored to 6 dp = 10,999.166666
+  // (binding "headroom", HF ≥ 1.2; a maximum floors, never rounds up — Q-IMPL-ASK-173).
   const d = await borrowSetup();
   const max = await runAlphalendScript(borrow, borrowArgv(["--max"]), {
     sdk: d.sdk,
@@ -475,15 +476,15 @@ test("max_borrow (through borrow.mjs): each component binding in turn; maxBorrow
     simulation: await gasOnly(),
   });
   assert.equal(max.exitCode, 0, max.stdout);
-  assert.equal(max.envelope.params.amount, "10999.166667");
-  assert.equal(max.envelope.summary.risk.maxBorrow.value, "10999.166667");
+  assert.equal(max.envelope.params.amount, "10999.166666");
+  assert.equal(max.envelope.summary.risk.maxBorrow.value, "10999.166666");
   assert.equal(max.envelope.summary.risk.maxBorrow.binding, "headroom");
   assert.equal(max.envelope.summary.risk.after.hf, "1.2");
   assert.equal(max.envelope.summary.risk.belowThreshold, false);
   assert.ok(
     max.envelope.warnings.some((/** @type {string} */ w) => w.startsWith("W_MAX_REDUCED_BY_HF")),
   );
-  assert.equal(d.built[0].params.amount, 10999166667000n);
+  assert.equal(d.built[0].params.amount, 10999166666000n); // floored at the base-unit conversion too
   // --max with liquidity binding at 5,000 (HF after 2.4) is not reduced.
   const e = await borrowSetup({ availableLiquidity: "5000" });
   const maxB = await runAlphalendScript(borrow, borrowArgv(["--max"]), {

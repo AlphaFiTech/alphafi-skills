@@ -130,7 +130,7 @@ jobs:
       - run: npm ci
       - name: Install the claude CLI (best effort — absence selects the schema path)
         continue-on-error: true
-        run: npm install -g @anthropic-ai/claude-code && claude --version
+        run: npm install -g @anthropic-ai/claude-code@2.1.251 && claude --version
       - name: validate:plugin (logs path=cli or path=schema)
         run: npm run validate:plugin
 

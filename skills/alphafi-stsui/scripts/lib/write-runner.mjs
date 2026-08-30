@@ -27,6 +27,7 @@ import {
   STSUI_DECIMALS,
   STSUI_SYMBOL,
   fetchRateAndFees,
+  unavailableText,
   graphqlHost,
   testnetWarning,
 } from "./sdk.mjs";
@@ -145,7 +146,7 @@ export async function preflightRates(stsui, env) {
   if (r.exchangeRate === null || r.fees === null) {
     throw new ScriptError(
       "E_UPSTREAM",
-      `E_UPSTREAM: stsui-sdk returned "0" for ${r.unavailable.join(", ")} — ${graphqlHost(env)}; refusing to build on an unknown rate or fee`,
+      `E_UPSTREAM: stsui-sdk ${unavailableText(r.unavailable, r.reasons)} — ${graphqlHost(env)}; refusing to build on an unknown rate or fee`,
       { cause: r.causes.join(" | ") },
     );
   }
@@ -219,11 +220,15 @@ export function isInsufficientBalanceError(err) {
  * @param {{ haveBase: string, needBase: string }} amounts
  */
 export function insufficientStSuiError(err, amounts) {
-  return new ScriptError(
-    "E_GUARD_BALANCE",
-    `E_GUARD_BALANCE: ${insufficientStSuiText(amounts.haveBase, amounts.needBase)} (SDK: ${causeText(err)})`,
-    { cause: err },
-  );
+  // After a passing pre-flight guard `have ≥ need`: say what actually
+  // happened instead of printing a contradiction (review m5; Q-IMPL-ASK-176).
+  const text =
+    BigInt(amounts.haveBase) >= BigInt(amounts.needBase)
+      ? `the SDK reports insufficient stSUI although the pre-flight read showed ${formatAmount(amounts.haveBase, STSUI_SYMBOL, STSUI_DECIMALS)} ≥ ${formatAmount(amounts.needBase, STSUI_SYMBOL, STSUI_DECIMALS)} requested — the balance changed since, or only part of it is spendable as Coin objects; re-read and retry`
+      : insufficientStSuiText(amounts.haveBase, amounts.needBase);
+  return new ScriptError("E_GUARD_BALANCE", `E_GUARD_BALANCE: ${text} (SDK: ${causeText(err)})`, {
+    cause: err,
+  });
 }
 
 /**

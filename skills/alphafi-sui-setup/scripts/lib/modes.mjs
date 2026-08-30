@@ -13,7 +13,7 @@
 import "./root.mjs";
 import { chmod, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { toBase64 } from "@mysten/sui/utils";
+import { normalizeStructTag, toBase64 } from "@mysten/sui/utils";
 
 import {
   assertGasCap,
@@ -386,14 +386,27 @@ function toBalanceChange(c, rt) {
  * @param {WriteRuntime} rt
  */
 function coinMeta(coinType, rt) {
-  const known = rt.journey.coins?.[coinType];
+  // gRPC returns canonical long-form types; the journey may key by either
+  // spelling — compare on the normalised form (Q-IMPL-ASK-177).
+  const norm = normalizeCoinTypeSafe(coinType);
+  const known = rt.journey.coins?.[coinType] ?? rt.journey.coins?.[norm];
   if (known) return known;
-  if (rt.journey.coin?.coinType === coinType) return rt.journey.coin;
-  if (coinType === SUI_TYPE) return { symbol: "SUI", decimals: SUI_DECIMALS };
+  const journeyCoin = rt.journey.coin;
+  if (journeyCoin && normalizeCoinTypeSafe(journeyCoin.coinType) === norm) return journeyCoin;
+  if (norm === normalizeCoinTypeSafe(SUI_TYPE)) return { symbol: "SUI", decimals: SUI_DECIMALS };
   const symbol = coinType.split("::").pop() ?? coinType;
   const warning = `W_COIN_META_UNKNOWN: no decimals known for ${coinType}; ${symbol} amounts are shown in base units`;
   if (!rt.envelope.warnings.includes(warning)) rt.envelope.warnings.push(warning);
   return { symbol, decimals: 0 };
+}
+
+/** `normalizeStructTag` that returns the input on a malformed tag. @param {string} coinType */
+function normalizeCoinTypeSafe(coinType) {
+  try {
+    return normalizeStructTag(coinType);
+  } catch {
+    return coinType;
+  }
 }
 
 /** @param {SimulationResult} sim @returns {GuardrailResult} */

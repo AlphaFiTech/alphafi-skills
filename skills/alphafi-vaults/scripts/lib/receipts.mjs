@@ -115,10 +115,15 @@ export function ticketLines(tickets, symbol) {
   );
 }
 
-/** The SDK's "no receipt" throw (`No receipt found`, probe-confirmed). @param {unknown} err */
+/**
+ * The SDK's "no position" throws: `No receipt found` (receipt strategies,
+ * probe-confirmed) and `No xToken balance found!` (`fungibleLending.js`,
+ * `fungibleLp.js` — the fungible strategies hold no receipt; Q-IMPL-ASK-179).
+ * @param {unknown} err
+ */
 export function isNoReceiptError(err) {
   const message = err instanceof Error ? err.message : String(err ?? "");
-  return /no receipt found/i.test(message);
+  return /no receipt found|no xtoken balance found/i.test(message);
 }
 
 /** Exit 5 `E_GUARD_NO_POSITION` — "no position in pool <name>". @param {PoolRef} ref @param {unknown} [cause] */

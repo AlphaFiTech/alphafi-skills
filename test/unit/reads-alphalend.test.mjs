@@ -450,7 +450,10 @@ function fakeSdkModule(results) {
     if (results.capIds === undefined) console.error("Error fetching user positionCap IDs:", "boom");
     return results.capIds;
   };
-  return { module: { AlphalendClient, getUserPositionCapIds }, constructed };
+  return {
+    module: { AlphalendClient, getUserPositionCapIds, MAX_U64: 18446744073709551615n },
+    constructed,
+  };
 }
 
 test("sdk handle: one AlphalendClient(network, graphqlUrl, { grpcUrl }) per process, constructed lazily; positionCapIds filters the SDK list (REQ-ASK-044, 048)", async () => {
@@ -473,7 +476,7 @@ test("sdk handle: one AlphalendClient(network, graphqlUrl, { grpcUrl }) per proc
   ]);
   assert.deepEqual(await handle.positionCapIds(SENDER), [CAP_OLD, CAP_NEW]);
   assert.equal(fake.constructed.length, 1);
-  assert.equal(handle.MAX_U64, 18446744073709551615n);
+  assert.equal(handle.MAX_U64, 18446744073709551615n); // the SDK root export, read after load (Q-IMPL-ASK-174)
   // Mainnet default: no graphqlUrl argument.
   const fake2 = fakeSdkModule({ capIds: [] });
   await createAlphalendHandle(resolveEnv({}), { load: async () => fake2.module }).get();

@@ -284,9 +284,11 @@ test('unstake_expected: insufficient stSUI — no row (pre-flight) or the SDK\'s
   const r1 = await runStsuiScript(unstake, UNSTAKE_ARGV, { sdk: throwing.sdk });
   assert.equal(r1.exitCode, 5, r1.stdout);
   assert.equal(r1.envelope.errors[0].code, "E_GUARD_BALANCE");
+  // The pre-flight read showed 2 ≥ 1: the message says so instead of the contradictory
+  // "insufficient: have 2, need 1" (review m5, Q-IMPL-ASK-176).
   assert.match(
     r1.envelope.errors[0].message,
-    /^E_GUARD_BALANCE: insufficient stSUI: have 2 stSUI \(2000000000 base units\), need 1 stSUI \(1000000000 base units\)/,
+    /^E_GUARD_BALANCE: the SDK reports insufficient stSUI although the pre-flight read showed 2 stSUI \(2000000000 base units\) ≥ 1 stSUI \(1000000000 base units\) requested/,
   );
   assert.match(r1.envelope.errors[0].message, /Insufficient balance of/);
   assert.equal(simulateCalls(r1), 0);

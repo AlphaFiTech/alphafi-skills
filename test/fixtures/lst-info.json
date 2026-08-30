@@ -1,0 +1,24 @@
+{
+  "recordedAt": "2026-08-30T00:00:00.000Z",
+  "source": "RS-alphafi-skills-001 prototype/probe-stsui.mjs (mainnet, @alphafi/stsui-sdk 2.0.3): stSuiExchangeRate / fetchTotalSuiStaked / fetchStSuiAPY(7) / getFees as recorded in the research notes; aprPct derived from the APY by inverting the SDK's daily compounding (365 × ((1 + apy/100)^(1/365) − 1) × 100)",
+  "conf": {
+    "LST_INFO": "0x1adb343ab351458e151bc392fbf1558b3332467f23bda45ae67cd355a57fd5f5",
+    "STSUI_COIN_TYPE": "0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI",
+    "SUI_COIN_TYPE": "0x2::sui::SUI"
+  },
+  "windowDays": 7,
+  "exchangeRate": "1.0371082632627794905",
+  "apyPct": "1.2305748334493272",
+  "aprPct": "1.223085301391258",
+  "totalStakedSui": "8771355.286459744",
+  "fees": {
+    "custom_redeem_fee_bps": "0",
+    "flash_stake_fee_bps": "0",
+    "redeem_fee_bps": "1",
+    "redeem_fee_distribution_component_bps": "10000",
+    "spread_fee_bps": "1000",
+    "staked_sui_mint_fee_bps": "0",
+    "staked_sui_redeem_fee_bps": "0",
+    "sui_mint_fee_bps": "0"
+  }
+}

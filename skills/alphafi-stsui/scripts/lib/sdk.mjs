@@ -71,11 +71,56 @@ export function graphqlHost(env) {
 }
 
 /**
+ * The SDK's internal `common/graphql.js` — where `setGraphQLUrl` lives.
+ * `@alphafi/stsui-sdk 2.0.3` does not re-export it from the package entry
+ * and its `exports` map admits only ".", so a bare deep import is refused;
+ * resolving the entry (`dist/esm/index.js`) and importing the sibling by
+ * file URL reaches the same module instance the SDK's own reads use (ESM
+ * module identity is the resolved URL). Observed live 2026-08-30
+ * (SPEC-ASK-007 §D6 item 6): the exported call was a TypeError.
+ */
+async function importStsuiGraphqlModule() {
+  const entry = import.meta.resolve("@alphafi/stsui-sdk");
+  return import(new URL("./common/graphql.js", entry).href);
+}
+
+/**
+ * Apply `SUI_GRAPHQL_URL` to the SDK: the exported `setGraphQLUrl` when the
+ * package offers it, else the internal module's; neither ⇒ a clear error
+ * (the override cannot be honoured silently — REQ-ASK-044).
+ * @param {any} mod the imported package
+ * @param {string} url
+ * @param {() => Promise<any>} loadGraphql
+ */
+async function applyGraphqlOverride(mod, url, loadGraphql) {
+  if (typeof mod.setGraphQLUrl === "function") {
+    await mod.setGraphQLUrl(url);
+    return;
+  }
+  let internal;
+  try {
+    internal = await loadGraphql();
+  } catch (err) {
+    throw new Error(
+      `@alphafi/stsui-sdk does not expose setGraphQLUrl (not exported by the package entry, internal common/graphql.js unreachable: ${causeText(err)}) — SUI_GRAPHQL_URL cannot be applied to the stsui reads; unset it to use the network default`,
+      { cause: err },
+    );
+  }
+  if (typeof internal?.setGraphQLUrl !== "function") {
+    throw new Error(
+      "@alphafi/stsui-sdk does not expose setGraphQLUrl (neither the package entry nor common/graphql.js) — SUI_GRAPHQL_URL cannot be applied to the stsui reads; unset it to use the network default",
+    );
+  }
+  await internal.setGraphQLUrl(url);
+}
+
+/**
  * Create the per-process handle. The package is imported and configured on
- * the first call, once. `options.load` replaces the package import (unit
- * tests only).
+ * the first call, once. `options.load` replaces the package import and
+ * `options.loadGraphql` the internal `common/graphql.js` import (unit tests
+ * only).
  * @param {RuntimeEnv} env
- * @param {{ load?: () => Promise<any> }} [options]
+ * @param {{ load?: () => Promise<any>, loadGraphql?: () => Promise<any> }} [options]
  * @returns {StsuiHandle}
  */
 export function createStsuiHandle(env, options = {}) {
@@ -87,7 +132,13 @@ export function createStsuiHandle(env, options = {}) {
       const opts = sdkOptions(env);
       // "testing" selects the testnet id set; every other network is "production".
       await mod.setConf(opts.stsuiConf === "testing" ? "testing" : "production");
-      if (opts.graphqlUrl !== undefined) await mod.setGraphQLUrl(opts.graphqlUrl);
+      if (opts.graphqlUrl !== undefined) {
+        await applyGraphqlOverride(
+          mod,
+          opts.graphqlUrl,
+          options.loadGraphql ?? importStsuiGraphqlModule,
+        );
+      }
       const conf = await mod.getConf();
       return {
         mod,
@@ -173,24 +224,33 @@ export function readFees(fees) {
 
 /**
  * Run one SDK read, capturing a throw as the outcome's `error` (the
- * caller decides the field is unavailable) and the SDK's `console.error`
- * noise into `noise`.
+ * caller decides the field is unavailable) and the SDK's console noise into
+ * `noise`. The SDK reports through `console.error` in most places and
+ * `console.log("error", err)` in `common/utils.js` (observed live 2026-08-30
+ * with an unreachable GraphQL host: the line landed on stdout ahead of the
+ * `--json` envelope), so all three console channels are captured while a
+ * read runs — stdout must carry the envelope alone (SPEC-ASK-002 §D6).
  * @param {string} name
  * @param {() => Promise<unknown> | unknown} read
  * @param {string[]} noise
  * @returns {Promise<ReadOutcome>}
  */
 async function attempt(name, read, noise) {
-  const original = console.error;
-  console.error = (/** @type {unknown[]} */ ...args) => {
+  const original = { error: console.error, log: console.log, warn: console.warn };
+  const capture = (/** @type {unknown[]} */ ...args) => {
     noise.push(`${name}: ${args.map((a) => (typeof a === "string" ? a : causeText(a))).join(" ")}`);
   };
+  console.error = capture;
+  console.log = capture;
+  console.warn = capture;
   try {
     return { name, value: await read() };
   } catch (err) {
     return { name, value: undefined, error: causeText(err) };
   } finally {
-    console.error = original;
+    console.error = original.error;
+    console.log = original.log;
+    console.warn = original.warn;
   }
 }
 

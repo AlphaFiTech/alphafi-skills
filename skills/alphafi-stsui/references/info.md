@@ -3,7 +3,7 @@
 ## SDK entry point
 
 - Package `@alphafi/stsui-sdk` (pinned `2.0.3`), called **directly** — the vaults SDK package re-exports nothing from it (research G-V3). The SDK is a set of free functions over module-level singletons; there is no client object and no constructor.
-- Configuration (once per process, before the first read): `setConf(network === "testnet" ? "testing" : "production")` selects the id set, `setGraphQLUrl(url)` when `SUI_GRAPHQL_URL` is set replaces the Sui GraphQL client every read goes through. There is no gRPC knob: the SDK has no write client and takes no Sui client.
+- Configuration (once per process, before the first read): `setConf(network === "testnet" ? "testing" : "production")` selects the id set, `setGraphQLUrl(url)` when `SUI_GRAPHQL_URL` is set replaces the Sui GraphQL client every read goes through — 2.0.3 does not re-export that function from its package entry, so the scripts import the SDK's internal `common/graphql.js` by file URL (verified live 2026-08-30: the override reaches every read and an unreachable host is reported as exit 4 naming it). There is no gRPC knob: the SDK has no write client and takes no Sui client.
 - Ids: `getConf().LST_INFO` (mainnet `0x1adb343ab351458e151bc392fbf1558b3332467f23bda45ae67cd355a57fd5f5`, the `LiquidStakingInfo` shared object) and `getConf().STSUI_COIN_TYPE` (`0xd1b72982…::stsui::STSUI`, 9 decimals). Nothing has to be supplied by the user.
 - Calls (all five per invocation, the id-taking ones with `ignoreCache: true`):
 

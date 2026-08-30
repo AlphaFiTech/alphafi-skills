@@ -56,34 +56,37 @@ jobs:
     name: unit
     needs: install
     runs-on: ubuntu-latest
-    env:
-      # Actions env keys are case-insensitive: the lowercase names cover HTTP_PROXY too.
-      http_proxy: http://127.0.0.1:9
-      https_proxy: http://127.0.0.1:9
-      no_proxy: ""
-      NODE_USE_ENV_PROXY: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
-      - name: npm ci (proxy sinkhole lifted for the install only)
-        run: npm ci
-        env:
-          http_proxy: ""
-          https_proxy: ""
+      - run: npm ci
+      # The sinkhole is step-scoped (checkout, setup-node and npm ci need the
+      # network). Actions env keys are case-insensitive: the lowercase names
+      # cover HTTP_PROXY too; NODE_USE_ENV_PROXY makes Node's fetch honour them.
       - name: Sinkhole proves the network is off
+        env:
+          http_proxy: http://127.0.0.1:9
+          https_proxy: http://127.0.0.1:9
+          no_proxy: ""
+          NODE_USE_ENV_PROXY: "1"
         run: |
           set +e
           node -e 'fetch("https://graphql.mainnet.sui.io/graphql").then(() => { console.error("network reachable — sinkhole not in effect"); process.exit(1); }, (e) => { console.log("network off:", e.cause?.code ?? e.message); })'
           status=$?
           set -e
           test "$status" -eq 0
-      - name: npm test with coverage (offline)
-        run: npm run test:coverage
-      - name: Matrix + coverage audit (V007-1)
-        run: node test/checks/test-name-audit.mjs --lcov coverage/lcov.info
+      - name: npm test with coverage (offline) + the matrix/coverage audit (V007-1)
+        env:
+          http_proxy: http://127.0.0.1:9
+          https_proxy: http://127.0.0.1:9
+          no_proxy: ""
+          NODE_USE_ENV_PROXY: "1"
+        run: |
+          npm run test:coverage
+          node test/checks/test-name-audit.mjs --lcov coverage/lcov.info
 
   # 4. skills — skills-ref validate, frontmatter key-set, SKILL.md size/links/
   #    restatements/references set, ${CLAUDE_ grep, SDK import map.

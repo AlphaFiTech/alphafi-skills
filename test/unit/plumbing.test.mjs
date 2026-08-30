@@ -72,6 +72,7 @@ async function plumbingSdk(
     built,
     txCalls: txs.calls,
     caps: pf.caps,
+    /** @type {Record<string, any>} */
     sdk: {
       getAllMarkets: fx.markets,
       fetchCoinMetadataMap: fx.coinMetadataMap,
@@ -212,11 +213,11 @@ test("shared_plumbing (W3): borrow.mjs imports position-plumbing.mjs (one implem
   assert.equal(params.borrowFeePct, "0.1");
   assert.equal(
     params.availableLiquidity,
-    s.sdk.getAllMarkets.find((m) => m.marketId === "1").availableLiquidity,
+    s.sdk.getAllMarkets.find((/** @type {any} */ m) => m.marketId === "1").availableLiquidity,
   );
   assert.equal(
     params.allowedBorrowAmount,
-    s.sdk.getAllMarkets.find((m) => m.marketId === "1").allowedBorrowAmount,
+    s.sdk.getAllMarkets.find((/** @type {any} */ m) => m.marketId === "1").allowedBorrowAmount,
   );
   assert.equal(params.maxBorrow, "300");
   assert.equal(params.maxBorrowBinding, "headroom");
@@ -267,4 +268,118 @@ test("shared_plumbing (W3): borrow.mjs imports position-plumbing.mjs (one implem
   );
   assert.equal(none.exitCode, 5);
   assert.equal(none.envelope.errors[0].code, "E_GUARD_NO_POSITION");
+});
+
+// ---------------------------------------------------------------------------
+// V004-6 repay_all (T31b; REQ-ASK-029, 057) — SPEC-ASK-003 §D8.3 overshoot
+// ---------------------------------------------------------------------------
+import * as repay from "../../skills/alphafi-alphalend/scripts/repay.mjs";
+
+/** gRPC getBalance stub. @param {string} balanceBase */
+const balanceOf = (balanceBase) => (/** @type {any} */ o) => ({
+  balance: { coinType: o.coinType, balance: balanceBase, coinBalance: "0", addressBalance: "0" },
+});
+
+test("repay_all: debt 12.345678 USDC (6 dp) ⇒ amountBase = ceil(12,345,678 × 1.001) = 12,358,024; the summary carries the refund text; over-wallet --all ⇒ exit 5 E_GUARD_BALANCE naming the shortfall; HF projection shown, never aborts (REQ-ASK-029, 057, 060)", async () => {
+  const src = await readFile(new URL("repay.mjs", SCRIPTS), "utf8");
+  assert.match(src, /health-factor\.mjs/);
+  const s = await plumbingSdk({ repay: undefined });
+  const usdc = s.fx.markets.find((m) => m.marketId === "6").coinType;
+  // Borrow fixture patched: 12.345678 USDC debt in market 6 (LT 1500, BLU 1000 stay).
+  s.pf.portfolio.borrowedAmounts = new Map([[6, "12.345678"]]);
+  const txs = makeTxStub();
+  /** @type {any[]} */
+  const built = [];
+  s.sdk.repay = (/** @type {any} */ params) => {
+    built.push(params);
+    return txs.tx;
+  };
+  const sim = withChange(
+    withChange(await loadFixture("simulation-14657220.json"), SUI, "-14657220"),
+    usdc,
+    "-12358024",
+    { symbol: "USDC", decimals: 6 },
+  );
+  const r = await runAlphalendScript(
+    repay,
+    ["--json", "--address", SENDER, "--symbol", "USDC", "--all"],
+    { sdk: s.sdk, caps: s.caps, simulation: sim, getBalance: balanceOf("20000000") },
+  );
+  assert.equal(r.exitCode, 0, r.stdout);
+  assert.equal(r.envelope.params.all, "true");
+  assert.equal(r.envelope.params.amountBase, "12358024");
+  assert.equal(r.envelope.params.amount, "12.358024");
+  assert.equal(r.envelope.params.debt, "12.345678");
+  assert.equal(built.length, 1);
+  assert.deepEqual(Object.keys(built[0]).sort(), [
+    "address",
+    "amount",
+    "coinType",
+    "marketId",
+    "positionCapId",
+  ]);
+  assert.equal(built[0].amount, 12358024n);
+  assert.equal(built[0].marketId, "6");
+  assert.equal(built[0].coinType, usdc);
+  assert.equal(built[0].positionCapId, CAP_OLD);
+  assert.equal(txs.calls[0].method, "setSenderIfNotSet");
+  const codes = r.envelope.summary.sideEffects.map((/** @type {any} */ x) => x.code);
+  assert.deepEqual(codes, ["REPAY_REFUND", "ADDRESS_BALANCE_PROCEEDS"]);
+  assert.ok(
+    r.envelope.summary.sideEffects[0].text.includes(
+      "Any over-payment is refunded to your address balance.",
+    ),
+  );
+  // Expected debit = the amount: the USDC debit of exactly 12,358,024 passes the outflow guard.
+  const outflow = r.envelope.summary.guardrails.find(
+    (/** @type {any} */ g) => g.name === "outflow",
+  );
+  assert.equal(outflow.passed, true);
+  // The HF projection is shown (info) and never aborts, even below --min-hf.
+  const hf = r.envelope.summary.guardrails.find((/** @type {any} */ g) => g.name === "hf_after");
+  assert.equal(hf.severity, "info");
+  assert.equal(r.envelope.summary.risk.before.hf, "1.5");
+  const human = await runAlphalendScript(
+    repay,
+    ["--address", SENDER, "--symbol", "USDC", "--all"],
+    { sdk: s.sdk, caps: s.caps, simulation: sim, getBalance: balanceOf("20000000") },
+  );
+  assert.match(
+    human.stdout,
+    /REPAY_REFUND: Any over-payment is refunded to your address balance\./,
+  );
+  // Wallet holds 12 USDC < 12.358024 ⇒ E_GUARD_BALANCE naming the shortfall (0.358024 USDC); no build.
+  const built2 = built.length;
+  const short = await runAlphalendScript(
+    repay,
+    ["--json", "--address", SENDER, "--symbol", "USDC", "--all"],
+    { sdk: s.sdk, caps: s.caps, getBalance: balanceOf("12000000") },
+  );
+  assert.equal(short.exitCode, 5);
+  assert.equal(short.envelope.errors[0].code, "E_GUARD_BALANCE");
+  assert.match(short.envelope.errors[0].message, /shortfall 0\.358024 USDC/);
+  assert.match(short.envelope.errors[0].message, /12\.358024 USDC/);
+  assert.equal(built.length, built2, "no build after the balance refusal");
+  // An explicit smaller --amount is allowed instead (the user's escape hatch).
+  const partial = await runAlphalendScript(
+    repay,
+    ["--json", "--address", SENDER, "--symbol", "USDC", "--amount", "12"],
+    {
+      sdk: s.sdk,
+      caps: s.caps,
+      simulation: withChange(sim, usdc, "-12000000", { symbol: "USDC", decimals: 6 }),
+      getBalance: balanceOf("12000000"),
+    },
+  );
+  assert.equal(partial.exitCode, 0, partial.stdout);
+  assert.equal(built[built.length - 1].amount, 12000000n);
+  // --all with nothing borrowed in the market ⇒ E_GUARD_DEBT, no build.
+  s.pf.portfolio.borrowedAmounts = new Map();
+  const nothing = await runAlphalendScript(
+    repay,
+    ["--json", "--address", SENDER, "--symbol", "USDC", "--all"],
+    { sdk: s.sdk, caps: s.caps, getBalance: balanceOf("12000000") },
+  );
+  assert.equal(nothing.exitCode, 5);
+  assert.equal(nothing.envelope.errors[0].code, "E_GUARD_DEBT");
 });

@@ -1,0 +1,11 @@
+# Secret-scanning hooks (SPEC-ASK-007 §D5, REQ-ASK-077).
+# gitleaks is installed by the pre-commit framework itself (pinned rev) so no
+# system binary is needed; rules = gitleaks defaults + the two repo rules in
+# .gitleaks.toml (bech32 Sui private keys anywhere; 32-byte base64 blobs
+# under test/).
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.0
+    hooks:
+      - id: gitleaks
+        args: ["--config=.gitleaks.toml"]

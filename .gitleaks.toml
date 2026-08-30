@@ -1,0 +1,21 @@
+# gitleaks configuration — default rules plus the repo-specific rules from
+# SPEC-ASK-007 §D5. Loaded by the pre-commit hook (args --config) and by the
+# CI secrets job.
+title = "alphafi-skills"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "sui-bech32-private-key"
+description = "Sui bech32-encoded private key (suiprivkey1...)"
+regex = '''suiprivkey1[a-z0-9]{50,}'''
+keywords = ["suiprivkey1"]
+
+[[rules]]
+id = "test-tree-32-byte-base64"
+description = "32-byte base64 blob under test/ (raw key material)"
+# 32 bytes -> 44 base64 chars ending in '='; bounded so ordinary base64 text
+# of other lengths is not flagged.
+regex = '''(?:^|[^A-Za-z0-9+/=])([A-Za-z0-9+/]{43}=)(?:[^A-Za-z0-9+/=]|$)'''
+path = '''^test/'''

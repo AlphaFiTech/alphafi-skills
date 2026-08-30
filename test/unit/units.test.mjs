@@ -47,7 +47,7 @@ test("units: base → human is exact and trims trailing zeros (REQ-ASK-049, 069)
     assert.equal(toHuman(toBase(c.human, c.decimals), c.decimals), toHuman(c.base, c.decimals));
 });
 
-test("units: formatAmount renders `<human> <SYMBOL> (<base> base units)` (SPEC-ASK-002 §D6)", () => {
+test("units: formatAmount renders `<human> <SYMBOL> (<base> base units)` (SPEC-ASK-002 §D6, REQ-ASK-049)", () => {
   assert.equal(formatAmount("10000000", "SUI", 9), "0.01 SUI (10000000 base units)");
   assert.equal(formatAmount(9642194n, "stSUI", 9), "0.009642194 stSUI (9642194 base units)");
   assert.equal(formatAmount("1500000", "USDC", 6), "1.5 USDC (1500000 base units)");
@@ -67,7 +67,7 @@ test("units: too many fractional digits is an E_USAGE error naming the coin's de
   }
 });
 
-test("units: parseHumanAmount accepts non-negative decimals only and returns human + base", () => {
+test("units: parseHumanAmount accepts non-negative decimals only and returns human + base (REQ-ASK-049)", () => {
   assert.deepEqual(parseHumanAmount("0.5", { symbol: "SUI", decimals: 9 }), {
     human: "0.5",
     base: "500000000",

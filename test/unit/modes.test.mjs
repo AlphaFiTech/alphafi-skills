@@ -111,7 +111,7 @@ test("GasReport capture: builder budget, reference price, net gas = computation 
   );
 });
 
-test("simulation-*.json fixtures load and validate against the SimulationResult typedef (SPEC-ASK-007 §D1)", async () => {
+test("simulation-*.json fixtures load and validate against the SimulationResult typedef (SPEC-ASK-007 §D1, REQ-ASK-069)", async () => {
   for (const name of SIMULATION_FIXTURES) {
     const fx = await loadFixture(name);
     assert.doesNotThrow(() => validateSimulationResult(fx), name);
@@ -632,7 +632,7 @@ test("amount validation against the journey coin: too many fractional digits ⇒
   assert.equal(r.calls.length, 0);
 });
 
-test("build-stage SDK failure ⇒ exit 4 E_UPSTREAM with the cause, never exit 5 (SPEC-ASK-003 §D1)", async () => {
+test("build-stage SDK failure ⇒ exit 4 E_UPSTREAM with the cause, never exit 5 (SPEC-ASK-003 §D1, REQ-ASK-025)", async () => {
   const journey = makeJourney(makeTxStub().tx, {
     build: async () => {
       throw new Error("Lazer price update fetch failed: 503");
@@ -644,7 +644,7 @@ test("build-stage SDK failure ⇒ exit 4 E_UPSTREAM with the cause, never exit 5
   assert.match(r.envelope.errors[0].cause, /Lazer price update fetch failed/);
 });
 
-test("--execute is not available before the safety layer lands: exit 2 with a clear message, key never read (Chunk 1 placeholder)", async () => {
+test("--execute is not available before the safety layer lands: exit 2 with a clear message, key never read (Chunk 1 placeholder, REQ-ASK-036)", async () => {
   const { tx } = makeTxStub();
   const r = await runWriteScript(["--json", "--address", SENDER, "--execute"], {
     journey: makeJourney(tx),
@@ -883,4 +883,47 @@ test("emit-tx never reads a key: W_KEY_IGNORED_IN_EMIT when SUI_PRIVATE_KEY is s
     ),
     false,
   );
+});
+
+// ---------------------------------------------------------------------------
+// Chunk 1 close (T14): a synthetic write journey end to end in --dry-run and
+// --emit-tx against the client stub with a throwaway key in the environment
+// — no key material in any captured output (SPEC-ASK-002 AC1/AC4;
+// SPEC-ASK-003 V1 partial; REQ-ASK-049, 051)
+// ---------------------------------------------------------------------------
+test("chunk1_end_to_end: dry-run and emit-tx run end to end with a throwaway key set; the key is never read and never surfaces (REQ-ASK-049, 051)", async () => {
+  const key = makeThrowawayEd25519Key();
+  const bytes = await realBytes("17688664");
+  for (const mode of [[], ["--emit-tx"]]) {
+    for (const json of [["--json"], []]) {
+      const { tx } = makeTxStub({ fullBytes: bytes.full, kindBytes: bytes.kind });
+      const r = await runWriteScript([...json, "--address", SENDER, "--amount", "0.01", ...mode], {
+        journey: makeJourney(tx),
+        envVars: { SUI_PRIVATE_KEY: key.secretKey, SUI_ADDRESS: key.address },
+      });
+      assert.equal(r.exitCode, 0, `${mode.join(" ")} ${json.join(" ")}: ${r.stdout}`);
+      const everything = r.stdout + r.stderr + Object.values(r.fileContents).join("");
+      assert.equal(everything.includes(key.secretKey), false, "bech32 key leaked");
+      assert.equal(
+        everything.includes("[REDACTED]"),
+        false,
+        "nothing needed redacting: the key was never touched",
+      );
+      assert.equal(r.files.length, mode.length ? 1 : 0);
+      assert.equal(
+        r.calls.some((c) => /execute|sign/i.test(c.method)),
+        false,
+      );
+      if (json.length) {
+        assert.equal(r.envelope.mode, mode.length ? "emit-tx" : "dry-run");
+        assert.equal(r.envelope.sender, SENDER, "--address wins over SUI_ADDRESS");
+        assert.equal(
+          r.envelope.warnings.some((/** @type {string} */ w) =>
+            w.startsWith("W_KEY_IGNORED_IN_EMIT"),
+          ),
+          mode.length > 0,
+        );
+      }
+    }
+  }
 });

@@ -20,6 +20,7 @@ import {
   assertOneMarketRef,
   coinInfo,
   loadMarketRows,
+  normalizeCoinType,
   resolveMarketRef,
 } from "./market-resolve.mjs";
 import { requireAddress } from "./position-plumbing.mjs";
@@ -35,11 +36,27 @@ import { ALPHALEND_API_HOST, LAZER_HOST } from "./sdk.mjs";
  * @typedef {{ rt: ScriptRuntime, alphalend: AlphalendHandle, rows: MarketRow[], ref?: MarketRef }} JourneyInputs
  */
 
+/**
+ * Add one coin under both its given and its normalised (long-form) type:
+ * gRPC balance changes carry `0x000…2::sui::SUI` while the SDK and the
+ * market ref use `0x2::sui::SUI`, and the harness looks coins up by exact
+ * key (Q-IMPL-ASK-012).
+ * @param {Record<string, { symbol: string, decimals: number }>} coins
+ * @param {{ symbol: string, coinType: string, decimals: number }} coin
+ */
+export function addCoin(coins, coin) {
+  const meta = { symbol: coin.symbol, decimals: coin.decimals };
+  coins[coin.coinType] = meta;
+  coins[normalizeCoinType(coin.coinType)] = meta;
+  return coins;
+}
+
 /** Coin metadata map for the harness's balance-change rendering (the market coin + SUI). @param {MarketRef} ref */
 export function coinsFor(ref) {
   /** @type {Record<string, { symbol: string, decimals: number }>} */
-  const coins = { [SUI_TYPE]: { symbol: "SUI", decimals: SUI_DECIMALS } };
-  coins[ref.coinType] = { symbol: ref.symbol, decimals: ref.decimals };
+  const coins = {};
+  addCoin(coins, { symbol: "SUI", coinType: SUI_TYPE, decimals: SUI_DECIMALS });
+  addCoin(coins, ref);
   return coins;
 }
 

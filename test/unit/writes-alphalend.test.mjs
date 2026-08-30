@@ -421,3 +421,26 @@ test("supply_summary: an async client factory (the production lazy gRPC import) 
     ["core.getBalance", "core.getReferenceGasPrice", "core.simulateTransaction"],
   );
 });
+
+test("supply_summary: a balance change carrying the long-form SUI type (as gRPC returns it) renders in human units with no W_COIN_META_UNKNOWN (REQ-ASK-049, 056)", async () => {
+  const s = await alphalendSdk();
+  const longSui = "0x" + "0".repeat(63) + "2::sui::SUI";
+  const sim = structuredClone(await loadFixture("simulation-14657220.json"));
+  sim.balanceChanges[0].coinType = longSui;
+  const r = await runAlphalendScript(
+    supply,
+    ["--json", "--address", SENDER, "--symbol", "SUI", "--amount", "0.01"],
+    { sdk: s.sdk, caps: [], simulation: sim, getBalance: balanceOf("1000000000") },
+  );
+  assert.equal(r.exitCode, 0, r.stdout);
+  const change = r.envelope.summary.balanceChanges[0];
+  assert.equal(change.coinType, longSui);
+  assert.equal(change.symbol, "SUI");
+  assert.equal(change.decimals, 9);
+  assert.equal(change.amountHuman, "-0.02465722");
+  assert.equal(
+    r.envelope.warnings.some((/** @type {string} */ w) => w.startsWith("W_COIN_META_UNKNOWN")),
+    false,
+    JSON.stringify(r.envelope.warnings),
+  );
+});

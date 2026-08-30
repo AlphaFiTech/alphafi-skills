@@ -21,7 +21,7 @@ import "./lib/health-factor.mjs";
 import { dec, normalizeCoinType } from "./lib/market-resolve.mjs";
 import { POSITION_CAP_FLAG, positionPlumbing } from "./lib/position-plumbing.mjs";
 import { handleFrom } from "./lib/sdk.mjs";
-import { runAlphalendWrite, sdkBuild } from "./lib/write-runner.mjs";
+import { addCoin, runAlphalendWrite, sdkBuild } from "./lib/write-runner.mjs";
 
 /** @type {import("../../alphafi-sui-setup/scripts/lib/cli.mjs").FlagDef[]} */
 export const CLAIM_FLAGS = [
@@ -60,8 +60,9 @@ export function claimRewardsJourney({ rt, alphalend, rows }) {
   let plumbing;
   /** Coin metadata for every market coin (rewards are paid in market coins). */
   /** @type {Record<string, { symbol: string, decimals: number }>} */
-  const coins = { [SUI_TYPE]: { symbol: "SUI", decimals: SUI_DECIMALS } };
-  for (const r of rows) coins[r.coinType] = { symbol: r.symbol, decimals: r.decimals };
+  const coins = {};
+  addCoin(coins, { symbol: "SUI", coinType: SUI_TYPE, decimals: SUI_DECIMALS });
+  for (const r of rows) addCoin(coins, r);
   const metaOf = (/** @type {string} */ coinType) => {
     const key = normalizeCoinType(coinType);
     const row = rows.find((r) => normalizeCoinType(r.coinType) === key);

@@ -40,3 +40,131 @@ test("price_update_union: two supplied + one borrowed, target a fourth coin ⇒ 
     safeBorrowLimitUsd: "1300",
   });
 });
+
+// ---------------------------------------------------------------------------
+// V004-5 shared_plumbing (T30b W2 half, T31a W3 half; REQ-ASK-027, 028, 041)
+// ---------------------------------------------------------------------------
+import { readFile } from "node:fs/promises";
+import * as withdraw from "../../skills/alphafi-alphalend/scripts/withdraw.mjs";
+import { loadFixture } from "../helpers/index.mjs";
+import { CAP_OLD, SENDER, SUI, runAlphalendScript } from "./alphalend-harness.mjs";
+import { makeTxStub, withChange } from "./write-harness.mjs";
+
+const SCRIPTS = new URL("../../skills/alphafi-alphalend/scripts/", import.meta.url);
+
+/** SDK stub over the borrow fixture (two supplied, one borrowed) with a sender-less tx stub. */
+async function plumbingSdk(
+  /** @type {Record<string, any>} */ overrides = {},
+  portfolio = "borrow",
+) {
+  const fx = await loadMarketsFixture();
+  const pf = await loadPortfolioFixture(portfolio);
+  const txs = makeTxStub(); // no senderPreset: build() throws unless the harness set the sender
+  /** @type {any[]} */
+  const built = [];
+  const builder = (/** @type {string} */ name) => (/** @type {any} */ params) => {
+    built.push({ name, params });
+    return txs.tx;
+  };
+  return {
+    fx,
+    pf,
+    built,
+    txCalls: txs.calls,
+    caps: pf.caps,
+    sdk: {
+      getAllMarkets: fx.markets,
+      fetchCoinMetadataMap: fx.coinMetadataMap,
+      getUserPortfolioFromPositionCapId: () => pf.portfolio,
+      withdraw: builder("withdraw"),
+      borrow: builder("borrow"),
+      ...overrides,
+    },
+  };
+}
+
+/** A simulation with only the gas debit (proceeds journeys). */
+const gasOnly = async () =>
+  withChange(await loadFixture("simulation-14657220.json"), SUI, "-14657220");
+
+test("shared_plumbing (W2): withdraw.mjs imports position-plumbing.mjs, passes the fresh portfolio's priceUpdateCoinTypes union and the D4 cap, and the harness sets the sender before build (SDK stub sets none); --all ⇒ MAX_U64 with the supplied amount as the guardrail expectation (REQ-ASK-027, 041)", async () => {
+  const src = await readFile(new URL("withdraw.mjs", SCRIPTS), "utf8");
+  assert.match(src, /from "\.\/lib\/position-plumbing\.mjs"/);
+  assert.match(src, /health-factor\.mjs/);
+  const s = await plumbingSdk();
+  const r = await runAlphalendScript(
+    withdraw,
+    ["--json", "--address", SENDER, "--symbol", "SUI", "--amount", "1"],
+    { sdk: s.sdk, caps: s.caps, simulation: await gasOnly() },
+  );
+  assert.equal(r.exitCode, 0, r.stdout);
+  assert.equal(s.built.length, 1);
+  const p = s.built[0].params;
+  assert.deepEqual(Object.keys(p).sort(), [
+    "address",
+    "amount",
+    "coinType",
+    "marketId",
+    "positionCapId",
+    "priceUpdateCoinTypes",
+  ]);
+  assert.equal(p.marketId, "1");
+  assert.equal(p.amount, 1000000000n);
+  assert.equal(p.positionCapId, CAP_OLD);
+  assert.equal(p.address, SENDER);
+  const byId = (/** @type {string} */ id) => s.fx.markets.find((m) => m.marketId === id).coinType;
+  // union(supplied SUI + USDC, borrowed USDT, target SUI) = 3 entries, target de-duplicated.
+  assert.deepEqual(p.priceUpdateCoinTypes, [byId("1"), byId("6"), byId("5")]);
+  // Sender set by the harness before the first build (the stub would throw otherwise).
+  const order = s.txCalls.map((c) => c.method);
+  assert.equal(order[0], "setSenderIfNotSet");
+  assert.deepEqual(s.txCalls[0].args, [SENDER]);
+  assert.ok(order.indexOf("build") > 0);
+  // Risk projection present (W2), expected debits {} ⇒ only the gas debit is allowed.
+  assert.equal(r.envelope.summary.risk.before.hf, "1.5");
+  assert.equal(r.envelope.summary.risk.belowThreshold, false);
+  assert.ok(
+    r.envelope.summary.sideEffects.some(
+      (/** @type {any} */ x) => x.code === "ADDRESS_BALANCE_PROCEEDS",
+    ),
+  );
+  // --all ⇒ MAX_U64 to the builder, the supplied amount (100 SUI, supply-only fixture: no debt,
+  // so the HF projection passes) as the summary amount and the guardrail expectation.
+  const s2 = await plumbingSdk({}, "supply-only");
+  const all = await runAlphalendScript(
+    withdraw,
+    ["--json", "--address", SENDER, "--symbol", "SUI", "--all"],
+    { sdk: s2.sdk, caps: s2.caps, simulation: await gasOnly() },
+  );
+  assert.equal(all.exitCode, 0, all.stdout);
+  assert.equal(s2.built[0].params.amount, 18446744073709551615n);
+  assert.equal(all.envelope.params.all, "true");
+  assert.equal(all.envelope.params.amount, "100");
+  assert.equal(all.envelope.params.amountBase, "100000000000");
+  assert.equal(all.envelope.summary.action.amountBase, "100000000000");
+  assert.equal(all.envelope.summary.risk.after.noDebt, true);
+  const supplied = all.envelope.summary.guardrails.find(
+    (/** @type {any} */ g) => g.name === "supplied",
+  );
+  assert.equal(supplied.passed, true);
+  assert.match(supplied.message, /100 SUI/);
+  // Zero caps ⇒ E_GUARD_NO_POSITION (exit 5) before any build.
+  const s3 = await plumbingSdk();
+  const none = await runAlphalendScript(
+    withdraw,
+    ["--json", "--address", SENDER, "--symbol", "SUI", "--amount", "1"],
+    { sdk: s3.sdk, caps: [] },
+  );
+  assert.equal(none.exitCode, 5);
+  assert.equal(none.envelope.errors[0].code, "E_GUARD_NO_POSITION");
+  assert.match(none.envelope.errors[0].message, /supply first/);
+  assert.equal(s3.built.length, 0);
+  // Usage: --amount and --all together, or neither ⇒ exit 2 before any read.
+  const both = await runAlphalendScript(
+    withdraw,
+    ["--json", "--address", SENDER, "--symbol", "SUI", "--amount", "1", "--all"],
+    { sdk: s3.sdk, caps: s3.caps },
+  );
+  assert.equal(both.exitCode, 2);
+  assert.equal(both.sdkCalls.length, 0);
+});

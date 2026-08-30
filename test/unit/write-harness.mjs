@@ -199,22 +199,33 @@ export async function runSyntheticWrite(argv, setup) {
 }
 
 /**
- * Clone a fixture with the sender's debit of `coinType` set to `amountBase`
- * (added when absent).
+ * Clone a fixture with the debit/credit of `coinType` for `meta.address`
+ * (default: the synthetic sender) set to `amountBase` — added when absent.
+ * When the address is a new sender (a throwaway key's address), the
+ * fixture's existing sender row for that coin is re-addressed rather than
+ * duplicated, so the fixture never grows a phantom foreign debit; pass
+ * `meta.foreign: true` to add a row for another address instead.
  * @param {any} fixture
  * @param {string} coinType
  * @param {bigint | string} amountBase negative for a debit
- * @param {{ symbol?: string, decimals?: number, address?: string }} [meta]
+ * @param {{ symbol?: string, decimals?: number, address?: string, foreign?: boolean }} [meta]
  */
 export function withChange(fixture, coinType, amountBase, meta = {}) {
   const fx = structuredClone(fixture);
   const address = meta.address ?? SENDER;
-  const row = fx.balanceChanges.find(
+  const base = String(amountBase);
+  let row = fx.balanceChanges.find(
     (/** @type {any} */ c) => c.coinType === coinType && c.address === address,
   );
-  const base = String(amountBase);
-  if (row) row.amountBase = base;
-  else
+  if (!row && !meta.foreign) {
+    row = fx.balanceChanges.find((/** @type {any} */ c) => c.coinType === coinType && c.isSender);
+    if (row) row.address = address;
+  }
+  if (row) {
+    row.amountBase = base;
+    row.amountHuman = base;
+    row.isSender = !meta.foreign;
+  } else {
     fx.balanceChanges.push({
       address,
       coinType,
@@ -222,8 +233,13 @@ export function withChange(fixture, coinType, amountBase, meta = {}) {
       decimals: meta.decimals ?? 9,
       amountBase: base,
       amountHuman: base,
-      isSender: address === SENDER,
+      isSender: !meta.foreign,
     });
+  }
+  // Every other sender row follows the new sender address too.
+  if (!meta.foreign) {
+    for (const c of fx.balanceChanges) if (c.isSender) c.address = address;
+  }
   return fx;
 }
 

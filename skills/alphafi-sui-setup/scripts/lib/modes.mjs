@@ -6,10 +6,10 @@
 // via gRPC `core.simulateTransaction` with no signer, (4) post-simulation
 // guardrails (evaluate all, report all), (5) the dry-run summary, (6) mode
 // dispatch. Domain scripts supply the `journeySpec`; the guardrail
-// evaluator, summary builder and `--execute` path are injected through
-// `deps` (SPEC-ASK-003 lands them in `guardrails.mjs`, `summary.mjs`,
-// `keys.mjs`, `confirm.mjs`); this module ships the built-in `status` and
-// `gas_cap` checks and a summary that satisfies the SPEC-ASK-003 §D5 shape.
+// evaluators (`guardrails.mjs`), the summary builder (`summary.mjs`) and
+// the `--execute` path (`keys.mjs` + `confirm.mjs`, §D5.3 below) are the
+// defaults behind the `deps` hooks, which tests may override. This module
+// ships the built-in `status` and `gas_cap` checks.
 import "./root.mjs";
 import { chmod, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
@@ -20,14 +20,17 @@ import {
   buildGasReport,
   gasCap,
   marginedBudget,
+  signedBudget,
   simulatedGasMist,
   SUI_DECIMALS,
   SUI_TYPE,
   validateSimulationResult,
 } from "./gas.mjs";
+import { confirmExecute } from "./confirm.mjs";
 import { evaluatePostSimulation, evaluatePreflight } from "./guardrails.mjs";
+import { assertSignerMatches, loadSigner } from "./keys.mjs";
 import { ScriptError, applyError, causeText, progress, redact, usageError } from "./output.mjs";
-import { buildSummary, partialSummary } from "./summary.mjs";
+import { addressBalanceLines, buildSummary, partialSummary, renderSummary } from "./summary.mjs";
 import { formatAmount, parseHumanAmount, toHuman } from "./units.mjs";
 
 /**
@@ -47,7 +50,13 @@ import { formatAmount, parseHumanAmount, toHuman } from "./units.mjs";
  * @typedef {import("./guardrails.mjs").ExpectedOutcome} ExpectedOutcome
  * @typedef {import("./guardrails.mjs").ExpectedVsSimulated} ExpectedVsSimulated
  * @typedef {import("./guardrails.mjs").RiskProjection} RiskProjection
+ * @typedef {import("./confirm.mjs").ConfirmationRecord} ConfirmationRecord
+ * @typedef {import("./keys.mjs").LoadedSigner} LoadedSigner
  * @typedef {{ symbol: string, coinType: string, decimals: number }} CoinInfo
+ * @typedef {{ coinType: string, symbol: string, decimals: number, totalBalanceBase: string, totalBalanceHuman: string, note: string[] }} AddressBalance
+ * @typedef {{ digest: string, success: boolean, error?: string, gas: GasReport,
+ *   balanceChanges: BalanceChange[], confirmation: ConfirmationRecord,
+ *   addressBalance?: AddressBalance }} ExecutionReport
  * @typedef {{
  *   action: { journey: string, network: string, sender: string, targets: Record<string, string>,
  *             coin: CoinInfo, amountHuman: string, amountBase: string },
@@ -81,6 +90,7 @@ import { formatAmount, parseHumanAmount, toHuman } from "./units.mjs";
  *   risk?: (rt: WriteRuntime) => Promise<RiskProjection | undefined> | RiskProjection | undefined, // SPEC-ASK-003 §D6 (W2/W3/W4), evaluated pre-flight
  *   sideEffects?: (rt: WriteRuntime) => SideEffect[],
  *   afterExecute?: (rt: WriteRuntime) => Promise<void>,            // SPEC-ASK-002 §D9 (vaults: clearUserCaches)
+ *   proceedsCoin?: CoinInfo,                                       // SPEC-ASK-003 §D7 (W2/W3/W5/W7/W9): the coin whose post-execution total balance is printed
  * }} JourneySpec
  *
  * @typedef {{
@@ -98,6 +108,7 @@ import { formatAmount, parseHumanAmount, toHuman } from "./units.mjs";
  *   risk?: RiskProjection,                       // set by the pre-flight evaluator from journey.risk
  *   expectedVsSimulated?: ExpectedVsSimulated,   // set by the post-simulation deviation check
  *   summary?: DryRunSummary,
+ *   signer?: LoadedSigner,                       // --execute only: loaded by keys.mjs (see executePath)
  * }} WriteRuntime
  *
  * @typedef {{
@@ -185,14 +196,7 @@ export async function runWrite(journey, flags, env, deps) {
     rt.summary = (deps.summary ?? buildSummary)(rt);
     envelope.summary = rt.summary;
     if (flags.mode === "emit-tx") await emitTx(rt, deps);
-    else if (flags.mode === "execute") {
-      if (!deps.execute) {
-        throw usageError(
-          "E_USAGE: --execute is not available in this build of the runtime (the safety layer is not installed); use --dry-run or --emit-tx",
-        );
-      }
-      await deps.execute(rt);
-    }
+    else if (flags.mode === "execute") await (deps.execute ?? executePath)(rt, deps);
   } catch (err) {
     applyError(envelope, err);
     if (rt.summary === undefined) envelope.summary ??= partialSummary(rt);
@@ -222,7 +226,15 @@ function resolveSender(rt) {
     rt.envelope.sender = rt.sender;
     return;
   }
-  if (rt.flags.mode === "execute") return; // the key-derived address is resolved by the execute path
+  if (rt.flags.mode === "execute") {
+    // Key only: the sender must be derived from the key before stage 1 (the
+    // pre-flight reads and the build need it) — Q-IMPL-ASK-031. keys.mjs
+    // stays the only reader; the signer is kept for the execute path.
+    rt.signer = loadSigner(rt.ctx.envVars ?? process.env);
+    rt.sender = rt.signer.address;
+    rt.envelope.sender = rt.sender;
+    return;
+  }
   throw usageError(
     `E_USAGE: ${rt.flags.mode} requires --address or SUI_ADDRESS as the sender (no key is required or read)`,
   );
@@ -419,6 +431,163 @@ function gasCapGuardrail(gas) {
 
 /** Re-exports so existing callers keep one import site (the bodies live in summary.mjs). */
 export { nextStepCommands, buildSummary as defaultSummary } from "./summary.mjs";
+
+// ---------------------------------------------------------------------------
+// --execute (SPEC-ASK-002 §D5.3, normative order; SPEC-ASK-003 §D2, §D3,
+// §D7, §D10; REQ-ASK-040, 047, 052, 053, 067)
+// ---------------------------------------------------------------------------
+
+/**
+ * The default `deps.execute`: runs after stage 4 passed. Order: key
+ * (`keys.mjs`, read only now unless the sender had to be derived from it)
+ * → signer/sender assertion → confirmation gate → simulate #2 unless
+ * `--yes` with no wait (rebuild, `budget₂`, re-run the §D4 refusals,
+ * failure ⇒ exit 6) → `budget = max(budget₁, budget₂)` → gas cap on
+ * `budget` (never set a refused budget) → `setGasBudget` → final rebuild →
+ * sign exactly those bytes (split `signTransaction` →
+ * `core.executeTransaction` form) → `ExecutionReport` → `afterExecute` →
+ * address-balance hint. Errors are recorded on the envelope by the caller.
+ * @param {WriteRuntime} rt
+ * @param {WriteDeps} deps
+ */
+export async function executePath(rt, deps) {
+  const { flags, ctx, envelope } = rt;
+  const tx = /** @type {TransactionLike} */ (rt.tx);
+  const client = rt.client.get();
+  // Step 1 — key and signer/sender assertion, before any sign call.
+  const loaded = rt.signer ?? loadSigner(ctx.envVars ?? process.env);
+  rt.signer = loaded;
+  assertSignerMatches(loaded.signer, rt.sender);
+  const summary = /** @type {DryRunSummary} */ (rt.summary);
+
+  // Step 2 — confirmation gate; the rendered summary precedes an interactive prompt.
+  const interactive = !flags.yes && Boolean(ctx.stdin?.isTTY) && Boolean(ctx.stdoutIsTTY);
+  if (interactive) {
+    ctx.stderr.write(redact(renderSummary(summary, { color: ctx.stdoutIsTTY }).join("\n") + "\n"));
+  }
+  const confirmation = await confirmExecute({
+    yes: flags.yes,
+    ctx,
+    actionLine: `${rt.journey.journey} ${rt.journey.script} on ${rt.env.network} as ${rt.sender}${rt.amount ? ` — ${formatAmount(rt.amount.base, summary.action.coin.symbol, summary.action.coin.decimals)}` : ""}`,
+    executeCommand: summary.nextStep.execute,
+  });
+
+  // Step 3 — simulate #2 unless --yes with no prompt wait.
+  const budget1 = /** @type {bigint} */ (rt.gasBudgetBuilder);
+  /** @type {bigint | undefined} */
+  let budget2;
+  if (confirmation.resimulated) {
+    progress(ctx, "re-simulating after the confirmation wait");
+    rt.fullBytes = await tx.build({ client });
+    budget2 = BigInt(String(tx.getData().gasData.budget ?? "0"));
+    rt.gasBudgetBuilder = budget2;
+    const raw = await client.core.simulateTransaction({
+      transaction: rt.fullBytes,
+      include: { ...SIMULATE_INCLUDE },
+    });
+    rt.simulation = toSimulationResult(raw, rt);
+    rt.gasBudgetBuilder = budget1;
+    // Re-run the post-simulation refusals on the new result (replace, never duplicate).
+    rt.guardrails = rt.guardrails.filter((g) => g.phase !== "post-simulation");
+    rt.guardrails.push(statusGuardrail(rt.simulation), gasCapGuardrail(rt.simulation.gas));
+    const evaluators = deps.guardrails ?? DEFAULT_GUARDRAILS;
+    if (evaluators.postSimulation) rt.guardrails.push(...(await evaluators.postSimulation(rt)));
+    rt.summary = (deps.summary ?? buildSummary)(rt);
+    envelope.summary = rt.summary;
+    if (recordAborts(rt)) return;
+  }
+
+  // Step 4 — signed budget = max(budget₁, budget₂); cap; set; final rebuild; sign those bytes.
+  const budget = signedBudget(budget1, budget2);
+  assertGasCap(budget, flags.maxGas);
+  tx.setGasBudget(budget);
+  progress(ctx, "building the transaction to sign");
+  const signedBytes = await tx.build({ client });
+  const { signature } = await loaded.signer.signTransaction(signedBytes);
+  progress(ctx, "executing");
+  const raw = await client.core.executeTransaction({
+    transaction: signedBytes,
+    signatures: [signature],
+    include: { ...SIMULATE_INCLUDE },
+  });
+
+  // Step 5 — ExecutionReport; exit 8 on an on-chain failure; afterExecute; address-balance hint.
+  const sim = /** @type {SimulationResult} */ (rt.simulation);
+  const report = toExecutionReport(raw, rt, budget, confirmation);
+  sim.gas = report.gas;
+  /** @type {DryRunSummary} */ (rt.summary).gas = report.gas;
+  envelope.execution = report;
+  if (!report.success) {
+    throw new ScriptError(
+      "E_EXEC_FAILED",
+      `E_EXEC_FAILED: transaction ${report.digest} failed on chain — ${report.error ?? "unknown error"}`,
+    );
+  }
+  await rt.journey.afterExecute?.(rt);
+  const proceeds = rt.journey.proceedsCoin;
+  if (proceeds) {
+    progress(ctx, "reading the post-execution total balance");
+    const balance = await client.core.getBalance({ owner: rt.sender, coinType: proceeds.coinType });
+    const base = String(balance?.balance?.balance ?? balance?.balance ?? "0");
+    report.addressBalance = {
+      coinType: proceeds.coinType,
+      symbol: proceeds.symbol,
+      decimals: proceeds.decimals,
+      totalBalanceBase: base,
+      totalBalanceHuman: toHuman(base, proceeds.decimals),
+      note: addressBalanceLines({
+        symbol: proceeds.symbol,
+        decimals: proceeds.decimals,
+        balanceBase: base,
+      }),
+    };
+  }
+}
+
+/**
+ * Convert the gRPC `executeTransaction` result (same `$kind` shape as a
+ * simulation) into the §D6 `ExecutionReport`; `gasBudget` is the signed budget.
+ * @param {any} raw
+ * @param {WriteRuntime} rt
+ * @param {bigint} budget
+ * @param {ConfirmationRecord} confirmation
+ * @returns {ExecutionReport}
+ */
+function toExecutionReport(raw, rt, budget, confirmation) {
+  const body =
+    raw?.$kind === "FailedTransaction" ? raw.FailedTransaction : (raw?.Transaction ?? raw);
+  const effects = body?.effects;
+  if (!effects || typeof body.digest !== "string") {
+    throw new ScriptError(
+      "E_UPSTREAM",
+      "E_UPSTREAM: executeTransaction returned no effects/digest",
+      {
+        cause: raw,
+      },
+    );
+  }
+  const success = effects.status?.success === true;
+  const sim = /** @type {SimulationResult} */ (rt.simulation);
+  /** @type {ExecutionReport} */
+  const report = {
+    digest: body.digest,
+    success,
+    gas: buildGasReport({
+      gasUsed: effects.gasUsed ?? sim.gas.gasUsed,
+      referenceGasPrice: rt.referenceGasPrice ?? sim.gas.referenceGasPrice,
+      gasBudgetBuilder: rt.gasBudgetBuilder ?? budget,
+      gasBudget: budget,
+      maxGasSui: rt.flags.maxGas,
+    }),
+    balanceChanges: (body.balanceChanges ?? []).map(
+      (/** @type {{ coinType: string, address: string, amount: string }} */ c) =>
+        toBalanceChange(c, rt),
+    ),
+    confirmation,
+  };
+  if (!success) report.error = executionErrorText(effects.status?.error);
+  return report;
+}
 
 /**
  * @typedef {{

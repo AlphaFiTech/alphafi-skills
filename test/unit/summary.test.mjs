@@ -14,7 +14,7 @@ import {
   renderSummary,
   sideEffect,
 } from "../../skills/alphafi-sui-setup/scripts/lib/summary.mjs";
-import { loadFixture } from "../helpers/index.mjs";
+import { loadFixture, makeThrowawayEd25519 } from "../helpers/index.mjs";
 import {
   SENDER,
   SUI,
@@ -450,4 +450,74 @@ test("address_balance_text (helper half): the D7 sentence and the total-balance 
     ADDRESS_BALANCE_SENTENCE,
     "Total USDC balance now: 12.345678 USDC (12345678 base units)",
   ]);
+});
+
+test("address_balance_text (post-execution): W2/W3/W5/W7/W9 fixtures executed against the stub print the D7 sentence and a total-balance line; W1/W4/W6/W8 do not (REQ-ASK-067)", async () => {
+  const key = makeThrowawayEd25519();
+  for (const id of Object.keys(JOURNEYS)) {
+    const j = JOURNEYS[id];
+    const proceeds = ["W2", "W3", "W5", "W7", "W9"].includes(id);
+    const proceedsCoin = id === "W9" ? SUI_COIN : j.coin;
+    const { spec, journey, amount } = journeyFor(id, proceeds ? { proceedsCoin } : {});
+    const sim = withChange(await simulationFor(id), SUI, "-14657220", { address: key.address });
+    for (const json of [true, false]) {
+      const r = await runSyntheticWrite(
+        [
+          ...(json ? ["--json"] : []),
+          "--address",
+          key.address,
+          ...(amount ? ["--amount", amount] : []),
+          "--execute",
+          "--yes",
+        ],
+        {
+          spec,
+          journey,
+          simulations: [sim],
+          execution: {
+            $kind: "Transaction",
+            Transaction: {
+              digest: "ExecDigest" + "1".repeat(34),
+              effects: { status: { success: true }, gasUsed: sim.gas.gasUsed },
+              balanceChanges: [],
+            },
+          },
+          getBalance: (/** @type {any} */ o) => ({
+            balance: {
+              coinType: o.coinType,
+              balance: "123456789",
+              coinBalance: "0",
+              addressBalance: "123456789",
+            },
+          }),
+          envVars: { SUI_PRIVATE_KEY: key.secretKey },
+        },
+      );
+      assert.equal(r.exitCode, 0, `${id}: ${r.stdout}`);
+      const getBalanceCalls = r.calls.filter((c) => c.method === "core.getBalance");
+      assert.equal(getBalanceCalls.length, proceeds ? 1 : 0, `${id} getBalance`);
+      if (proceeds) {
+        assert.deepEqual(getBalanceCalls[0].args[0], {
+          owner: key.address,
+          coinType: proceedsCoin.coinType,
+        });
+        assert.ok(
+          r.stdout.includes(ADDRESS_BALANCE_SENTENCE),
+          `${id} sentence (${json ? "json" : "human"})`,
+        );
+        const line = `Total ${proceedsCoin.symbol} balance now: ${proceedsCoin.decimals === 9 ? "0.123456789" : "123.456789"} ${proceedsCoin.symbol} (123456789 base units)`;
+        assert.ok(
+          r.stdout.includes(line),
+          `${id} total-balance line (${json ? "json" : "human"}): ${r.stdout}`,
+        );
+        if (json) {
+          assert.equal(r.envelope.execution.addressBalance.totalBalanceBase, "123456789");
+          assert.equal(r.envelope.execution.addressBalance.coinType, proceedsCoin.coinType);
+        }
+      } else {
+        assert.equal(r.stdout.includes(ADDRESS_BALANCE_SENTENCE), false, `${id} no sentence`);
+        if (json) assert.equal(r.envelope.execution.addressBalance, undefined);
+      }
+    }
+  }
 });

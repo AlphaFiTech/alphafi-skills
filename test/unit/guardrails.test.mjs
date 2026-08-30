@@ -25,8 +25,8 @@ const AMOUNT = 10000000n; // 0.01 SUI
 const BUDGET = 14757220n; // builder budget of simulation-14657220.json
 const NET_GAS = 14657220n;
 
-/** Every mode the refusals must hold in: dry-run, emit-tx (T17c) — --execute is added by T19. */
-const MODES = [[], ["--emit-tx"]];
+/** Every mode the refusals must hold in: dry-run, emit-tx and execute (mocked signer, throwaway key). */
+const MODES = [[], ["--emit-tx"], ["--execute", "--yes"]];
 
 /** @param {string[]} mode @param {string} address */
 function envFor(mode, address) {

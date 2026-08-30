@@ -434,6 +434,7 @@ function amountLine(obj) {
  *   stdoutIsTTY?: boolean,
  *   cwd: string, now: () => Date,
  *   argv?: string[],               // the parsed argv (re-invocation commands in summaries)
+ *   envVars?: Record<string, string | undefined>, // the environment (keys.mjs reads SUI_PRIVATE_KEY from here only)
  * }} ScriptContext
  */
 
@@ -624,6 +625,7 @@ export async function runScript(spec, main, options = {}) {
     cwd: options.cwd ?? process.cwd(),
     now: options.now ?? (() => new Date()),
     argv: options.argv ?? process.argv.slice(2),
+    envVars: options.envVars ?? process.env,
   };
   const envelope = createEnvelope({
     skill: spec.skill,

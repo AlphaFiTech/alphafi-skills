@@ -649,17 +649,6 @@ test("build-stage SDK failure ⇒ exit 4 E_UPSTREAM with the cause, never exit 5
   assert.match(r.envelope.errors[0].cause, /Lazer price update fetch failed/);
 });
 
-test("--execute is not available before the safety layer lands: exit 2 with a clear message, key never read (Chunk 1 placeholder, REQ-ASK-036)", async () => {
-  const { tx } = makeTxStub();
-  const r = await runWriteScript(["--json", "--address", SENDER, "--execute"], {
-    journey: makeJourney(tx),
-    envVars: { SUI_PRIVATE_KEY: "not-read" },
-  });
-  assert.equal(r.exitCode, 2);
-  assert.match(r.envelope.errors[0].message, /--execute/);
-  assert.doesNotMatch(r.stdout + r.stderr, /not-read/);
-});
-
 // ---------------------------------------------------------------------------
 // --emit-tx path (T13c): SPEC-ASK-002 §D5.2, §D5.4; V2 dry_run_precedes
 // (emit half), V4 emit_file_contract (REQ-ASK-039, 041, 046, 047, 081)
@@ -1029,4 +1018,342 @@ test("confirmation_gate (gate half): simulated TTY answering no ⇒ exit 7; yes 
   assert.equal(typeof record.waitedMs, "number");
   assert.equal(record.at, "2026-08-30T10:11:12.000Z");
   assert.match(stderr(), /W8 stake 0\.01 SUI\nType "yes" to sign and execute: /);
+});
+
+// ---------------------------------------------------------------------------
+// --execute path (T19): SPEC-ASK-002 §D5.3 normative order, §D5.4; V2
+// dry_run_precedes (execute half), V5 execute_order, V9 sender_resolution
+// (execute half); SPEC-ASK-003 §D3 V3 confirmation_gate (through runWrite);
+// exit 8 E_EXEC_FAILED (REQ-ASK-037, 040, 046, 047, 052, 053)
+// ---------------------------------------------------------------------------
+import { verifyTransactionSignature } from "@mysten/sui/verify";
+import {
+  SUI as SUI_T,
+  makeJourney as makeJourneyH,
+  makeTxStub as makeTxStubH,
+  runSyntheticWrite,
+  withChange,
+} from "./write-harness.mjs";
+
+/** @param {{ digest?: string, success?: boolean, error?: string, gasUsed?: any, balanceChanges?: any[] }} [o] */
+function executionResult(o = {}) {
+  const success = o.success ?? true;
+  return {
+    $kind: success ? "Transaction" : "FailedTransaction",
+    [success ? "Transaction" : "FailedTransaction"]: {
+      digest: o.digest ?? "9WzSXbXAZ1k5Yq2p3RfL6vN8mJ4cT7hD1eG3bK5nP9Q",
+      effects: {
+        status: success ? { success: true } : { success: false, error: { message: o.error } },
+        gasUsed: o.gasUsed ?? {
+          computationCost: "115000",
+          storageCost: "40462400",
+          storageRebate: "25920180",
+          nonRefundableStorageFee: "261820",
+        },
+      },
+      balanceChanges: o.balanceChanges ?? [{ coinType: SUI_T, address: "", amount: "-24657220" }],
+    },
+  };
+}
+
+/**
+ * Execute-mode run with a throwaway key; the sender is the key's address.
+ * @param {string[]} argv
+ * @param {{ budgets?: string[], simulations?: unknown[], execution?: unknown, tty?: { isTTY?: boolean, answers?: string[], stdoutIsTTY?: boolean }, journeyExtra?: Record<string, unknown>, address?: string, getBalance?: unknown }} [o]
+ */
+async function executeRun(argv, o = {}) {
+  const key = makeThrowawayEd25519Key();
+  // The simulation is for the build address (--address / SUI_ADDRESS when given, else the key's).
+  const flagAddress = argv.includes("--address") ? argv[argv.indexOf("--address") + 1] : undefined;
+  const sender = flagAddress ?? o.address ?? key.address;
+  const base = await loadFixture("simulation-14657220.json");
+  const sims = (o.simulations ?? [base, base]).map((sim) =>
+    typeof sim === "object" && sim && "balanceChanges" in /** @type {any} */ (sim)
+      ? withChange(
+          sim,
+          SUI_T,
+          /** @type {any} */ (sim).balanceChanges[0]?.amountBase ?? "-24657220",
+          { address: sender },
+        )
+      : sim,
+  );
+  const execution = o.execution ?? executionResult();
+  if (/** @type {any} */ (execution)?.Transaction?.balanceChanges) {
+    for (const c of /** @type {any} */ (execution).Transaction.balanceChanges) c.address ||= sender;
+  }
+  const { tx, calls: txCalls } = makeTxStubH({ budgets: o.budgets ?? ["14757220", "14757220"] });
+  const r = await runSyntheticWrite(["--json", "--amount", "0.01", "--execute", ...argv], {
+    journey: makeJourneyH(tx, o.journeyExtra ?? {}),
+    simulations: sims,
+    execution,
+    getBalance: o.getBalance,
+    envVars: { SUI_PRIVATE_KEY: key.secretKey, ...(o.address ? { SUI_ADDRESS: o.address } : {}) },
+    tty: o.tty,
+  });
+  return { ...r, key, sender, txCalls };
+}
+
+/** Bytes handed to core.executeTransaction, and the last full build's bytes. @param {any} r */
+function signedBytesOf(r) {
+  const exec = r.calls.find((/** @type {any} */ c) => c.method === "core.executeTransaction");
+  const arg = /** @type {any} */ (exec?.args[0]);
+  return { arg, bytes: arg?.transaction, signatures: arg?.signatures };
+}
+
+test("execute_order: simulate → confirm → simulate → sign/execute with a TTY yes; --yes ⇒ simulate → sign/execute; the digest appears in the output (REQ-ASK-040, 047, 053)", async () => {
+  const prompted = await executeRun([], { tty: { isTTY: true, answers: ["yes"] } });
+  assert.equal(prompted.exitCode, 0, prompted.stdout);
+  assert.deepEqual(
+    prompted.calls.map((c) => c.method).filter((m) => m !== "core.getReferenceGasPrice"),
+    ["core.simulateTransaction", "core.simulateTransaction", "core.executeTransaction"],
+  );
+  assert.match(prompted.stderr, /Type "yes" to sign and execute:/);
+  assert.match(prompted.stderr, /1\. Action: W8/, "the summary is rendered before the prompt");
+  assert.equal(prompted.envelope.execution.confirmation.method, "prompt");
+  assert.equal(prompted.envelope.execution.confirmation.resimulated, true);
+  assert.equal(typeof prompted.envelope.execution.confirmation.waitedMs, "number");
+  assert.equal(prompted.envelope.execution.digest, "9WzSXbXAZ1k5Yq2p3RfL6vN8mJ4cT7hD1eG3bK5nP9Q");
+  assert.equal(prompted.envelope.execution.success, true);
+  assert.equal(prompted.envelope.mode, "execute");
+  assert.equal(prompted.envelope.ok, true);
+
+  const flagged = await executeRun(["--yes"]);
+  assert.equal(flagged.exitCode, 0, flagged.stdout);
+  assert.deepEqual(
+    flagged.calls.map((c) => c.method).filter((m) => m !== "core.getReferenceGasPrice"),
+    ["core.simulateTransaction", "core.executeTransaction"],
+  );
+  assert.deepEqual(flagged.envelope.execution.confirmation, {
+    method: "flag",
+    at: "2026-08-30T10:11:12.000Z",
+    resimulated: false,
+  });
+  assert.doesNotMatch(flagged.stderr, /Type "yes"/);
+  // Human output carries the digest too.
+  const human = await runSyntheticWrite(["--amount", "0.01", "--execute", "--yes"], {
+    journey: makeJourneyH(makeTxStubH().tx),
+    simulations: [
+      withChange(await loadFixture("simulation-14657220.json"), SUI_T, "-24657220", {
+        address: flagged.sender,
+      }),
+    ],
+    execution: executionResult({ balanceChanges: [] }),
+    envVars: { SUI_PRIVATE_KEY: flagged.key.secretKey },
+  });
+  assert.equal(human.exitCode, 0, human.stdout);
+  assert.match(human.stdout, /9WzSXbXAZ1k5Yq2p3RfL6vN8mJ4cT7hD1eG3bK5nP9Q/);
+});
+
+test("execute_order: signed budget = max(budget₁, budget₂) — budget₂ > budget₁, budget₂ < budget₁ and the --yes skip — set before the final build, and the signer receives that build's bytes byte-exact (REQ-ASK-047)", async () => {
+  const cases = [
+    {
+      budgets: ["14757220", "14857220"],
+      tty: { isTTY: true, answers: ["yes"] },
+      yes: [],
+      expected: "14857220",
+    },
+    {
+      budgets: ["14857220", "14757220"],
+      tty: { isTTY: true, answers: ["yes"] },
+      yes: [],
+      expected: "14857220",
+    },
+    { budgets: ["14757220", "99999999"], tty: undefined, yes: ["--yes"], expected: "14757220" },
+  ];
+  for (const c of cases) {
+    const r = await executeRun(c.yes, { budgets: c.budgets, tty: c.tty });
+    assert.equal(r.exitCode, 0, `${JSON.stringify(c)}: ${r.stdout}`);
+    const methods = r.txCalls.map((x) => x.method);
+    const setIdx = methods.indexOf("setGasBudget");
+    assert.ok(setIdx >= 0, "setGasBudget called");
+    assert.deepEqual(r.txCalls[setIdx].args, [BigInt(c.expected)], JSON.stringify(c));
+    const builds = r.txCalls.map((x, i) => (x.method === "build" ? i : -1)).filter((i) => i >= 0);
+    assert.equal(builds.length, c.yes.length ? 2 : 3, "simulate builds + the final signed build");
+    assert.ok(setIdx < builds[builds.length - 1], "budget set before the final build");
+    assert.ok(builds[builds.length - 2] < setIdx, "…and after the last simulation build");
+    const { bytes, signatures } = signedBytesOf(r);
+    assert.ok(bytes instanceof Uint8Array);
+    assert.match(
+      new TextDecoder().decode(bytes),
+      new RegExp(`\\|budget=${c.expected}$`),
+      "final build bytes carry the max budget",
+    );
+    assert.equal(signatures.length, 1);
+    const pk = await verifyTransactionSignature(bytes, signatures[0]);
+    assert.equal(pk.toSuiAddress(), r.sender, "signature is over exactly the executed bytes");
+    assert.equal(
+      r.envelope.execution.gas.gasBudget,
+      c.expected,
+      "GasReport.gasBudget is the signed budget",
+    );
+    assert.equal(r.envelope.summary.gas.gasBudget, c.expected);
+    // No margin is ever applied in --execute.
+    assert.equal(r.envelope.execution.gas.gasMargin, 0);
+  }
+});
+
+test("dry_run_precedes (execute half): a failing simulation #1 ⇒ exit 6, no key material used, no signature, no execute call; a failing simulate #2 ⇒ exit 6 too (REQ-ASK-037)", async () => {
+  const failed = await loadFixture("simulation-failed.json");
+  const first = await executeRun(["--yes"], { simulations: [failed] });
+  assert.equal(first.exitCode, 6);
+  assert.equal(first.envelope.errors[0].code, "E_SIM_FAILED");
+  assert.equal(
+    first.calls.some((c) => c.method === "core.executeTransaction"),
+    false,
+  );
+  assert.equal(first.envelope.execution, undefined);
+  assert.equal(
+    first.txCalls.some((c) => c.method === "setGasBudget"),
+    false,
+  );
+  const ok = await loadFixture("simulation-14657220.json");
+  const second = await executeRun([], {
+    simulations: [ok, failed],
+    tty: { isTTY: true, answers: ["yes"] },
+  });
+  assert.equal(second.exitCode, 6);
+  assert.equal(second.envelope.errors[0].code, "E_SIM_FAILED");
+  assert.equal(second.calls.filter((c) => c.method === "core.simulateTransaction").length, 2);
+  assert.equal(
+    second.calls.some((c) => c.method === "core.executeTransaction"),
+    false,
+  );
+  assert.equal(
+    second.txCalls.some((c) => c.method === "setGasBudget"),
+    false,
+  );
+  // The §D4 refusals re-run on simulate #2: an outflow that only appears there refuses (exit 5).
+  const over = withChange(ok, SUI_T, "-99999999999");
+  const third = await executeRun([], {
+    simulations: [ok, over],
+    tty: { isTTY: true, answers: ["yes"] },
+  });
+  assert.equal(third.exitCode, 5);
+  assert.equal(third.envelope.errors[0].code, "E_GUARD_OUTFLOW");
+  assert.equal(
+    third.calls.some((c) => c.method === "core.executeTransaction"),
+    false,
+  );
+  assert.equal(
+    third.envelope.summary.guardrails.filter((/** @type {any} */ g) => g.name === "outflow").length,
+    1,
+    "post-simulation guardrails are replaced, not duplicated",
+  );
+});
+
+test("sender_resolution (execute half): key only ⇒ the derived address is the sender; a mismatching --address ⇒ exit 5 E_GUARD_SIGNER_MISMATCH before any sign/execute call (REQ-ASK-046, 052)", async () => {
+  const derived = await executeRun(["--yes"]);
+  assert.equal(derived.exitCode, 0, derived.stdout);
+  assert.equal(derived.envelope.sender, derived.sender);
+  assert.equal(derived.envelope.summary.action.sender, derived.sender);
+  assert.match(
+    derived.envelope.summary.nextStep.execute,
+    new RegExp(`--address ${derived.sender}`),
+  );
+  const other = "0x" + "b".repeat(64);
+  const mismatch = await executeRun(["--yes", "--address", other]);
+  assert.equal(mismatch.exitCode, 5);
+  assert.equal(mismatch.envelope.errors[0].code, "E_GUARD_SIGNER_MISMATCH");
+  assert.match(
+    mismatch.envelope.errors[0].message,
+    new RegExp(`key address ${mismatch.key.address} ≠ build address ${other}`),
+  );
+  assert.equal(
+    mismatch.calls.some((c) => c.method === "core.executeTransaction"),
+    false,
+  );
+  assert.equal(
+    mismatch.calls.filter((c) => c.method === "core.simulateTransaction").length,
+    1,
+    "dry-run ran, then the assertion stopped the run",
+  );
+  assert.equal(mismatch.envelope.execution, undefined);
+  // SUI_ADDRESS that matches the key is fine.
+  const matching = await executeRun(["--yes"], { address: undefined });
+  assert.equal(matching.exitCode, 0);
+  // No key at all in --execute ⇒ exit 2 naming SUI_PRIVATE_KEY, no client call.
+  const { tx } = makeTxStubH();
+  const noKey = await runSyntheticWrite(["--json", "--execute", "--yes"], {
+    journey: makeJourneyH(tx),
+    envVars: {},
+  });
+  assert.equal(noKey.exitCode, 2);
+  assert.match(noKey.envelope.errors[0].message, /SUI_PRIVATE_KEY/);
+  assert.equal(noKey.calls.length, 0);
+});
+
+test("confirmation_gate (through runWrite): non-TTY without --yes ⇒ exit 7 after the summary with 'confirmation required'; TTY 'no' ⇒ exit 7; TTY 'yes' ⇒ resimulated: true (REQ-ASK-053)", async () => {
+  const piped = await executeRun([]);
+  assert.equal(piped.exitCode, 7);
+  assert.equal(piped.envelope.errors[0].code, "E_CONFIRM_REQUIRED");
+  assert.match(piped.envelope.errors[0].message, /confirmation required/);
+  assert.match(
+    piped.envelope.errors[0].message,
+    new RegExp(
+      `node skills/alphafi-stsui/scripts/stake.mjs --address ${piped.sender} --amount 0.01 --execute --yes`,
+    ),
+  );
+  assert.ok(piped.envelope.summary, "the dry-run summary is in the envelope");
+  assert.deepEqual(piped.envelope.summary.simulation, { success: true });
+  assert.equal(
+    piped.calls.some((c) => c.method === "core.executeTransaction"),
+    false,
+  );
+  assert.equal(piped.envelope.execution, undefined);
+  const declined = await executeRun([], { tty: { isTTY: true, answers: ["no"] } });
+  assert.equal(declined.exitCode, 7);
+  assert.equal(declined.envelope.errors[0].code, "E_CONFIRM_REQUIRED");
+  assert.equal(
+    declined.calls.filter((c) => c.method === "core.simulateTransaction").length,
+    1,
+    "no re-simulation after a decline",
+  );
+  const accepted = await executeRun([], { tty: { isTTY: true, answers: ["yes"] } });
+  assert.equal(accepted.exitCode, 0);
+  assert.equal(accepted.envelope.execution.confirmation.resimulated, true);
+  // stdin TTY but stdout piped is not interactive either.
+  const half = await executeRun([], { tty: { isTTY: true, answers: ["yes"], stdoutIsTTY: false } });
+  assert.equal(half.exitCode, 7);
+});
+
+test("execute: on-chain failure ⇒ exit 8 E_EXEC_FAILED with the digest and the effects error; afterExecute runs only on success (REQ-ASK-040)", async () => {
+  let after = 0;
+  const failed = await executeRun(["--yes"], {
+    execution: executionResult({
+      success: false,
+      error: "InsufficientGas in command 1",
+      digest: "FailDigest111111111111111111111111111111111",
+    }),
+    journeyExtra: {
+      afterExecute: async () => {
+        after++;
+      },
+    },
+  });
+  assert.equal(failed.exitCode, 8);
+  assert.equal(failed.envelope.errors[0].code, "E_EXEC_FAILED");
+  assert.match(failed.envelope.errors[0].message, /FailDigest111111111111111111111111111111111/);
+  assert.match(failed.envelope.errors[0].message, /InsufficientGas in command 1/);
+  assert.equal(failed.envelope.execution.success, false);
+  assert.equal(failed.envelope.execution.error, "InsufficientGas in command 1");
+  assert.equal(failed.envelope.execution.digest, "FailDigest111111111111111111111111111111111");
+  assert.equal(after, 0);
+  const ok = await executeRun(["--yes"], {
+    journeyExtra: {
+      afterExecute: async () => {
+        after++;
+      },
+    },
+  });
+  assert.equal(ok.exitCode, 0);
+  assert.equal(after, 1);
+  assert.deepEqual(Object.keys(ok.envelope.execution), [
+    "digest",
+    "success",
+    "gas",
+    "balanceChanges",
+    "confirmation",
+  ]);
+  assert.equal(ok.envelope.execution.balanceChanges[0].isSender, true);
+  assert.equal(ok.envelope.execution.balanceChanges[0].amountHuman, "-0.02465722");
 });

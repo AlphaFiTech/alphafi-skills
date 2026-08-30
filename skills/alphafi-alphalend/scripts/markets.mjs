@@ -9,16 +9,22 @@ import { realpathSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { progress, readSections, runScript } from "../../alphafi-sui-setup/scripts/lib/output.mjs";
-import "./lib/health-factor.mjs";
-import {
-  MARKET_REF_FLAGS,
-  assertOneMarketRef,
-  loadMarketRows,
-  marketRefFlagsGiven,
-  resolveMarketRef,
-} from "./lib/market-resolve.mjs";
-import { ALPHALEND_API_HOST, handleFrom } from "./lib/sdk.mjs";
+// Root-first import layout (Q-IMPL-ASK-104): only the dependency-free
+// `root.mjs` is imported statically above, so a checkout without
+// `node_modules` exits 3 `E_DEPS_MISSING` before any package import;
+// every SDK-dependent module is loaded here, after that check (each
+// slot is annotated with the module it comes from).
+const [
+  { progress, readSections, runScript }, // from "../../alphafi-sui-setup/scripts/lib/output.mjs"
+  { MARKET_REF_FLAGS, assertOneMarketRef, loadMarketRows, marketRefFlagsGiven, resolveMarketRef }, // from "./lib/market-resolve.mjs"
+  { ALPHALEND_API_HOST, handleFrom }, // from "./lib/sdk.mjs"
+] = await Promise.all([
+  import("../../alphafi-sui-setup/scripts/lib/output.mjs"),
+  import("./lib/market-resolve.mjs"),
+  import("./lib/sdk.mjs"),
+]);
+// Side-effect import kept from the static layout (same module graph).
+await import("./lib/health-factor.mjs");
 
 /** @type {import("../../alphafi-sui-setup/scripts/lib/cli.mjs").CliSpec} */
 export const SPEC = {

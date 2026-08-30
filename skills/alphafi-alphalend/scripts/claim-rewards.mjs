@@ -14,14 +14,30 @@ import { realpathSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { SUI_DECIMALS, SUI_TYPE } from "../../alphafi-sui-setup/scripts/lib/gas.mjs";
-import { progress, runScript } from "../../alphafi-sui-setup/scripts/lib/output.mjs";
-import { sideEffect } from "../../alphafi-sui-setup/scripts/lib/summary.mjs";
-import "./lib/health-factor.mjs";
-import { dec, normalizeCoinType } from "./lib/market-resolve.mjs";
-import { POSITION_CAP_FLAG, positionPlumbing } from "./lib/position-plumbing.mjs";
-import { handleFrom } from "./lib/sdk.mjs";
-import { addCoin, runAlphalendWrite, sdkBuild } from "./lib/write-runner.mjs";
+// Root-first import layout (Q-IMPL-ASK-104): only the dependency-free
+// `root.mjs` is imported statically above, so a checkout without
+// `node_modules` exits 3 `E_DEPS_MISSING` before any package import;
+// every SDK-dependent module is loaded here, after that check (each
+// slot is annotated with the module it comes from).
+const [
+  { SUI_DECIMALS, SUI_TYPE }, // from "../../alphafi-sui-setup/scripts/lib/gas.mjs"
+  { progress, runScript }, // from "../../alphafi-sui-setup/scripts/lib/output.mjs"
+  { sideEffect }, // from "../../alphafi-sui-setup/scripts/lib/summary.mjs"
+  { dec, normalizeCoinType }, // from "./lib/market-resolve.mjs"
+  { POSITION_CAP_FLAG, positionPlumbing }, // from "./lib/position-plumbing.mjs"
+  { handleFrom }, // from "./lib/sdk.mjs"
+  { addCoin, runAlphalendWrite, sdkBuild }, // from "./lib/write-runner.mjs"
+] = await Promise.all([
+  import("../../alphafi-sui-setup/scripts/lib/gas.mjs"),
+  import("../../alphafi-sui-setup/scripts/lib/output.mjs"),
+  import("../../alphafi-sui-setup/scripts/lib/summary.mjs"),
+  import("./lib/market-resolve.mjs"),
+  import("./lib/position-plumbing.mjs"),
+  import("./lib/sdk.mjs"),
+  import("./lib/write-runner.mjs"),
+]);
+// Side-effect import kept from the static layout (same module graph).
+await import("./lib/health-factor.mjs");
 
 /** @type {import("../../alphafi-sui-setup/scripts/lib/cli.mjs").FlagDef[]} */
 export const CLAIM_FLAGS = [

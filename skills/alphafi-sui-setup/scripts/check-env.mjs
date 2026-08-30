@@ -16,7 +16,14 @@ import { realpathSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { progress, runScript } from "./lib/output.mjs";
+// Root-first import layout (Q-IMPL-ASK-104): only the dependency-free
+// `root.mjs` is imported statically above, so a checkout without
+// `node_modules` exits 3 `E_DEPS_MISSING` before any package import;
+// every SDK-dependent module is loaded here, after that check (each
+// slot is annotated with the module it comes from).
+const [
+  { progress, runScript }, // from "./lib/output.mjs"
+] = await Promise.all([import("./lib/output.mjs")]);
 
 /**
  * Per-skill hosts (SPEC-ASK-001 §D3.2 — the normative list repeated by the

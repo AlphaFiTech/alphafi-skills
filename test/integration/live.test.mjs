@@ -304,6 +304,16 @@ test("W6: deposit.mjs --amount 0.01 into a Lending SUI pool from the funded send
     "--address",
     sender.address,
   ]);
+  // hermes.pyth.network answers 403 Forbidden to GitHub-hosted runner egress
+  // (observed 2026-08-30); the Navi oracle update cannot be built there, so
+  // this one case is skipped — never passed — on that exact denial. From a
+  // networked workstation it runs and is the recorded evidence.
+  if (r.exitCode === 4 && /Hermes request failed: 403/.test(r.envelope?.errors?.[0]?.cause ?? "")) {
+    t.skip(
+      "hermes.pyth.network denied this runner's egress (403) — W6 is evidenced from a networked machine (docs/evidence)",
+    );
+    return;
+  }
   assertDryRun(t, r, "W6");
   assert.ok(
     r.envelope.summary.sideEffects.some((/** @type {any} */ s) => s.code === "NAVI_ORACLE_GAS"),

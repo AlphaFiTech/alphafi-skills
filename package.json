@@ -13,9 +13,9 @@
     "node": ">=22.14"
   },
   "scripts": {
-    "test": "node --test test/unit/",
-    "test:integration": "node --test test/integration/",
-    "lint": "node -e \"console.log('lint: not yet implemented')\"",
+    "test": "node --test \"test/unit/**/*.test.mjs\"",
+    "test:integration": "node --test \"test/integration/**/*.test.mjs\"",
+    "lint": "eslint . && prettier --check . && tsc --noEmit",
     "validate:skills": "node -e \"console.log('validate:skills: not yet implemented')\"",
     "validate:plugin": "node -e \"console.log('validate:plugin: not yet implemented')\"",
     "check:frontmatter": "node -e \"console.log('check:frontmatter: not yet implemented')\"",
@@ -29,5 +29,13 @@
     "@mysten/sui": "2.27.1",
     "decimal.js": "10.6.0"
   },
-  "devDependencies": {}
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "22.20.1",
+    "eslint": "10.9.1",
+    "eslint-config-prettier": "10.1.8",
+    "globals": "17.11.0",
+    "prettier": "3.9.6",
+    "typescript": "5.9.3"
+  }
 }

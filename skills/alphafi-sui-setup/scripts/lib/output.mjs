@@ -381,12 +381,21 @@ function scalar(v) {
  * @returns {string | undefined}
  */
 function amountLine(obj) {
-  if (typeof obj.symbol !== "string") return undefined;
+  const coin = /** @type {{ symbol?: unknown } | undefined} */ (
+    isPlainObject(obj.coin) ? obj.coin : undefined
+  );
+  const symbol =
+    typeof obj.symbol === "string"
+      ? obj.symbol
+      : coin && typeof coin.symbol === "string"
+        ? coin.symbol
+        : undefined;
+  if (symbol === undefined) return undefined;
   const base = obj.amountBase;
   if (typeof base !== "string" && typeof base !== "bigint") return undefined;
-  if (typeof obj.decimals === "number") return formatAmount(base, obj.symbol, obj.decimals);
+  if (typeof obj.decimals === "number") return formatAmount(base, symbol, obj.decimals);
   if (typeof obj.amountHuman === "string")
-    return `${obj.amountHuman} ${obj.symbol} (${String(base)} base units)`;
+    return `${obj.amountHuman} ${symbol} (${String(base)} base units)`;
   return undefined;
 }
 
@@ -401,6 +410,7 @@ function amountLine(obj) {
  *   stdin?: NodeJS.ReadableStream & { isTTY?: boolean },
  *   stdoutIsTTY?: boolean,
  *   cwd: string, now: () => Date,
+ *   argv?: string[],               // the parsed argv (re-invocation commands in summaries)
  * }} ScriptContext
  */
 
@@ -588,6 +598,7 @@ export async function runScript(spec, main, options = {}) {
     stdoutIsTTY: options.stdoutIsTTY ?? Boolean(process.stdout.isTTY),
     cwd: options.cwd ?? process.cwd(),
     now: options.now ?? (() => new Date()),
+    argv: options.argv ?? process.argv.slice(2),
   };
   const envelope = createEnvelope({
     skill: spec.skill,
@@ -596,9 +607,11 @@ export async function runScript(spec, main, options = {}) {
     network: "",
     mode: spec.kind === "write" ? "dry-run" : "read",
   });
-  let json = false;
+  const argv = options.argv ?? process.argv.slice(2);
+  // Honour --json even when parsing itself fails, so usage errors are machine-readable too.
+  let json = argv.includes("--json");
   try {
-    const parsed = parseArgs(options.argv ?? process.argv.slice(2), spec);
+    const parsed = parseArgs(argv, spec);
     if (parsed.help) {
       stdout.write(parsed.text);
       return EXIT.OK;

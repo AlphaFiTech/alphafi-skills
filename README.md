@@ -2,7 +2,7 @@
 
 Portable Agent Skills for the AlphaFi protocols on Sui — AlphaLend (lending),
 AlphaFi vaults and stSUI (liquid staking) — built over the public
-`@alphafi/*` JavaScript SDKs. Version `0.1.0` (development; see
+`@alphafi/*` JavaScript SDKs. Version `1.0.0` (see
 [CHANGELOG.md](CHANGELOG.md)).
 
 ## What this is

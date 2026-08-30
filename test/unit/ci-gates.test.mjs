@@ -13,6 +13,7 @@ import { REPO_ROOT, SKILL_NAMES } from "../checks/lib.mjs";
 import {
   VERSION_FILES,
   changelogHasEntry,
+  readmeVersion,
   versionGate,
   versionOf,
 } from "../checks/version-gate.mjs";
@@ -232,4 +233,24 @@ test("version_bump_gate (V001-13 gate half, SPEC-ASK-001 §D8): a skills/ change
   }
   // the real tree: lockstep holds
   assert.deepEqual(versionGate({ log }).findings, []);
+});
+
+test("readme_version_lockstep (review C2, Q-IMPL-ASK-180): the README's opening ``Version `x.y.z` `` sentence is part of the lockstep — readmeVersion reads it (undefined when absent); a scratch tree whose README states 0.1.0 against a 0.2.0 lockstep fails the gate on every run (no --base), a missing sentence fails, agreement passes (REQ-ASK-076)", () => {
+  assert.equal(readmeVersion("Portable skills. Version `1.0.0` (see CHANGELOG)."), "1.0.0");
+  assert.equal(readmeVersion("Portable skills, development."), undefined);
+  const log = () => {};
+  const root = scratchTree({ version: "0.2.0", changelog: "# Changelog\n\n## 0.2.0\n" });
+  try {
+    writeFileSync(join(root, "README.md"), "# x\n\nVersion `0.1.0` (see CHANGELOG).\n");
+    let r = versionGate({ root, log });
+    assert.deepEqual(r.findings, ["README.md: states version 0.1.0, lockstep is 0.2.0"]);
+    writeFileSync(join(root, "README.md"), "# x\n\nno version sentence\n");
+    r = versionGate({ root, log });
+    assert.deepEqual(r.findings, ["README.md: no ``Version `x.y.z` `` sentence"]);
+    writeFileSync(join(root, "README.md"), "# x\n\nVersion `0.2.0` (see CHANGELOG).\n");
+    r = versionGate({ root, log });
+    assert.deepEqual(r.findings, []);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

@@ -39,6 +39,7 @@ import {
   sectionOf,
   sentencesOf,
 } from "../checks/lib.mjs";
+import { readmeVersion } from "../checks/version-gate.mjs";
 import { checkFrontmatter } from "../checks/frontmatter.mjs";
 import { checkSdkMap } from "../checks/sdk-map.mjs";
 import { checkSkillSize } from "../checks/skill-size.mjs";
@@ -606,6 +607,12 @@ test("plugin_validate (V001-10, Q-SPEC-ASK-N): both manifests carry the §D6 fie
   );
   assert.deepEqual(new Set([plugin.version, ...versions]).size, 1, "five version fields identical");
   assert.equal(plugin.version, JSON.parse(readText(root, "package.json")).version);
+  // The README's opening sentence states the same version (review C2, Q-IMPL-ASK-180).
+  assert.equal(
+    readmeVersion(readText(root, "README.md")),
+    plugin.version,
+    "README version sentence",
+  );
   // Negative: missing version / a stray key / a second plugins entry.
   const schema = JSON.parse(
     readText(root, "test", "helpers", "plugin-schemas", "plugin.schema.json"),

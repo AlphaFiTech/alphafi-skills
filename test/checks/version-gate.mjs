@@ -43,6 +43,17 @@ export function versionOf(rel, text) {
 }
 
 /**
+ * The version the README's opening sentence states (``Version `x.y.z` ``),
+ * or `undefined` when the sentence is absent (Q-IMPL-ASK-180: the sentence
+ * is part of the lockstep, asserted on every run).
+ * @param {string} readme
+ * @returns {string | undefined}
+ */
+export function readmeVersion(readme) {
+  return /\bVersion `(\d+\.\d+\.\d+)`/.exec(readme)?.[1];
+}
+
+/**
  * True when the changelog has a heading for `version` (`## 0.2.0 …`, `## v0.2.0`,
  * `## [0.2.0]`).
  * @param {string} changelog
@@ -82,6 +93,15 @@ export function versionGate({
     findings.push(
       `lockstep broken: ${VERSION_FILES.map((r) => `${r}=${head[r] ?? "?"}`).join(", ")}`,
     );
+  // The README's opening sentence states the version too; it must agree.
+  const readmeFile = join(root, "README.md");
+  if (existsSync(readmeFile)) {
+    const stated = readmeVersion(readFileSync(readmeFile, "utf8"));
+    const lockstep = [...versions][0];
+    if (stated === undefined) findings.push("README.md: no ``Version `x.y.z` `` sentence");
+    else if (lockstep !== undefined && stated !== lockstep)
+      findings.push(`README.md: states version ${stated}, lockstep is ${lockstep}`);
+  }
 
   if (!base) {
     log("version-gate: no --base (push) — lockstep asserted, bump gate not applicable");

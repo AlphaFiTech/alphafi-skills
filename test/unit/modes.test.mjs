@@ -161,7 +161,11 @@ test("simulation-*.json fixtures load and validate against the SimulationResult 
 // ---------------------------------------------------------------------------
 import { runWrite } from "../../skills/alphafi-sui-setup/scripts/lib/modes.mjs";
 import { runScript } from "../../skills/alphafi-sui-setup/scripts/lib/output.mjs";
-import { captureOutput, makeClientStub } from "../helpers/index.mjs";
+import {
+  captureOutput,
+  makeClientStub,
+  makeThrowawayEd25519 as makeThrowawayEd25519Key,
+} from "../helpers/index.mjs";
 
 const SENDER = "0x" + "a".repeat(64);
 const SUI = "0x2::sui::SUI";
@@ -649,4 +653,234 @@ test("--execute is not available before the safety layer lands: exit 2 with a cl
   assert.equal(r.exitCode, 2);
   assert.match(r.envelope.errors[0].message, /--execute/);
   assert.doesNotMatch(r.stdout + r.stderr, /not-read/);
+});
+
+// ---------------------------------------------------------------------------
+// --emit-tx path (T13c): SPEC-ASK-002 §D5.2, §D5.4; V2 dry_run_precedes
+// (emit half), V4 emit_file_contract (REQ-ASK-039, 041, 046, 047, 081)
+// ---------------------------------------------------------------------------
+import { stat } from "node:fs/promises";
+import { join } from "node:path";
+import { Transaction } from "@mysten/sui/transactions";
+import { fromBase64, toBase58 } from "@mysten/sui/utils";
+
+/** Real bytes built offline (all gas fields pinned, pure inputs only). */
+async function realBytes(/** @type {string} */ budget) {
+  const t = new Transaction();
+  t.setSender(SENDER);
+  t.setGasPrice(100);
+  t.setGasBudget(budget);
+  t.setGasPayment([
+    { objectId: "0x" + "1".repeat(64), version: "7", digest: toBase58(new Uint8Array(32).fill(3)) },
+  ]);
+  const [coin] = t.splitCoins(t.gas, [t.pure.u64(1)]);
+  t.transferObjects([coin], t.pure.address(SENDER));
+  const full = await t.build();
+  const kind = await t.build({ onlyTransactionKind: true });
+  return { full, kind };
+}
+
+const EMIT_KEYS = [
+  "schemaVersion",
+  "journey",
+  "skill",
+  "network",
+  "sender",
+  "params",
+  "txBytes",
+  "txKindBytes",
+  "gasBudgetBuilder",
+  "gasBudget",
+  "gasMargin",
+  "referenceGasPrice",
+  "gasPaymentPinned",
+  "createdAt",
+  "notes",
+];
+
+test("dry_run_precedes (emit half): a failing simulation in --emit-tx writes no file and exits 6 (REQ-ASK-037)", async () => {
+  const { tx, calls: txCalls } = makeTxStub();
+  const r = await runWriteScript(["--json", "--address", SENDER, "--amount", "0.01", "--emit-tx"], {
+    journey: makeJourney(tx),
+    simulation: await loadFixture("simulation-failed.json"),
+  });
+  assert.equal(r.exitCode, 6);
+  assert.equal(r.envelope.errors[0].code, "E_SIM_FAILED");
+  assert.deepEqual(r.files, []);
+  assert.equal(r.envelope.emit, undefined);
+  assert.equal(txCalls.filter((c) => c.method === "setGasBudget").length, 0);
+  assert.equal(txCalls.filter((c) => c.method === "build").length, 1, "only the simulation build");
+});
+
+test("emit_file_contract: every EmitTxFile key, bytes decode via Transaction.from/fromKind, margined budget 17,688,664 over builder 14,757,220, mode 0600, no address in the name (REQ-ASK-039, 081)", async () => {
+  const bytes = await realBytes("17688664");
+  const { tx, calls: txCalls } = makeTxStub({
+    budget: "14757220",
+    fullBytes: bytes.full,
+    kindBytes: bytes.kind,
+    payment: [{ objectId: "0x1", version: "7", digest: "x" }],
+  });
+  const r = await runWriteScript(["--json", "--address", SENDER, "--amount", "0.01", "--emit-tx"], {
+    journey: makeJourney(tx),
+  });
+  assert.equal(r.exitCode, 0, JSON.stringify(r.envelope.errors));
+  assert.equal(r.files.length, 1);
+  const name = r.files[0];
+  assert.equal(name, "alphafi-tx-W8-20260830T101112Z.json");
+  assert.equal(name.includes(SENDER.slice(2, 10)), false, "file name carries no address");
+  const file = JSON.parse(r.fileContents[name]);
+  assert.deepEqual(Object.keys(file), EMIT_KEYS);
+  assert.equal(file.schemaVersion, 1);
+  assert.equal(file.journey, "W8");
+  assert.equal(file.skill, "alphafi-stsui");
+  assert.equal(file.network, "mainnet");
+  assert.equal(file.sender, SENDER);
+  assert.deepEqual(file.params, { amount: "0.01", amountBase: "10000000" });
+  assert.equal(file.gasBudgetBuilder, "14757220");
+  assert.equal(file.gasBudget, "17688664");
+  assert.equal(file.gasMargin, 20);
+  assert.equal(file.referenceGasPrice, "100");
+  assert.equal(file.gasPaymentPinned, true);
+  assert.equal(file.createdAt, "2026-08-30T10:11:12.000Z");
+  assert.ok(Array.isArray(file.notes) && file.notes.length >= 3);
+  // Bytes round-trip through the @mysten/sui deserializers.
+  const full = Transaction.from(fromBase64(file.txBytes));
+  assert.equal(full.getData().sender, SENDER);
+  assert.equal(String(full.getData().gasData.budget), "17688664");
+  const kind = Transaction.fromKind(fromBase64(file.txKindBytes));
+  assert.equal(kind.getData().commands.length, 2);
+  assert.equal(kind.getData().sender ?? null, null, "kind bytes carry no sender");
+  // The margined budget was set before the final builds, after the simulation build.
+  const methods = txCalls.map((c) => c.method);
+  const setIdx = methods.indexOf("setGasBudget");
+  assert.deepEqual(txCalls[setIdx].args, [17688664n]);
+  const builds = txCalls.map((c, i) => (c.method === "build" ? i : -1)).filter((i) => i >= 0);
+  assert.equal(builds.length, 3, "simulation build + txBytes + txKindBytes");
+  assert.ok(builds[0] < setIdx && setIdx < builds[1]);
+  assert.equal(/** @type {any} */ (txCalls[builds[2]].args[0]).onlyTransactionKind, true);
+  // Envelope: emit block, summary gas shows both budgets, recipe + fromKind note + margin sentence.
+  assert.deepEqual(Object.keys(r.envelope.emit), ["path", "gasBudget"]);
+  assert.equal(r.envelope.emit.gasBudget, "17688664");
+  assert.ok(r.envelope.emit.path.endsWith(name));
+  assert.equal(r.envelope.summary.gas.gasBudgetBuilder, "14757220");
+  assert.equal(r.envelope.summary.gas.gasBudget, "17688664");
+  assert.equal(r.envelope.summary.gas.gasMargin, 20);
+  assert.equal(r.envelope.summary.nextStep.emitPath, r.envelope.emit.path);
+  const text = r.envelope.summary.nextStep.recipe + file.notes.join("\n");
+  assert.match(text, /sui client execute-signed-tx --tx-bytes <txBytes> --signatures <sig>/);
+  assert.match(text, /Transaction\.fromKind/);
+  assert.match(text, /20 % margin/);
+  assert.match(text, /sign promptly/);
+  assert.match(text, /gasPaymentPinned/);
+  // Mode 0600 and --out: the capture dir is removed after the run, so stat inside a fresh capture.
+  const live = await captureOutput(async (cap) => {
+    const { client } = makeClientStub({
+      getReferenceGasPrice: { referenceGasPrice: "100" },
+      simulateTransaction: await loadFixture("simulation-14657220.json"),
+    });
+    const out = join(cap.dir, "custom.tx.json");
+    const exitCode = await runScript(
+      W8_SPEC,
+      (rt) =>
+        runWrite(
+          makeJourney(makeTxStub({ fullBytes: bytes.full, kindBytes: bytes.kind }).tx),
+          rt.flags,
+          rt.env,
+          { client: rt.client, envelope: rt.envelope, ctx: rt.ctx },
+        ).then(() => undefined),
+      {
+        argv: ["--address", SENDER, "--emit-tx", "--out", out],
+        envVars: {},
+        stdout: cap.stdout,
+        stderr: cap.stderr,
+        cwd: cap.dir,
+        clientFactory: () => client,
+      },
+    );
+    const st = await stat(out);
+    return { exitCode, mode: st.mode & 0o777 };
+  });
+  assert.equal(live.result.exitCode, 0);
+  assert.equal(live.result.mode, 0o600);
+  assert.deepEqual(live.files, ["custom.tx.json"], "--out honoured");
+  assert.match(live.stdout, /execute-signed-tx/, "human output prints the recipe");
+  assert.match(live.stdout, /custom\.tx\.json/, "human output prints the path");
+});
+
+test("emit_file_contract: --gas-margin 0 ⇒ gasBudget equals the builder budget; gasPaymentPinned false when the build attached no gas coins (REQ-ASK-081)", async () => {
+  const bytes = await realBytes("14757220");
+  const { tx } = makeTxStub({
+    budget: "14757220",
+    fullBytes: bytes.full,
+    kindBytes: bytes.kind,
+    payment: [],
+  });
+  const r = await runWriteScript(
+    ["--json", "--address", SENDER, "--emit-tx", "--gas-margin", "0"],
+    { journey: makeJourney(tx) },
+  );
+  assert.equal(r.exitCode, 0);
+  const file = JSON.parse(r.fileContents[r.files[0]]);
+  assert.equal(file.gasBudget, "14757220");
+  assert.equal(file.gasBudgetBuilder, "14757220");
+  assert.equal(file.gasMargin, 0);
+  assert.equal(file.gasPaymentPinned, false);
+  assert.equal(r.envelope.summary.gas.gasMargin, 0);
+});
+
+test("emit_file_contract: a margined budget above --max-gas ⇒ exit 5 naming the cap, no file, no setGasBudget (REQ-ASK-081, 066)", async () => {
+  // builder 90,000,000 + ceil(89,900,000 × 20 %) = 107,980,000 > 0.1 SUI cap, while the builder budget alone is within it.
+  const sim = await loadFixture("simulation-14657220.json");
+  sim.gas.gasUsed = {
+    computationCost: "89900000",
+    storageCost: "0",
+    storageRebate: "0",
+    nonRefundableStorageFee: "0",
+  };
+  const { tx, calls: txCalls } = makeTxStub({ budget: "90000000" });
+  const r = await runWriteScript(["--json", "--address", SENDER, "--emit-tx"], {
+    journey: makeJourney(tx),
+    simulation: sim,
+  });
+  assert.equal(r.exitCode, 5);
+  assert.equal(r.envelope.errors[0].code, "E_GUARD_GAS_CAP");
+  assert.match(r.envelope.errors[0].message, /--max-gas 0\.1/);
+  assert.match(r.envelope.errors[0].message, /0\.10798 SUI \(107980000 base units\)/);
+  assert.deepEqual(r.files, []);
+  assert.equal(
+    txCalls.some((c) => c.method === "setGasBudget"),
+    false,
+    "never clamped, never set",
+  );
+  // Raising the cap deliberately allows it.
+  const ok = await runWriteScript(
+    ["--json", "--address", SENDER, "--emit-tx", "--max-gas", "0.2"],
+    { journey: makeJourney(makeTxStub({ budget: "90000000" }).tx), simulation: sim },
+  );
+  assert.equal(ok.exitCode, 0);
+  assert.equal(JSON.parse(ok.fileContents[ok.files[0]]).gasBudget, "107980000");
+});
+
+test("emit-tx never reads a key: W_KEY_IGNORED_IN_EMIT when SUI_PRIVATE_KEY is set, and no key material in any output or file (REQ-ASK-046, 051)", async () => {
+  const key = makeThrowawayEd25519Key();
+  const { tx } = makeTxStub();
+  const r = await runWriteScript(["--json", "--address", SENDER, "--emit-tx"], {
+    journey: makeJourney(tx),
+    envVars: { SUI_PRIVATE_KEY: key.secretKey },
+  });
+  assert.equal(r.exitCode, 0);
+  assert.ok(
+    r.envelope.warnings.some((/** @type {string} */ w) => w.startsWith("W_KEY_IGNORED_IN_EMIT")),
+  );
+  const everything = r.stdout + r.stderr + Object.values(r.fileContents).join("");
+  assert.equal(everything.includes(key.secretKey), false);
+  const unset = await runWriteScript(["--json", "--address", SENDER, "--emit-tx"], {
+    journey: makeJourney(makeTxStub().tx),
+  });
+  assert.equal(
+    unset.envelope.warnings.some((/** @type {string} */ w) =>
+      w.startsWith("W_KEY_IGNORED_IN_EMIT"),
+    ),
+    false,
+  );
 });

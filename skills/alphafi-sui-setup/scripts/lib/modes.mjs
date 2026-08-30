@@ -11,16 +11,21 @@
 // `keys.mjs`, `confirm.mjs`); this module ships the built-in `status` and
 // `gas_cap` checks and a summary that satisfies the SPEC-ASK-003 §D5 shape.
 import "./root.mjs";
+import { chmod, writeFile } from "node:fs/promises";
+import { join, resolve } from "node:path";
+import { toBase64 } from "@mysten/sui/utils";
 
 import {
   assertGasCap,
   buildGasReport,
   gasCap,
+  marginedBudget,
+  simulatedGasMist,
   SUI_DECIMALS,
   SUI_TYPE,
   validateSimulationResult,
 } from "./gas.mjs";
-import { ScriptError, applyError, causeText, progress, usageError } from "./output.mjs";
+import { ScriptError, applyError, causeText, progress, redact, usageError } from "./output.mjs";
 import { formatAmount, parseHumanAmount, toHuman } from "./units.mjs";
 
 /**
@@ -476,12 +481,108 @@ function actionLine(rt) {
 }
 
 /**
- * `--emit-tx` (SPEC-ASK-002 §D5.2) — implemented with its tests (T13c).
+ * @typedef {{
+ *   schemaVersion: 1, journey: string, skill: string, network: string,
+ *   sender: string, params: Record<string, string>,
+ *   txBytes: string, txKindBytes: string,
+ *   gasBudgetBuilder: string, gasBudget: string, gasMargin: number,
+ *   referenceGasPrice: string, gasPaymentPinned: boolean,
+ *   createdAt: string, notes: string[],
+ * }} EmitTxFile
+ */
+
+/** The recipe printed for every emitted file (SPEC-ASK-002 §D5.2). */
+export const EMIT_RECIPE = "sui client execute-signed-tx --tx-bytes <txBytes> --signatures <sig>";
+
+/**
+ * `--emit-tx` (SPEC-ASK-002 §D5.2; REQ-ASK-039, 081): margined budget, cap
+ * assertion (never clamp), `setGasBudget`, full + kind bytes, the
+ * `EmitTxFile` at mode 0600, the printed recipe. No key is read; a key that
+ * happens to be set only adds `W_KEY_IGNORED_IN_EMIT`.
  * @param {WriteRuntime} rt
  * @param {WriteDeps} deps
  */
 async function emitTx(rt, deps) {
-  void rt;
-  void deps;
-  throw new ScriptError("E_USAGE", "E_USAGE: --emit-tx is not implemented yet");
+  const { flags, env, ctx, envelope } = rt;
+  const tx = /** @type {TransactionLike} */ (rt.tx);
+  const sim = /** @type {SimulationResult} */ (rt.simulation);
+  const summary = /** @type {DryRunSummary} */ (rt.summary);
+  if (env.hasKey) {
+    envelope.warnings.push(
+      "W_KEY_IGNORED_IN_EMIT: SUI_PRIVATE_KEY is set but --emit-tx never reads it; the bytes are for an external signer",
+    );
+  }
+  const builder = /** @type {bigint} */ (rt.gasBudgetBuilder);
+  const gasBudget = marginedBudget(builder, simulatedGasMist(sim.gas.gasUsed), flags.gasMargin);
+  assertGasCap(gasBudget, flags.maxGas);
+  tx.setGasBudget(gasBudget);
+  progress(ctx, "building transaction bytes");
+  const client = rt.client.get();
+  const txBytes = await tx.build({ client });
+  const txKindBytes = await tx.build({ client, onlyTransactionKind: true });
+  const gasPaymentPinned = (tx.getData().gasData?.payment?.length ?? 0) > 0;
+  const createdAt = ctx.now().toISOString();
+  const gas = buildGasReport({
+    gasUsed: sim.gas.gasUsed,
+    referenceGasPrice: sim.gas.referenceGasPrice,
+    gasBudgetBuilder: builder,
+    gasBudget,
+    gasMargin: flags.gasMargin,
+    maxGasSui: flags.maxGas,
+  });
+  const notes = [
+    `These bytes embed the current gas price, budget (already including the ${flags.gasMargin} % margin because they cannot be re-simulated before signing) and any oracle updates; sign promptly.`,
+    "`gasPaymentPinned` = true means the bytes reference specific gas coin versions and become stale after any other transaction from this sender.",
+    "`txBytes` is the full transaction for `" +
+      EMIT_RECIPE +
+      "`; `txKindBytes` is for sponsors/wallets that re-hydrate via `Transaction.fromKind`.",
+  ];
+  /** @type {EmitTxFile} */
+  const file = {
+    schemaVersion: 1,
+    journey: rt.journey.journey,
+    skill: rt.journey.skill,
+    network: env.network,
+    sender: rt.sender,
+    params: envelope.params ?? {},
+    txBytes: toBase64(txBytes),
+    txKindBytes: toBase64(txKindBytes),
+    gasBudgetBuilder: builder.toString(),
+    gasBudget: gasBudget.toString(),
+    gasMargin: flags.gasMargin,
+    referenceGasPrice: sim.gas.referenceGasPrice,
+    gasPaymentPinned,
+    createdAt,
+    notes,
+  };
+  const path = flags.out
+    ? resolve(ctx.cwd, flags.out)
+    : join(ctx.cwd, defaultEmitFileName(rt.journey.journey, createdAt));
+  const write = deps.writeFile ?? writeEmitFile;
+  await write(path, redact(JSON.stringify(file, null, 2) + "\n"));
+  sim.gas = gas;
+  summary.gas = gas;
+  summary.nextStep.emitPath = path;
+  summary.nextStep.recipe = [`${EMIT_RECIPE} (txBytes from ${path})`, ...notes].join("\n");
+  envelope.emit = { path, gasBudget: gasBudget.toString() };
+}
+
+/**
+ * `./alphafi-tx-<journey>-<UTC ts>.json` — never the address (Q-SPEC-ASK-G).
+ * @param {string} journey
+ * @param {string} isoUtc
+ */
+export function defaultEmitFileName(journey, isoUtc) {
+  const ts = isoUtc.replace(/\.\d{3}Z$/, "Z").replace(/[-:]/g, "");
+  return `alphafi-tx-${journey}-${ts}.json`;
+}
+
+/**
+ * Write the emit file with mode 0600 (created or replaced).
+ * @param {string} path
+ * @param {string} content
+ */
+async function writeEmitFile(path, content) {
+  await writeFile(path, content, { encoding: "utf8", mode: 0o600 });
+  await chmod(path, 0o600);
 }

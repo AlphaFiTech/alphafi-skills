@@ -191,3 +191,65 @@ export async function poolsSdk(setup = {}) {
     },
   };
 }
+
+/**
+ * A `UserPortfolioData` over the fixture pools: every v1 pool gets a zero
+ * `PoolBalance` of its strategy's shape, `nonZero` overrides by pool name.
+ * Decimal fields are strings (every consumer stringifies them).
+ * @param {Map<string, any>} pools
+ * @param {Record<string, any>} [nonZero]
+ * @param {{ netWorth?: string, aggregatedApy?: string, alphaRewardsToClaim?: string }} [totals]
+ */
+export function portfolioOf(pools, nonZero = {}, totals = {}) {
+  /** @type {Map<string, any>} */
+  const poolBalances = new Map();
+  for (const p of pools.values()) {
+    if (nonZero[p.poolName]) {
+      poolBalances.set(p.poolId, nonZero[p.poolName]);
+      continue;
+    }
+    if (p.strategyType === "AlphaVault") {
+      poolBalances.set(p.poolId, {
+        stakedAlphaAmount: "0",
+        stakedAlphaUsdValue: "0",
+        pendingDeposits: "0",
+        withdrawals: [],
+        claimableAirdrop: "0",
+        totalAirdropClaimed: "0",
+      });
+    } else if (p.coinType) poolBalances.set(p.poolId, { tokenAmount: "0", usdValue: "0" });
+    else poolBalances.set(p.poolId, { tokenAAmount: "0", tokenBAmount: "0", usdValue: "0" });
+  }
+  return {
+    netWorth: totals.netWorth ?? "0",
+    aggregatedApy: totals.aggregatedApy ?? "0",
+    alphaRewardsToClaim: totals.alphaRewardsToClaim ?? "0",
+    poolBalances,
+  };
+}
+
+/** Two AlphaVault tickets: one pending (ETA in the future vs NOW), one claimable (status 2, ETA past). */
+export const TICKETS = [
+  {
+    ticketId: TICKET_PENDING,
+    tokenAmount: "10",
+    status: 0,
+    withdrawalEtaTimestamp: Date.parse("2026-09-06T00:00:00.000Z"),
+  },
+  {
+    ticketId: TICKET_CLAIMABLE,
+    tokenAmount: "2.5",
+    status: 2,
+    withdrawalEtaTimestamp: Date.parse("2026-08-23T00:00:00.000Z"),
+  },
+];
+
+/** The AlphaVault `PoolBalance` variant with the two tickets. @param {string} [staked] */
+export const alphaVaultBalance = (staked = "100") => ({
+  stakedAlphaAmount: staked,
+  stakedAlphaUsdValue: "66",
+  pendingDeposits: "0",
+  withdrawals: TICKETS,
+  claimableAirdrop: "0",
+  totalAirdropClaimed: "0",
+});

@@ -246,3 +246,171 @@ test("pools_fields: getPoolsData undefined or throwing (api.alphafi.xyz down) �
   assert.equal(empty.exitCode, 0, empty.stdout);
   assert.equal(empty.envelope.sections.pools.status, "empty");
 });
+
+// ---------------------------------------------------------------------------
+// V005-2 positions_sections (T36; REQ-ASK-020, 025, 035, 048)
+// ---------------------------------------------------------------------------
+import * as positions from "../../skills/alphafi-vaults/scripts/positions.mjs";
+import {
+  ALPHA,
+  SENDER,
+  SUI_LONG,
+  TICKET_CLAIMABLE,
+  TICKET_PENDING,
+  alphaVaultBalance,
+  portfolioOf,
+} from "./vaults-harness.mjs";
+
+test("positions_sections: 77 pools / 2 non-zero ⇒ two VaultPositionRows with symbols and human amounts, totals, wallet balances (base + human); getUserPortfolio(address, V1_TYPES) and getWalletBalances(address) called (REQ-ASK-020, 048)", async () => {
+  const s = await poolsSdk();
+  const portfolio = portfolioOf(
+    s.pools,
+    {
+      "CETUS-SUI": { tokenAAmount: "1.5", tokenBAmount: "20", usdValue: "55.25" },
+      "NAVI-SUI": { tokenAmount: "3", usdValue: "9.9" },
+    },
+    { netWorth: "65.15", aggregatedApy: "4.2", alphaRewardsToClaim: "0.75" },
+  );
+  const sdk = {
+    ...s.sdk,
+    getUserPortfolio: portfolio,
+    getWalletBalances: new Map([
+      [SUI_LONG, "9832255133"],
+      ["0x03a2829998c5bb2198bb041c63d5999339f6bffe1a3e709e8a677567fcda3d67::zzz::ZZZ", "1000"],
+    ]),
+  };
+  const r = await runVaultsScript(positions, ["--json", "--address", SENDER], {
+    sdk,
+    context: s.context,
+    coins: s.coins,
+  });
+  assert.equal(r.exitCode, 0, r.stdout);
+  const sec = r.envelope.sections.vaultPositions;
+  assert.equal(sec.status, "ok");
+  assert.equal(sec.items.length, 2);
+  assert.equal(sec.netWorth, "65.15");
+  assert.equal(sec.aggregatedApy, "4.2");
+  assert.equal(sec.alphaRewardsToClaim, "0.75");
+  const lp = sec.items.find((/** @type {any} */ i) => i.poolName === "CETUS-SUI");
+  assert.deepEqual(Object.keys(lp), ["poolId", "poolName", "strategyType", "usdValue", "tokens"]);
+  assert.equal(lp.poolId, CETUS_SUI_ID);
+  assert.equal(lp.strategyType, "Lp");
+  assert.equal(lp.usdValue, "55.25");
+  assert.deepEqual(
+    lp.tokens.map((/** @type {any} */ t) => [t.symbol, t.amountHuman]),
+    [
+      ["CETUS", "1.5"],
+      ["SUI", "20"],
+    ],
+  );
+  assert.equal(lp.tokens[1].coinType, SUI_LONG);
+  const lending = sec.items.find((/** @type {any} */ i) => i.poolName === "NAVI-SUI");
+  assert.equal(lending.strategyType, "Lending");
+  assert.deepEqual(
+    lending.tokens.map((/** @type {any} */ t) => [t.symbol, t.amountHuman]),
+    [["SUI", "3"]],
+  );
+  assert.equal(lending.withdrawals, undefined);
+  const wallet = r.envelope.sections.walletBalances;
+  assert.equal(wallet.status, "ok");
+  assert.deepEqual(wallet.items[0], {
+    coinType: SUI_LONG,
+    symbol: "SUI",
+    amountHuman: "9.832255133",
+    amountBase: "9832255133",
+  });
+  // A coin without metadata keeps the struct name and its base amount.
+  assert.equal(wallet.items[1].symbol, "ZZZ");
+  assert.equal(wallet.items[1].amountBase, "1000");
+  assert.deepEqual(r.sdkCalls.find((c) => c.method === "getUserPortfolio")?.args, [
+    SENDER,
+    [...V1_TYPES],
+  ]);
+  assert.deepEqual(r.sdkCalls.find((c) => c.method === "getWalletBalances")?.args, [SENDER]);
+  const human = await runVaultsScript(positions, ["--address", SENDER], {
+    sdk,
+    context: s.context,
+    coins: s.coins,
+  });
+  assert.equal(human.exitCode, 0);
+  assert.match(human.stdout, /vaultPositions: ok/);
+  assert.match(human.stdout, /walletBalances: ok/);
+  assert.match(human.stdout, /9\.832255133 SUI \(9832255133 base units\)/);
+});
+
+test("positions_sections: an AlphaVault position lists its tickets with ETA and claimable (status 2, else now ≥ ETA); zero non-zero ⇒ status empty, exit 0; SDK throw ⇒ unknown naming api.alphafi.xyz / api.alphalend.xyz, exit 4; no --address ⇒ exit 2 (REQ-ASK-020, 025, 035)", async () => {
+  const s = await poolsSdk();
+  const withVault = {
+    ...s.sdk,
+    getUserPortfolio: portfolioOf(s.pools, { ALPHA: alphaVaultBalance() }),
+    getWalletBalances: new Map(),
+  };
+  const r = await runVaultsScript(positions, ["--json", "--address", SENDER], {
+    sdk: withVault,
+    context: s.context,
+    coins: s.coins,
+  });
+  assert.equal(r.exitCode, 0, r.stdout);
+  const sec = r.envelope.sections.vaultPositions;
+  assert.equal(sec.items.length, 1);
+  const vault = sec.items[0];
+  assert.equal(vault.strategyType, "AlphaVault");
+  assert.equal(vault.usdValue, "66");
+  assert.deepEqual(vault.tokens, [{ coinType: ALPHA, symbol: "ALPHA", amountHuman: "100" }]);
+  assert.deepEqual(vault.withdrawals, [
+    {
+      ticketId: TICKET_PENDING,
+      amountHuman: "10",
+      withdrawalEtaTimestamp: "2026-09-06T00:00:00.000Z",
+      claimable: false,
+    },
+    {
+      ticketId: TICKET_CLAIMABLE,
+      amountHuman: "2.5",
+      withdrawalEtaTimestamp: "2026-08-23T00:00:00.000Z",
+      claimable: true,
+    },
+  ]);
+  assert.equal(r.envelope.sections.walletBalances.status, "empty");
+  const emptySdk = {
+    ...s.sdk,
+    getUserPortfolio: portfolioOf(s.pools),
+    getWalletBalances: new Map(),
+  };
+  const e = await runVaultsScript(positions, ["--json", "--address", SENDER], {
+    sdk: emptySdk,
+    context: s.context,
+    coins: s.coins,
+  });
+  assert.equal(e.exitCode, 0, e.stdout);
+  assert.equal(e.envelope.sections.vaultPositions.status, "empty");
+  assert.deepEqual(e.envelope.sections.vaultPositions.items, []);
+  const thrown = {
+    ...s.sdk,
+    getUserPortfolio: new Error("Failed to fetch pool labels"),
+    getWalletBalances: new Map(),
+  };
+  const u = await runVaultsScript(positions, ["--json", "--address", SENDER], {
+    sdk: thrown,
+    context: s.context,
+    coins: s.coins,
+  });
+  assert.equal(u.exitCode, 4);
+  assert.equal(u.envelope.sections.vaultPositions.status, "unknown");
+  assert.match(u.envelope.sections.vaultPositions.cause, /api\.alphafi\.xyz/);
+  assert.match(u.envelope.sections.vaultPositions.cause, /api\.alphalend\.xyz/);
+  assert.match(u.envelope.sections.vaultPositions.cause, /Failed to fetch pool labels/);
+  assert.equal(u.envelope.errors[0].code, "E_UPSTREAM");
+  // The wallet section is still attempted after an unknown one.
+  assert.equal(u.envelope.sections.walletBalances.status, "empty");
+  const noAddr = await runVaultsScript(positions, ["--json"], {
+    sdk: withVault,
+    context: s.context,
+    coins: s.coins,
+  });
+  assert.equal(noAddr.exitCode, 2);
+  assert.equal(noAddr.sdkCalls.length, 0);
+  const help = await runVaultsScript(positions, ["--help"], {});
+  assert.equal(help.exitCode, 0);
+  assert.equal(help.constructed, 0);
+});
